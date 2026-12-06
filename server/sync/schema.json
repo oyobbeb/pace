@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pace.dev/sync/v1",
+  "title": "PACE 업무 동기화 프로토콜 v1",
+  "description": "GraphQL 은 명령·조회 계약이고, 이 프로토콜은 증분 전달·복구 계약이다. 둘을 섞지 않는다. GraphQL subscription 이 곧 동기화 엔진은 아니다.",
+
+  "x-notes": [
+    "cursor 는 클라이언트가 데이터를 영속화한 지점까지만 전진시킨다. 변경은 못 쓰고 cursor 만 저장되는 장애를 테스트한다.",
+    "권한으로 걸러진 change 도 cursor 는 전진한다. 숨은 객체의 변경 개수를 노출하지 않기 위해 스캔 watermark 를 따로 둔다.",
+    "서버 큐가 넘치면 조용히 버리지 않고 reset_required 로 연결을 닫는다."
+  ],
+
+  "oneOf": [
+    { "$ref": "#/$defs/hello" },
+    { "$ref": "#/$defs/subscribe" },
+    { "$ref": "#/$defs/snapshot" },
+    { "$ref": "#/$defs/change" },
+    { "$ref": "#/$defs/checkpoint" },
+    { "$ref": "#/$defs/resetRequired" },
+    { "$ref": "#/$defs/heartbeat" }
+  ],
+
+  "$defs": {
+    "hello": {
+      "description": "클라이언트 → 서버. 토큰을 URL query 에 남기지 않기 위해 첫 메시지로 보낸다.",
+      "type": "object",
+      "required": ["type", "protocol", "token"],
+      "properties": {
+        "type": { "const": "hello" },
+        "protocol": { "type": "integer", "const": 1 },
+        "token": { "type": "string" }
+      }
+    },
+
+    "subscribe": {
+      "description": "클라이언트 → 서버. 서버가 허용 범위로 좁힌다. 클라이언트가 준 리소스 ID 를 믿지 않는다.",
+      "type": "object",
+      "required": ["type", "scope"],
+      "properties": {
+        "type": { "const": "subscribe" },
+        "scope": {
+          "type": "object",
+          "required": ["workspaceId"],
+          "properties": {
+            "workspaceId": { "type": "string", "format": "uuid" },
+            "channelIds": { "type": "array", "items": { "type": "string", "format": "uuid" } }
+          }
+        },
+        "cursor": { "type": "string", "description": "없으면 bootstrap" }
+      }
+    },
+
+    "snapshot": {
+      "description": "서버 → 클라이언트. 구독 버퍼를 먼저 열고 일관된 스냅샷을 뜬 뒤, watermark 이후 변경을 재생한다. 여러 페이지면 같은 snapshotId 로 묶어 서로 다른 시점을 섞지 않는다.",
+      "type": "object",
+      "required": ["type", "snapshotId", "watermark", "data", "hasMore"],
+      "properties": {
+        "type": { "const": "snapshot" },
+        "snapshotId": { "type": "string" },
+        "watermark": { "type": "integer", "description": "이 순번까지가 스냅샷에 반영돼 있다" },
+        "data": { "type": "object" },
+        "hasMore": { "type": "boolean" }
+      }
+    },
+
+    "change": {
+      "description": "서버 → 클라이언트. 재수신은 멱등해야 한다. sequence 는 커밋 순서와 일치한다.",
+      "type": "object",
+      "required": ["type", "sequence", "eventId", "kind"],
+      "properties": {
+        "type": { "const": "change" },
+        "sequence": { "type": "integer" },
+        "eventId": { "type": "string", "format": "uuid" },
+        "kind": { "enum": ["upsert", "delete", "invalidate"] },
+        "resourceId": { "type": "string", "format": "uuid" },
+        "resourceVersion": { "type": "integer" },
+        "payload": { "type": "object" }
+      }
+    },
+
+    "checkpoint": {
+      "description": "서버 → 클라이언트. 여기까지 검사했다는 불투명 cursor.",
+      "type": "object",
+      "required": ["type", "cursor"],
+      "properties": {
+        "type": { "const": "checkpoint" },
+        "cursor": { "type": "string" }
+      }
+    },
+
+    "resetRequired": {
+      "description": "서버 → 클라이언트. 새로 bootstrap 해야 한다.",
+      "type": "object",
+      "required": ["type", "reason"],
+      "properties": {
+        "type": { "const": "reset_required" },
+        "reason": { "enum": ["cursor_too_old", "acl_epoch_changed", "protocol_changed", "queue_overflow"] }
+      }
+    },
+
+    "heartbeat": {
+      "description": "양방향. TTL 정보다. 영구 기록이 아니고 업무 가능 상태(Availability)와도 다르다.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "heartbeat" },
+        "presence": { "enum": ["active", "idle"] }
+      }
+    }
+  }
+}

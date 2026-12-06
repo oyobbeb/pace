@@ -1,0 +1,22 @@
+# 최소 구성: app + PostgreSQL + 파일 볼륨.
+# Redis · Kafka · 검색 서버 · 오브젝트 스토리지는 필요성이 확인될 때 추가한다.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: pace-db
+    environment:
+      POSTGRES_USER: pace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pace}
+      POSTGRES_DB: pace
+    # 5432 는 다른 프로젝트 DB 가 쓰고 있어 5433 으로 내보낸다.
+    ports: ["${POSTGRES_PORT:-5433}:5432"]
+    volumes:
+      - pace-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pace -d pace"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pace-db:

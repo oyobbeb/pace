@@ -1,0 +1,76 @@
+.DEFAULT_GOAL := help
+SHELL := /bin/bash
+-include .env
+export
+
+DB_CONTAINER ?= pace-db
+PSQL         := docker exec -i $(DB_CONTAINER) psql -U pace -d pace
+
+## help: 사용 가능한 명령
+help:
+	@grep -E '^## ' $(MAKEFILE_LIST) | sed 's/## /  /' | column -t -s ':'
+
+## db-up: Postgres 를 띄우고 준비될 때까지 기다린다
+db-up:
+	@docker compose up -d db
+	@printf '  Postgres 대기'
+	@for i in {1..40}; do \
+	  docker exec $(DB_CONTAINER) pg_isready -U pace -d pace >/dev/null 2>&1 && { echo " 준비됨"; exit 0; }; \
+	  printf '.'; sleep 1; \
+	done; echo " 시간초과"; exit 1
+
+## db-down: Postgres 를 내린다 (데이터는 볼륨에 남는다)
+db-down:
+	@docker compose down
+
+## db-reset: 볼륨까지 지우고 다시 만든다
+db-reset:
+	@docker compose down -v
+	@$(MAKE) --no-print-directory db-up
+
+## migrate: 마이그레이션 적용 후 제약 테스트 17건을 돌린다
+migrate: db-up
+	@cd server && go run ./cmd/pace migrate
+	@DB_CONTAINER=$(DB_CONTAINER) server/db/constraints_test.sh
+
+## test: Go 테스트 (실제 DB 필요)
+test: db-up
+	@cd server && PACE_TEST_DATABASE_URL="$(DATABASE_URL)" go test ./... -count=1
+
+## check: 포맷·vet·테스트
+check:
+	@cd server && gofmt -l . | (! grep .) || { echo "gofmt 필요"; exit 1; }
+	@cd server && go vet ./...
+	@$(MAKE) --no-print-directory test
+
+## demo: 팀 인계 데모 실행 (http://127.0.0.1:8080)
+demo: db-up
+	@cd web && { test -x node_modules/.bin/vite || pnpm install --frozen-lockfile; } && pnpm build
+	@cd server && go run ./cmd/pace demo
+
+## desktop: macOS 설치 이미지와 Pace.app 빌드
+desktop:
+	@bash desktop/build.sh
+
+## dev-server: API 서버 실행 (:8080)
+dev-server: db-up
+	@cd server && go run ./cmd/pace serve
+
+## dev-web: 웹 개발 서버 실행 (:5173)
+dev-web:
+	@cd web && pnpm install --silent && pnpm dev
+
+## build: 웹을 빌드해 서버 바이너리에 넣는다
+build:
+	@cd web && pnpm install --silent && pnpm build
+	@cd server && go build -o bin/pace ./cmd/pace
+	@echo "  server/bin/pace"
+
+## rename: Go 모듈 경로를 바꾼다 — make rename MODULE=github.com/org/name
+rename:
+	@test -n "$(MODULE)" || { echo "MODULE 을 지정하세요"; exit 1; }
+	@cd server && old=$$(go list -m) && go mod edit -module $(MODULE) && \
+	  grep -rl "$$old" --include='*.go' . | xargs sed -i '' "s|$$old|$(MODULE)|g" && \
+	  echo "  $$old → $(MODULE)"
+
+.PHONY: desktop demo help db-up db-down db-reset migrate test check dev-server dev-web build rename

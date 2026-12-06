@@ -1,0 +1,148 @@
+# PACE 외부 API 계약.
+#
+# 이 파일이 Go 서버 코드와 TS 클라이언트 타입의 유일한 입력이다.
+#   server : gqlgen  이 파일 → internal/api/graphql/generated
+#   web    : codegen 이 파일 + web/src 의 쿼리 → src/generated
+#
+# 소유자는 서버다. web/codegen.ts 가 상대경로로 읽어간다.
+# 조사한 저장소 12개 중 최상위 중립 contracts/ 를 둔 곳이 없었고,
+# codegen 입력을 둔 곳은 전부 서버 소유였다 (AFFiNE, Grafana).
+#
+# 상태: 초안. 3단계(계약 왕복)에서 gqlgen 으로 실제 생성해 확정한다.
+
+scalar UUID
+scalar DateTime   # timestamptz
+scalar Date       # 업무 일자. 시각과 섞지 않는다
+scalar Cursor
+
+# ─────────────────────────────────────────── 명령 봉투
+# 모든 뮤테이션이 같은 봉투를 받는다. 재시도에 commandId 를 유지하면 결과가 같다.
+
+input CommandInput {
+  commandId: UUID!
+  expectedVersions: [VersionRef!]
+}
+
+input VersionRef {
+  resourceId: UUID!
+  version: Int!
+}
+
+type CommandMeta {
+  commandId: UUID!
+  version: Int!
+}
+
+# ─────────────────────────────────────────── 오류
+# 없는 객체와 볼 수 없는 객체를 구별해 알려주지 않는다.
+# 비공개 객체의 존재 자체가 정보이기 때문이다.
+
+enum CommandErrorCode {
+  VALIDATION
+  DENIED              # not_found 와 forbidden 을 같은 코드로 접는다
+  CONFLICT            # expected_version 불일치
+  IDEMPOTENCY_MISMATCH
+  RETRYABLE
+}
+
+type CommandError {
+  code: CommandErrorCode!
+  message: String!
+  resourceId: UUID
+}
+
+# ─────────────────────────────────────────── 도메인
+
+enum Visibility { WORKSPACE, PRIVATE }
+enum StateCategory { BACKLOG, ACTIVE, DONE, CANCELLED }
+
+type Workspace { id: UUID!, name: String!, timezone: String! }
+type Project   { id: UUID!, key: String!, name: String!, states: [TaskState!]! }
+type Channel   { id: UUID!, name: String!, project: Project }
+type TaskState { id: UUID!, name: String!, category: StateCategory! }
+
+type Message {
+  id: UUID!
+  conversationId: UUID!
+  author: Principal!
+  body: String!
+  revision: Int!
+  createdAt: DateTime!
+  editedAt: DateTime
+  # 이 메시지에서 파생된 것들. 권한이 있는 것만 보인다.
+  derived: [Task!]!
+}
+
+type Principal { id: UUID!, displayName: String!, isAgent: Boolean! }
+
+type Task {
+  id: UUID!
+  number: Int!            # WEB-1 의 1
+  title: String!
+  description: String
+  state: TaskState!
+  assignees: [Principal!]!
+  dueDate: Date
+  version: Int!
+  # 이 일감이 어느 논의에서 나왔는가
+  sourceMessage: Message
+}
+
+# ─────────────────────────────────────────── 조회
+
+type MessageEdge { cursor: Cursor!, node: Message! }
+type MessageConnection { edges: [MessageEdge!]!, hasMore: Boolean! }
+type TaskColumn { state: TaskState!, tasks: [Task!]! }
+
+type Query {
+  me: Principal!
+  workspace(id: UUID!): Workspace
+
+  # 서버가 부여한 순서와 cursor 로 읽는다. 시각으로 정렬하지 않는다.
+  channelTimeline(channelId: UUID!, before: Cursor, limit: Int! = 50): MessageConnection!
+  projectBoard(projectId: UUID!): [TaskColumn!]!
+}
+
+# ─────────────────────────────────────────── 명령
+# M0 는 C-01~06, 14, 15 여덟 개다.
+
+input TaskPatch {
+  # null 을 보내는 것과 필드를 생략하는 것은 다르다.
+  # 생략 = 바꾸지 않음, null = 지움. 3단계에서 이 구분을 왕복 검증한다.
+  title: String
+  description: String
+  stateId: UUID
+  assigneeIds: [UUID!]
+  dueDate: Date
+}
+
+type Mutation {
+  createWorkspace(cmd: CommandInput!, name: String!, timezone: String!): Workspace!
+  createProject(cmd: CommandInput!, workspaceId: UUID!, key: String!, name: String!): Project!
+  createChannel(cmd: CommandInput!, workspaceId: UUID!, projectId: UUID, visibility: Visibility!, name: String!): Channel!
+
+  sendMessage(
+    cmd: CommandInput!
+    channelId: UUID!
+    conversationId: UUID      # 없으면 새 대화를 연다
+    clientMessageId: String!  # 오프라인 재전송 중복 방지
+    body: String!
+  ): Message!
+
+  editMessage(cmd: CommandInput!, messageId: UUID!, body: String!): Message!
+
+  # 원문 scope 를 넘지 않는다. 넓은 프로젝트에 연결돼도 자동 공개되지 않는다.
+  createTaskFromMessage(
+    cmd: CommandInput!
+    messageId: UUID!
+    sourceRevision: Int!      # 근거로 삼은 본문 버전
+    projectId: UUID!
+    title: String!
+    assigneeIds: [UUID!]
+  ): Task!
+
+  updateTask(cmd: CommandInput!, taskId: UUID!, patch: TaskPatch!): Task!
+
+  # 회수는 acl epoch 를 올리고 활성 구독을 무효화한다.
+  revokeScopeGrant(cmd: CommandInput!, scopeId: UUID!, principalId: UUID!): Boolean!
+}
