@@ -6,6 +6,8 @@ import { after, test } from 'node:test'
 import { build } from './build.mjs'
 
 const SRC = join(import.meta.dirname, 'src')
+const THEMES = ['light', 'dark']
+const PX = { $type: 'dimension', $value: { value: 14, unit: 'px' } }
 const tmp = mkdtempSync(join(tmpdir(), 'pace-tokens-'))
 after(() => rmSync(tmp, { recursive: true }))
 
@@ -123,4 +125,21 @@ for (const [name, mutate, message] of [
   ['600보다 굵은 글자', s => s.text.font.weight.semibold.$value = 700, /font\.weight\.semibold/],
   ['Tailwind 이름이 없는 토큰', s => s.size.gutter = { $type: 'dimension', $value: { value: 40, unit: 'px' } }, /size\.json.*gutter/],
   ['cssVariables가 없는 토큰을 가리킴', s => s.rules.glass.cssVariables['--glass-x'] = 'glass.{theme}.fill.none', /glass\.fill\.none/],
+  ['색 파일에 치수', s => THEMES.forEach(t => s.color[t].bg.canvas = PX), /color\.light\.json.*bg\.canvas.*dimension/],
+  ['치수 파일에 색', s => s.size.header = s.base.light.base.white, /size\.json.*header.*color/],
+  ['치수 파일에 숫자', s => s.size.header = { $type: 'number', $value: 56 }, /size\.json.*header.*number/],
+  ['글자 파일에 치수', s => s.text.typography.ui = PX, /text\.json.*typography\.ui.*dimension/],
+  ['글자 스타일 자리에 굵기', s => s.text.typography.ui = s.text.font.weight.medium, /text\.json.*typography\.ui.*fontWeight/],
+  ['배열로 쓴 글자 스타일', s => s.text.typography.ui.$value = [s.text.typography.ui.$value], /text\.json.*typography\.ui/],
+  ['null인 알파', s => s.color.light.overlay.$value.alpha = null, /color\.light\.json.*overlay/],
+  ['빈 글꼴 목록', s => s.text.font.sans.$value = [], /text\.json.*font\.sans/],
+  ['두 테마 모두 없는 bg.sidebar', s => THEMES.forEach(t => delete s.color[t].bg.sidebar), /color\.light\.json.*bg\.sidebar/],
+  ['두 테마 모두 없는 bg.raised', s => THEMES.forEach(t => delete s.color[t].bg.raised), /--bg-raised/],
+  ['유리를 끌 때만 있는 변수', s => delete s.rules.glass.cssVariables['--glass-thin-tint'], /--glass-thin-tint/],
+  ['rules.json에 glass가 없음', s => delete s.rules.glass, /rules\.json.*glass/],
+  ['rules.json에 cssVariables가 없음', s => delete s.rules.glass.cssVariables, /rules\.json.*glass\.cssVariables/],
+  ['rules.json에 stateCss가 없음', s => delete s.rules.glass.stateCss, /rules\.json.*glass\.stateCss\.thin/],
+  ['rules.json에 stateCss.thin이 없음', s => delete s.rules.glass.stateCss.thin, /rules\.json.*glass\.stateCss\.thin/],
+  ['rules.json의 stateCss.fill이 빔', s => s.rules.glass.stateCss.fill = '', /rules\.json.*glass\.stateCss\.fill/],
+  ['rules.json에 stateCss.fill이 없음', s => delete s.rules.glass.stateCss.fill, /rules\.json.*glass\.stateCss\.fill/],
 ]) test(`막는다: ${name}`, () => assert.throws(() => build(withSrc(mutate)), { name: 'TokenError', message }))

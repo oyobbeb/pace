@@ -57,6 +57,12 @@ export class TokenError extends Error {
 
 // ---------- 원본 읽기 ----------
 
+/** 원본에 반드시 있어야 하는 값을 꺼낸다. 빈 값은 없는 것으로 친다. */
+function need(type, value, where, name) {
+  if (!value || typeof value !== type) throw new TokenError(`${where}: ${name}이 없다`)
+  return value
+}
+
 function read(srcDir, file) {
   try {
     return JSON.parse(readFileSync(join(srcDir, file), 'utf8'))
@@ -82,26 +88,42 @@ const isRatio = v => Number.isFinite(v) && v >= 0 && v <= 1
 /** $type마다 [맞는 값인지, 맞는 값의 설명] */
 const TYPES = {
   color: [
-    v => v?.colorSpace === 'srgb' && /^#[\da-f]{6}$/i.test(v.hex) && isRatio(v.alpha ?? 1)
+    v => v?.colorSpace === 'srgb' && /^#[\da-f]{6}$/i.test(v.hex) && (v.alpha === undefined || isRatio(v.alpha))
       && rgb(v.hex).every((byte, i) => Math.round(v.components?.[i] * 255) === byte),
     'colorSpace가 srgb이고, components와 hex가 같은 색이고, alpha가 0~1',
   ],
   dimension: [v => Number.isFinite(v?.value) && v.unit === 'px', '숫자와 px 단위'],
   number: [Number.isFinite, '숫자'],
-  fontFamily: [v => Array.isArray(v) && v.every(f => typeof f === 'string'), '글꼴 이름의 배열'],
+  fontFamily: [v => Array.isArray(v) && v.length > 0 && v.every(f => typeof f === 'string'), '글꼴 이름이 하나 이상 든 배열'],
   fontWeight: [v => [400, 500, 600].includes(v), '400, 500, 600 가운데 하나'],
 }
+/** 여러 겹을 배열로 적을 수 있는 $type */
+const LAYERED = ['shadow', 'gradient']
 const COMPOSITES = {
   typography: { fontFamily: 'fontFamily', fontSize: 'dimension', fontWeight: 'fontWeight', letterSpacing: 'dimension', lineHeight: 'number' },
   shadow: { color: 'color', offsetX: 'dimension', offsetY: 'dimension', blur: 'dimension', spread: 'dimension' },
   gradient: { color: 'color', position: 'number' },
 }
 
+/** '파일: 토큰'마다 쓸 수 있는 $type. 처음 맞는 줄을 쓴다. */
+const ALLOWED_TYPES = [
+  [/^(base|color)\./, ['color']],
+  [/^effect\./, ['color', 'dimension', 'number', 'shadow', 'gradient']],
+  [/^size\./, ['dimension']],
+  [/^text\.json: font\.weight\./, ['fontWeight']],
+  [/^text\.json: font\./, ['fontFamily']],
+  [/^text\.json: typography\./, ['typography']],
+]
+
 /** 별칭을 풀고 값을 검사한다. 별칭은 함께 넘긴 토큰 안에서만 찾는다. */
 function resolve(tokens) {
   const byName = new Map(tokens.map(token => [token.name, token]))
   return tokens.map(token => {
-    const fail = message => { throw new TokenError(`${token.file}: ${token.name}: ${message}`) }
+    const where = `${token.file}: ${token.name}`
+    const fail = message => { throw new TokenError(`${where}: ${message}`) }
+
+    const allowed = ALLOWED_TYPES.find(([pattern]) => pattern.test(where))?.[1] ?? []
+    if (!allowed.includes(token.type)) fail(`여기에는 $type ${token.type}을 쓸 수 없다. 쓸 수 있는 것: ${allowed.join(', ') || '없음'}`)
 
     const deref = (value, trail) => {
       if (Array.isArray(value)) return value.map(v => deref(v, trail))
@@ -117,12 +139,11 @@ function resolve(tokens) {
 
     const check = (type, value) => {
       if (Object.hasOwn(COMPOSITES, type)) {
-        for (const layer of [value].flat()) {
+        for (const layer of LAYERED.includes(type) ? [value].flat() : [value]) {
           for (const [key, partType] of Object.entries(COMPOSITES[type])) check(partType, layer?.[key])
         }
         return
       }
-      if (!Object.hasOwn(TYPES, type)) fail(`$type ${type}은 쓰지 않는다`)
       const [isValid, expected] = TYPES[type]
       if (!isValid(value)) fail(`${type} 값은 ${expected}이어야 한다: ${JSON.stringify(value)}`)
     }
@@ -207,14 +228,12 @@ function tokensCss({ colors, effects, glassRules }) {
   /** effect 파일이 완성된 문자열로 들고 있는 CSS 값 */
   const effectCss = (theme, group, key) => {
     const value = [...group.split('.'), '$extensions', 'app.pace', 'css', key].reduce((node, k) => node?.[k], effects[theme])
-    if (typeof value !== 'string') throw new TokenError(`effect.${theme}.json: ${group}: $extensions의 app.pace.css.${key}가 없다`)
-    return value
+    return need('string', value, `effect.${theme}.json`, `${group}.$extensions.app.pace.css.${key}`)
   }
+  const colorOf = (theme, name, where) => need('object', colors[theme].find(t => t.name === name)?.value, where, name)
   const glassValue = (theme, variable, { group, cssKey }) => {
     if (cssKey) return effectCss(theme, group, cssKey)
-    const token = colors[theme].find(t => t.name === group)
-    if (!token) throw new TokenError(`rules.json: cssVariables의 ${variable}: ${group}이 color.${theme}.json에 없다`)
-    return cssColor(token.value)
+    return cssColor(colorOf(theme, group, `color.${theme}.json: rules.json의 ${variable}가 가리키는 토큰`))
   }
   const themeBlock = (theme, selector) => rule(selector, [
     `color-scheme: ${theme}`,
@@ -234,7 +253,7 @@ function tokensCss({ colors, effects, glassRules }) {
     rule(`[data-theme="dark"] .glass-${name}`, backdrop(effectCss('dark', `glass.${name}`, 'backdropFilter'))),
   ]
   const shellWall = theme => {
-    const { hex } = colors[theme].find(t => t.name === 'bg.sidebar').value
+    const { hex } = colorOf(theme, 'bg.sidebar', `color.${theme}.json`)
     return [`--wall: ${cssColor({ hex, alpha: SHELL_WALL_ALPHA[theme] })}`]
   }
 
@@ -249,8 +268,8 @@ function tokensCss({ colors, effects, glassRules }) {
     rule('.wall-surface', ['background: var(--wall)']),
     ...HIGH_CONTRAST_EDGE_CSS,
     '}',
-    glassRules.stateCss.thin,
-    glassRules.stateCss.fill,
+    need('string', glassRules.stateCss?.thin, 'rules.json', 'glass.stateCss.thin'),
+    need('string', glassRules.stateCss?.fill, 'rules.json', 'glass.stateCss.fill'),
     ...SOLID_CSS,
     ...HIGH_CONTRAST_CSS,
     // :where()로 우선순위를 낮춘다. 그러지 않으면 투명도를 줄인 사용자에게도 틴트가 단색 바탕을 덮는다.
@@ -263,10 +282,10 @@ function tokensCss({ colors, effects, glassRules }) {
 
 /** rules.json의 cssVariables를 [변수, 토큰 경로]로. 경로는 색 토큰이거나 effect의 $extensions 안 문자열이다. */
 function glassVariables(glassRules) {
-  return Object.entries(glassRules.cssVariables)
+  return Object.entries(need('object', glassRules.cssVariables, 'rules.json', 'glass.cssVariables'))
     .filter(([variable]) => variable.startsWith('--'))
     .map(([variable, path]) => {
-      const [group, cssKey] = path.replace('{theme}.', '').split('.$extensions.app.pace.css.')
+      const [group, cssKey] = need('string', path, 'rules.json', `glass.cssVariables의 ${variable} 경로`).replace('{theme}.', '').split('.$extensions.app.pace.css.')
       return [variable, { group, cssKey }]
     })
 }
@@ -286,6 +305,15 @@ function assertSafeGlass(css) {
     }
     const valuesOf = prefix => filters.filter(m => m[1] === prefix).map(m => m[2].trim()).join()
     if (valuesOf('-webkit-') !== valuesOf(undefined)) fail('backdrop-filter와 -webkit-backdrop-filter가 같은 값으로 짝지어 있지 않다')
+  }
+}
+
+/** 두 CSS가 쓰는 변수는 모두 맨 앞의 테마 블록에 있어야 한다. 유리를 끄는 규칙에만 있으면 평소에는 없는 변수다. */
+function assertDeclared(tokens, tailwind) {
+  const themeBlock = tokens.slice(0, tokens.indexOf('}'))
+  const declared = new Set([...themeBlock.matchAll(/^\s*(--[\w-]+):/gm)].map(m => m[1]))
+  for (const [, variable] of `${tokens}${tailwind}`.matchAll(/var\(\s*(--[\w-]+)/g)) {
+    if (!declared.has(variable)) throw new TokenError(`CSS가 쓰는 ${variable}가 테마 변수에 없다. color 파일이나 rules.json의 cssVariables에서 빠졌다`)
   }
 }
 
@@ -347,17 +375,19 @@ export function build(srcDir) {
   assertSameNames(colors.light, colors.dark)
   assertSameNames(effectTokens.light, effectTokens.dark)
 
-  const glassRules = read(srcDir, 'rules.json').glass
-  const css = tokensCss({ colors, effects, glassRules })
-  assertSafeGlass(css)
+  const glassRules = need('object', read(srcDir, 'rules.json')?.glass, 'rules.json', 'glass')
+  const tokens = tokensCss({ colors, effects, glassRules })
+  const tailwind = tailwindCss({
+    colors, glassRules,
+    sizes: resolve(tokensIn('size.json')),
+    texts: resolve(tokensIn('text.json')),
+  })
+  assertSafeGlass(tokens)
+  assertDeclared(tokens, tailwind)
 
   return {
-    tokensCss: css,
-    tailwindCss: tailwindCss({
-      colors, glassRules,
-      sizes: resolve(tokensIn('size.json')),
-      texts: resolve(tokensIn('text.json')),
-    }),
+    tokensCss: tokens,
+    tailwindCss: tailwind,
     resolved: byTheme(theme => Object.fromEntries(
       colors[theme].map(({ name, value: { hex, alpha = 1 } }) => [name, { hex, alpha }]),
     )),
