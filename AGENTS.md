@@ -7,6 +7,7 @@
 - `make check`: 서버와 웹 검사 전부. 서버 테스트에 Docker가 필요하다. 웹만 볼 때는 `make check-ui`
 - `pnpm --filter @pace/ui exec playwright install --only-shell chromium webkit`: `make check-ui`가 쓰는 브라우저. 처음 한 번과 Playwright 버전을 올린 뒤에 받는다
 - `pnpm --filter @pace/ui test`: 스토리를 Chromium과 WebKit에서 돌린다
+- `pnpm --filter @pace/ui test:behavior`: Storybook을 빌드해, 유리를 꺼야 할 때 꺼지는지 두 브라우저에서 본다
 - `pnpm --filter @pace/ui storybook`: 스토리를 http://localhost:6006 에 띄운다. 창은 열지 않는다
 - `make demo`: 데모 서버를 http://127.0.0.1:8080 에 띄운다. Docker가 필요하다
 
@@ -16,6 +17,8 @@
 - 앱과 UI는 원시 색과 임의 값을 쓰지 않는다. 색이 아닌 글자가 걸리면 `raw-value-ok -- 이유` 주석을 단다
 - 클래스를 담는 상수는 대문자 이름에 문자열 그대로 적는다(`BASE`). oxlint는 소문자 이름과 `.join()` 안을 보지 못한다. 클래스가 아닌 문자열은 소문자 이름에 담는다
 - `backdrop-filter`에는 `var()`와 `url()`을 넣지 않는다. 유리 클래스에 `corner-shape`를 쓰지 않는다
+- 유리 요소에 `outline-*` 클래스를 쓰지 않는다. 유리의 투명한 윤곽선이 대비 증가와 강제 색에서 테두리가 된다
+- 유리 위에서 고를 수 있는 행에는 `row` 클래스를 단다. 그래야 고른 행의 흐린 글자가 진해진다. 스토리에서 `expectRowInk`로 확인한다
 - 컴포넌트 props에 `className`과 `style`이 없다
 - 대비는 글자 4.5:1, 아이콘·컨트롤 테두리·초점 링 3:1. 누를 수 있는 것은 24×24px 이상
 - 한글이 들어가는 글자는 12px 이상. 굵기는 400, 500, 600만. 줄바꿈은 `keep-all`

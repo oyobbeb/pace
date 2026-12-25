@@ -47,7 +47,7 @@ check-server:
 	@cd server && go vet ./...
 	@$(MAKE) --no-print-directory test
 
-## check-ui: 토큰 테스트, 대비 검사, 코드 규칙, 컴포넌트 테스트, 웹 타입 검사
+## check-ui: 토큰 테스트, 대비 검사, 코드 규칙, 컴포넌트 테스트, 유리 끄기, 웹 타입 검사
 check-ui:
 	@pnpm --filter @pace/tokens test
 	@pnpm --filter @pace/tokens check
@@ -56,6 +56,7 @@ check-ui:
 	@node --test scripts/*.test.mjs
 	@pnpm --filter @pace/ui typecheck
 	@pnpm --filter @pace/ui test
+	@pnpm --filter @pace/ui test:behavior
 	@pnpm --filter pace-web typecheck
 
 ## demo: 팀 인계 데모 실행 (http://127.0.0.1:8080)

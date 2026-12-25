@@ -4,20 +4,24 @@
   "type": "module",
   "exports": {
     "./styles.css": "./src/styles.css",
-    "./button": "./src/button/Button.tsx"
+    "./button": "./src/button/Button.tsx",
+    "./menu": "./src/menu/Menu.tsx"
   },
   "scripts": {
     "storybook": "storybook dev --port 6006",
     "test": "vitest run",
+    "test:behavior": "storybook build --quiet --disable-telemetry --loglevel error && playwright test glass-off",
     "typecheck": "tsc"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
     "@pace/tokens": "workspace:*",
+    "lucide-react": "1.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@storybook/addon-a11y": "11.1.0",
     "@storybook/addon-docs": "11.1.0",
     "@storybook/addon-vitest": "11.1.0",

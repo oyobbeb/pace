@@ -72,7 +72,8 @@ packages/
     src/                @pace/ui/button 처럼 컴포넌트마다 경로가 하나다. 스토리가 문서이자 테스트다
       styles.css          앱이 한 번 import 한다. Tailwind, 토큰, 글꼴이 들어 있다
       foundations/        색과 글자 페이지
-    .storybook/         Storybook 설정과 문서 틀
+    .storybook/         Storybook 설정과 문서 틀. assertions.ts 는 스토리가 함께 쓰는 검사다
+    tests/              빌드한 Storybook 을 Playwright 로 연다. 서버를 띄우지 않는다
 
 desktop/    Swift AppKit + WKWebView, 앱 번들·DMG 패키징
 

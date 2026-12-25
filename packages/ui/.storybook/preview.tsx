@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/react-vite'
+import { expectNoNestedGlass } from './assertions'
 import { assertDoc } from './doc'
 import { DocContainer, DocPage } from './DocPage'
 import './preview.css'
@@ -20,6 +21,7 @@ export default {
   beforeEach: ({ title, tags, parameters }) => {
     if (!tags.includes('foundation')) assertDoc(title, parameters.pace)
   },
+  afterEach: () => expectNoNestedGlass(),
   decorators: [
     (Story, { globals }) => {
       document.documentElement.dataset.theme = globals.theme

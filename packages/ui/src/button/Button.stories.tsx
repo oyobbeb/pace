@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { FormEvent } from 'react'
 import { expect, fn, userEvent } from 'storybook/test'
+import { tokenColor } from '../../.storybook/assertions'
 import type { PaceDoc } from '../../.storybook/doc'
 import { Button } from './Button'
 
@@ -32,15 +33,6 @@ const samples = [
 const HEIGHTS = { sm: 28, md: 36, lg: 40 } as const
 
 const heightOf = (element: Element) => element.getBoundingClientRect().height
-
-/** 토큰의 색을 getComputedStyle이 돌려주는 꼴로 읽는다. */
-function tokenColor(variable: `--${string}`) {
-  const probe = document.body.appendChild(document.createElement('span'))
-  probe.style.color = `var(${variable})`
-  const { color } = getComputedStyle(probe)
-  probe.remove()
-  return color
-}
 
 export const Default: Story = {
   play: async ({ canvas, args }) => {
