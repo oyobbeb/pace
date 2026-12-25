@@ -143,15 +143,18 @@ export const FirstItemDisabled: Story = {
   play: ({ canvas }) => openWithKeyboard(canvas, '복제'),
 }
 
-/** 여러 줄이 되어도 글자가 행의 위아래에 붙지 않는다. 한 줄짜리 행의 높이는 그대로다. */
+const LONG_URL = `https://pace.example/${'a'.repeat(300)}`
+
+/** 여러 줄이 되어도 글자가 행의 위아래에 붙지 않고, 끊을 곳이 없는 글자도 메뉴를 옆으로 밀지 않는다. 한 줄짜리 행의 높이는 그대로다. */
 export const LongLabel: Story = {
   args: {
     children: (
       <>
         <MenuItem icon={Pencil} shortcut="F2" onSelect={onSelect}>이름 바꾸기</MenuItem>
         <MenuItem icon={Copy} shortcut="⌘D" onSelect={onSelect}>
-          <span style={{ width: 160 }}>지난 분기에 만든 휴가 신청서를 모두 새 양식으로 옮겨서 복제</span>
+          <span className="block" style={{ width: 160 }}>지난 분기에 만든 휴가 신청서를 모두 새 양식으로 옮겨서 복제</span>
         </MenuItem>
+        <MenuItem shortcut="⌘L" onSelect={onSelect}>{LONG_URL}</MenuItem>
         <MenuItem onSelect={onSelect}>보관</MenuItem>
       </>
     ),
@@ -166,6 +169,8 @@ export const LongLabel: Story = {
     await expect(label.height).toBe(60)
     await expect(label.top - row.top).toBeGreaterThanOrEqual(4)
     await expect(row.bottom - label.bottom).toBeGreaterThanOrEqual(4)
+    const popup = screen.getByRole('menu')
+    await expect(popup.scrollWidth).toBe(popup.clientWidth)
   },
 }
 

@@ -53,7 +53,7 @@ export function MenuItem({ children, onSelect, icon: Icon, shortcut, tone = 'def
   return (
     <BaseMenu.Item disabled={disabled} onClick={() => onSelect()} className={`${ROW} ${TONES[tone]}`}>
       {Icon && <Icon aria-hidden className="size-icon-sm shrink-0" />}
-      {children}
+      <span className="min-w-0">{children}</span>
       {shortcut && <span className="ml-auto shrink-0 pl-4 text-caption text-tertiary in-data-disabled:text-disabled">{shortcut}</span>}
     </BaseMenu.Item>
   )
