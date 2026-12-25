@@ -12,6 +12,8 @@ export type PaceDoc = {
 }
 
 const isFilled = (value: unknown) => typeof value === 'string' && value.trim() !== ''
+/** 2월 30일을 3월 2일로 넘겨 읽는 브라우저가 있어, 읽은 날을 다시 적어 견준다. */
+const isDate = (value: unknown) => typeof value === 'string' && new Date(value).toJSON()?.slice(0, 10) === value
 
 /** 스토리의 parameters.pace가 문서 노릇을 하는지 본다. 빠진 것은 한 번에 모두 알린다. */
 export function assertDoc(title: string, doc: unknown): asserts doc is PaceDoc {
@@ -26,8 +28,8 @@ export function assertDoc(title: string, doc: unknown): asserts doc is PaceDoc {
   if (!statuses.some(known => known === status)) problems.push(`status는 ${statuses.join(', ')} 가운데 하나여야 한다`)
   if (a11yReviewed === undefined) {
     if (status === 'ready') problems.push('ready에는 a11yReviewed가 있어야 한다')
-  } else if (typeof a11yReviewed !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a11yReviewed)) {
-    problems.push('a11yReviewed는 YYYY-MM-DD여야 한다')
+  } else if (!isDate(a11yReviewed)) {
+    problems.push('a11yReviewed는 YYYY-MM-DD로 적은 실제 날짜여야 한다')
   }
 
   if (problems.length > 0) throw new Error(`${title}: parameters.pace: ${problems.join('. ')}`)
