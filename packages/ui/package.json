@@ -10,7 +10,8 @@
   "scripts": {
     "storybook": "storybook dev --port 6006",
     "test": "vitest run",
-    "test:behavior": "storybook build --quiet --disable-telemetry && playwright test glass-off",
+    "build": "storybook build --quiet --disable-telemetry",
+    "test:behavior": "pnpm build && playwright test glass-off",
     "typecheck": "tsc"
   },
   "dependencies": {

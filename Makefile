@@ -59,6 +59,26 @@ check-ui:
 	@pnpm --filter @pace/ui test:behavior
 	@pnpm --filter pace-web typecheck
 
+# CI의 러너와 Mac이 같은 그림을 그리도록 브라우저는 늘 같은 amd64 컨테이너에서 돌린다.
+SCREENSHOTS := docker run --rm --platform linux/amd64 --ipc=host -v "$(CURDIR)":/work -w /work/packages/ui \
+	mcr.microsoft.com/playwright:v1.66.1-noble node node_modules/@playwright/test/cli.js test screenshots
+
+## screenshots: 모든 스토리의 기준 이미지를 다시 찍는다 (Docker 필요)
+screenshots: storybook-static
+	@$(SCREENSHOTS) --update-snapshots
+
+## screenshots-check: 모든 스토리를 기준 이미지와 비교한다 (Docker 필요)
+screenshots-check: storybook-static
+	@$(SCREENSHOTS)
+
+# 컨테이너에서는 빌드할 수 없다. node_modules의 네이티브 파일이 이 컴퓨터용이다.
+storybook-static: docker-on
+	@pnpm --filter @pace/tokens build
+	@pnpm --filter @pace/ui build
+
+docker-on:
+	@docker info >/dev/null 2>&1 || { echo "Docker를 켜 주세요"; exit 1; }
+
 ## demo: 팀 인계 데모 실행 (http://127.0.0.1:8080)
 demo: db-up
 	@cd apps/web && { test -x node_modules/.bin/vite || pnpm install --frozen-lockfile; } && pnpm build
@@ -89,4 +109,4 @@ rename:
 	  grep -rl "$$old" --include='*.go' . | xargs sed -i '' "s|$$old|$(MODULE)|g" && \
 	  echo "  $$old → $(MODULE)"
 
-.PHONY: desktop demo help db-up db-down db-reset migrate test check check-server check-ui dev-server dev-web build rename
+.PHONY: screenshots screenshots-check storybook-static docker-on desktop demo help db-up db-down db-reset migrate test check check-server check-ui dev-server dev-web build rename

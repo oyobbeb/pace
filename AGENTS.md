@@ -9,6 +9,8 @@
 - `pnpm --filter @pace/ui test`: 스토리를 Chromium과 WebKit에서 돌린다
 - `pnpm --filter @pace/ui test:behavior`: Storybook을 빌드해, 유리를 꺼야 할 때 꺼지는지 두 브라우저에서 본다
 - `pnpm --filter @pace/ui storybook`: 스토리를 http://localhost:6006 에 띄운다. 창은 열지 않는다
+- `make screenshots-check`: 모든 스토리의 라이트와 다크를 기준 이미지와 비교한다. Docker가 필요하다. 꺼져 있으면 스스로 켜지 말고 사용자에게 알린다
+- `make screenshots`: 기준 이미지를 다시 찍는다. 바뀐 이미지를 눈으로 보고 같은 커밋에 넣는다. Mac에서 바로 찍은 이미지는 글자 모양이 달라 커밋하지 않는다
 - `make demo`: 데모 서버를 http://127.0.0.1:8080 에 띄운다. Docker가 필요하다
 
 ## 디자인 시스템 규칙

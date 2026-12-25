@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 
-const built = join(import.meta.dirname, '../storybook-static')
+export const built = join(import.meta.dirname, '../storybook-static')
 
 type StorybookWindow = {
   __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } }

@@ -74,6 +74,8 @@ packages/
       foundations/        색과 글자 페이지
     .storybook/         Storybook 설정과 문서 틀. assertions.ts 는 스토리가 함께 쓰는 검사다
     tests/              빌드한 Storybook 을 Playwright 로 연다. 서버를 띄우지 않는다
+      screenshots.spec.ts 모든 스토리의 모습을 기준 이미지와 비교한다. make screenshots-check 로
+                        돌리고, 일부러 바꿨으면 make screenshots 로 기준을 다시 찍는다
 
 desktop/    Swift AppKit + WKWebView, 앱 번들·DMG 패키징
 
