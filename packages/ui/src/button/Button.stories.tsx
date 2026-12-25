@@ -131,10 +131,3 @@ export const SpreadStyle: Story = {
     await expect(button).not.toHaveClass('x')
   },
 }
-
-// 직접 적으면 타입이 막는다. 아래 둘이 통과하기 시작하면 타입 검사가 실패한다.
-// @ts-expect-error className은 받지 않는다
-// oxlint-disable-next-line better-tailwindcss/no-unknown-classes -- 타입이 막는지만 본다. 진짜 클래스가 아니다
-void (<Button className="x">저장</Button>)
-// @ts-expect-error style은 받지 않는다
-void (<Button style={{ width: 120 }}>저장</Button>)

@@ -32,6 +32,7 @@ const value = (stop = '') =>
 const CLASS_END = String.raw`!?(?=[\s"'\`;]|\$\{|$)`
 const UTILITY = String.raw`(?<![\w-])-?[a-z][\w-]*`
 const BRACKET = String.raw`\[(?:[^[\]\s]|\[[^\]\s]*\])+\]`
+const COLOR_UTILITY = '(?:bg|text|border|outline|fill|stroke|accent|caret|decoration|divide|(?:inset-)?ring|(?:inset-|text-|drop-)?shadow|from|via|to)'
 /** Base UI가 팝업에 넣어 주는 변수다. 값이 화면마다 달라 토큰이 될 수 없다. */
 const BASE_UI_VARIABLE = '--(?:(?:available|anchor|popup|positioner)-(?:width|height)|transform-origin)'
 
@@ -48,6 +49,12 @@ const RULES = [
   ['arbitrary', new RegExp(`${UTILITY}[-/]\\((?!${BASE_UI_VARIABLE}\\))(?:[a-z-]+:)?--[^)\\s]+\\)`, 'g')],
   ['arbitrary', new RegExp(`(?<=[\\s"'\`:!])\\[[a-z-]+:[^\\]\\s]+\\]${CLASS_END}`, 'gm')],
   ['arbitrary', /(?:@|\b(?:min|max)-)\[[^\]\s]+\](?=(?:\/[\w-]+)?:)/g],
+  // 글자나 바탕이 반투명하면 토큰에서 잰 대비가 맞지 않는다. 분수(w-1/2)와, 나타나고 사라지는 opacity-0과 100은 괜찮다.
+  // text-ui/6처럼 줄 높이를 바꾸는 것도 함께 걸린다. 줄 높이는 글자 토큰에 들어 있다.
+  ['alpha', new RegExp(`(?<![\\w/.-])${COLOR_UTILITY}-[a-z][\\w-]*/\\d[\\d.]*${CLASS_END}`, 'gm')],
+  ['alpha', new RegExp(`(?<![\\w/.-])opacity-(?!(?:0|100)${CLASS_END})\\d[\\d.]*${CLASS_END}`, 'gm')],
+  // 콜론 뒤의 숫자와 조건식의 두 갈래를 본다. 0과 1은 괜찮다.
+  ['style', /(?<![\w-])(?:fontSize|fontWeight|opacity)["']?\s*:(?:[^,;{}\n]*[?:])?\s*["'`]?(?![01](?:\.0+)?(?![\w.%]))\.?\d[\d.]*/g],
   ['backdrop', /backdrop-(?:filter|blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia)/g],
   // 점 뒤에서는 값을 넣을 때만 잡는다. getComputedStyle(…).backdropFilter로 읽는 것은 괜찮다.
   ['backdrop', /(?<![.\w])(?:webkit)?backdropFilter|(?:webkit)?backdropFilter\s*=(?!=)/gi],
@@ -74,7 +81,7 @@ function readComments(source) {
   return { code, excused }
 }
 
-/** @returns {{ line: number, text: string, rule: 'color' | 'arbitrary' | 'backdrop' }[]} */
+/** @returns {{ line: number, text: string, rule: 'color' | 'arbitrary' | 'alpha' | 'style' | 'backdrop' }[]} */
 export function findRawValues(source) {
   const { code, excused } = readComments(source)
   return RULES

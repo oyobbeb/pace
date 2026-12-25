@@ -53,7 +53,7 @@ check-ui:
 	@pnpm --filter @pace/tokens check
 	@pnpm exec oxlint
 	@node scripts/check-raw-values.mjs
-	@node --test scripts/*.test.mjs packages/ui/.storybook/*.test.mjs
+	@node --test scripts/*.test.mjs packages/ui/.storybook/*.test.mjs packages/ui/src/*.test.mjs
 	@pnpm --filter @pace/ui typecheck
 	@pnpm --filter @pace/ui test
 	@pnpm --filter @pace/ui test:behavior

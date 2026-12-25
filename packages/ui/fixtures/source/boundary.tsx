@@ -5,5 +5,6 @@ import { App } from 'pace-web/src/App'
 import { App as AppByPath } from '../../apps/web/src/App'
 import { Button } from '@pace/ui/button'
 import { Button as ButtonByPath } from '../ui/src/button/Button'
+import { Button as ButtonFromApp } from '../../../packages/ui/src/button/Button'
 
-export const parts = [Menu, Copy, App, AppByPath, Button, ButtonByPath]
+export const parts = [Menu, Copy, App, AppByPath, Button, ButtonByPath, ButtonFromApp]

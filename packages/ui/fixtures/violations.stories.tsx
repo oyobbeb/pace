@@ -30,6 +30,29 @@ export const NamelessButton: Story = {
   render: () => <button />,
 }
 
+const small = { width: 12, height: 12 }
+
+export const SmallTargets: Story = {
+  parameters: documented,
+  render: () => <div className="flex"><button aria-label="복제" style={small} /><button aria-label="삭제" style={small} /></div>,
+}
+
+/** 흰 글자가 라이트의 체크 색 위에서는 읽히고 다크의 체크 색 위에서는 2.93:1이다. */
+export const FaintInDark: Story = {
+  parameters: documented,
+  render: () => <p className="bg-checked text-on-accent">저장</p>,
+}
+
+export const SmallHangul: Story = {
+  parameters: documented,
+  render: () => <p className="text-micro">저장</p>,
+}
+
+export const HeavyText: Story = {
+  parameters: documented,
+  render: () => <strong>저장</strong>,
+}
+
 export const MouseOnlyButton: Story = {
   parameters: documented,
   render: ({ onClick }) => <div role="button" tabIndex={0} onClick={onClick}>저장</div>,
@@ -75,6 +98,11 @@ export const RegularInPane: Story = {
 export const PaneInThin: Story = {
   parameters: documented,
   render: () => nested('glass-thin', 'glass-pane'),
+}
+
+export const GlassWithoutEdge: Story = {
+  parameters: documented,
+  render: () => <div className="glass-regular" style={{ outlineStyle: 'none' }}>저장</div>,
 }
 
 export const Undocumented: Story = {

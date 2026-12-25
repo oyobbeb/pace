@@ -31,6 +31,13 @@ for (const [src, rule] of [
   // 흐림
   ['WebkitBackdropFilter: "none"', 'backdrop'], ['-webkit-backdrop-filter: none', 'backdrop'], ['el.style.backdropFilter = "none"', 'backdrop'],
   ['"backdrop-saturate-150"', 'backdrop'],
+  // 반투명한 클래스
+  ['"bg-accent/50"', 'alpha'], ['"text-primary/60"', 'alpha'], ['"hover:border-danger/30!"', 'alpha'], ['"bg-category-1/50"', 'alpha'],
+  ['"border-t-default/12.5"', 'alpha'], ['`outline-focus/50${x}`', 'alpha'], ['@apply text-secondary/70;', 'alpha'], ['"inset-shadow-sm/20"', 'alpha'],
+  ['"opacity-50"', 'alpha'], ['"disabled:opacity-5"', 'alpha'], ['"opacity-100 group-hover:opacity-75!"', 'alpha'],
+  // 스타일 객체의 숫자
+  ['style={{ fontSize: 9 }}', 'style'], ["style={{ fontSize: '9px' }}", 'style'], ['style={{ fontWeight: 700 }}', 'style'], ['{ "opacity": .3 }', 'style'],
+  ['{ opacity: open ? 1 : 0.3 }', 'style'], ['{ opacity: 0.5, width: 120 }', 'style'], ['{ opacity: 1.5 }', 'style'], ['{ opacity: 10 }', 'style'],
   // 문자열 안의 주석 기호가 뒤를 가리지 않는다
   ['<input accept="image/*" color="#fff" /> /* */', 'color'], ['"//cdn" + "#fff"', 'color'], ['url(https://x.y/z) #fff', 'color'],
 ]) test(`잡는다: ${JSON.stringify(src)}`, () => assert.deepEqual(findRawValues(src).map(f => f.rule), [rule]))
@@ -46,7 +53,11 @@ for (const src of ['className="data-[state=open]:bg-raised"', 'href="#top"', 'it
   '<Tag color="danger" name="gold" />', "{ color: 'danger', name: 'gold' }", "(color: string) => 'gold'", "(color: string, name = 'gold') => 1",
   // 색이 아닌 변수
   '--font-title: "Black Han Sans", sans-serif', '--font-title: Black Han Sans', '--label: "red team"', '--move: gold-shimmer 1s', '--angle: tan(30deg)',
-  '"src/[id]"', 'a[0]/[1]'])
+  '"src/[id]"', 'a[0]/[1]',
+  // 분수와 나타나고 사라지는 값
+  '"w-1/2 -translate-x-1/2"', '"aspect-16/9 basis-2/3"', '"opacity-0 data-open:opacity-100"', '"group/item peer/1"', '"/reports/text-notes/12"', '"bg-accent"',
+  '{ opacity: 0 }', "{ opacity: '1' }", '{ opacity: 1.0, top: 5 }', '{ opacity: step > 3 ? 1 : 0, left: 4 }', '{ opacity, width: 50 }', '{ width: 120, height: 40 }',
+  'type A = { fontSize: number }', '{ strokeOpacity: 0.5 }', 'if (opacity > 0.5) a()', "root.style.fontSize = '32px'"])
   test(`지나간다: ${JSON.stringify(src)}`, () => assert.deepEqual(findRawValues(src), []))
 test('줄 번호와 걸린 글자를 알린다', () => {
   assert.deepEqual(findRawValues('/* 설명\n #123 */\na { color: #fff }\n.b { width: 1px; background: rgb(0 0 0) }'), [

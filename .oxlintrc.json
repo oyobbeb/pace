@@ -36,7 +36,7 @@
       "files": ["apps/**"],
       "rules": {
         "no-restricted-imports": ["error", {
-          "patterns": [{ "group": ["@base-ui/**", "lucide-react", "lucide-react/**"], "message": "@pace/ui를 쓴다" }]
+          "patterns": [{ "group": ["@base-ui/**", "lucide-react", "lucide-react/**", "**/packages/ui/**"], "message": "@pace/ui를 쓴다" }]
         }]
       }
     },

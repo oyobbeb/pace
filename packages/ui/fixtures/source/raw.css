@@ -1,1 +1,1 @@
-.raw { @apply bg-[red] backdrop-blur-md; color: #fff; }
+.raw { @apply bg-[red] backdrop-blur-md bg-accent/50 opacity-50; color: #fff; opacity: 0.3; }

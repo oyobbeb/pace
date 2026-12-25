@@ -80,25 +80,37 @@ function parse({ stdout, output }) {
   }
 }
 
+function editJson(file, change) {
+  const json = JSON.parse(readFileSync(file, 'utf8'))
+  change(json)
+  writeFileSync(file, JSON.stringify(json))
+}
+
 async function runStories() {
   const results = join(temp, 'stories.json')
   const reporters = ['default', join(import.meta.dirname, 'story-reporter.mjs')].map(name => `--reporter=${name}`)
-  const { output } = await run(bin('vitest'), ['run', 'fixtures', ...reporters], {
+  const { output } = await run(bin('vitest'), ['run', 'fixtures', '--no-cache', ...reporters], {
     cwd: ui, env: { ...storybookCache, PACE_FIXTURES: '1', PACE_STORY_RESULTS: results },
   })
   return { output, stories: existsSync(results) ? JSON.parse(readFileSync(results, 'utf8')) : [] }
 }
 
-/** @param {string} [correct] 같은 검사를 지나가야 하는 스토리. 옳은 것까지 떨어지면 어긴 예가 떨어져도 뜻이 없다. */
-async function expectStoryFails(id, reason, correct) {
+/**
+ * 옳은 것까지 떨어지면 어긴 예가 떨어져도 뜻이 없다.
+ * @param {string} [options.correct] 같은 검사를 지나가야 하는 스토리
+ * @param {'light' | 'dark'} [options.theme] 이 테마에서만 틀린 예다. 다른 테마에서는 지나가야 한다.
+ */
+async function expectStoryFails(id, reason, { correct, theme } = {}) {
   const { output, stories } = await storyRun
-  for (const browser of ['chromium', 'webkit']) {
-    const find = name => stories.find(story => story.browser === browser && story.id === `violations--${name}`)
-      ?? missed(`${browser}에서 ${name} 스토리가 돌지 않았다`, output)
+  for (const project of ['chromium-light', 'webkit-light', 'chromium-dark', 'webkit-dark']) {
+    const find = name => stories.find(story => story.project === project && story.id === `violations--${name}`)
+      ?? missed(`${project}에서 ${name} 스토리가 돌지 않았다`, output)
+    const right = theme && !project.endsWith(theme) ? id : correct
+    if (right && find(right).state !== 'passed') missed(`${project}에서 옳은 예도 떨어졌다`, find(right).message)
+    if (right === id) continue
     const { state, message } = find(id)
-    if (state !== 'failed') missed(`${browser}에서 지나갔다`)
-    if (!message.includes(reason)) missed(`${browser}에서 다른 이유로 떨어졌다`, message)
-    if (correct && find(correct).state !== 'passed') missed(`${browser}에서 옳은 예도 떨어졌다`, find(correct).message)
+    if (state !== 'failed') missed(`${project}에서 지나갔다`)
+    if (!message.includes(reason)) missed(`${project}에서 다른 이유로 떨어졌다`, message)
   }
 }
 
@@ -161,7 +173,9 @@ async function expectRawValues() {
   const { code, output } = await run(process.execPath, [join(repo, 'scripts/check-raw-values.mjs')], { cwd })
   if (code === 0) missed('지나갔다')
   for (const file of files) {
-    for (const violation of ['color #fff', 'arbitrary bg-[red]', 'backdrop backdrop-blur']) {
+    const violations = ['color #fff', 'arbitrary bg-[red]', 'backdrop backdrop-blur', 'alpha bg-accent/50', 'alpha opacity-50', 'style opacity: 0.3']
+    if (!file.endsWith('.css')) violations.push('style fontSize: 9', 'style fontWeight: 700')
+    for (const violation of violations) {
       const found = output.split('\n').some(line => line.startsWith(`${file}:`) && line.endsWith(` ${violation}`))
       if (!found) missed(`${file}에서 잡지 못했다: ${violation}`, output)
     }
@@ -195,21 +209,51 @@ async function expectLintErrors(rule, violations) {
   }
 }
 
+/** 컴포넌트 둘을 더한 @pace/ui를 만든다. 하나는 props가 열려 있고 스토리가 없다. 하나는 props를 검사하는 목록에 없다. */
+async function copyUi() {
+  const cwd = join(temp, 'ui')
+  for (const name of ['src', '.storybook', 'tsconfig.json', 'package.json']) cpSync(join(ui, name), join(cwd, name), { recursive: true })
+  symlinkSync(join(ui, 'node_modules'), join(cwd, 'node_modules'))
+  cpSync(join(sources, 'open-props.tsx'), join(cwd, 'src/badge/Badge.tsx'))
+  editJson(join(cwd, 'package.json'), ({ exports }) => {
+    exports['./badge'] = './src/badge/Badge.tsx'
+    exports['./unlisted'] = exports['./button']
+  })
+  const list = join(cwd, 'src/exports.test-d.ts')
+  writeFileSync(list, readFileSync(list, 'utf8').replace(/^(?=  '\.\/button': )/m, "  './badge': typeof import('./badge/Badge')\n"))
+  return cwd
+}
+
+async function expectFails(command, args, reasons, cwd) {
+  const { code, output } = await run(command, args, { cwd })
+  if (code === 0) missed('지나갔다')
+  for (const reason of reasons) if (!output.includes(reason)) missed(`다른 이유로 떨어졌다. 없는 말: ${reason}`, output)
+}
+
+const expectUiFails = async (command, args, reasons) => expectFails(command, args, reasons, await uiCopy)
+
+/** 토큰을 베끼고 라이트 색을 고친다. */
+function copyTokens(name, change) {
+  const copy = join(temp, name)
+  for (const part of ['src', 'check', 'build.mjs']) cpSync(join(tokens, part), join(copy, part), { recursive: true })
+  editJson(join(copy, 'src/color.light.json'), change)
+  return copy
+}
+
+async function expectFaintText() {
+  const copy = copyTokens('tokens-faint', ({ text }) => { text.tertiary.$value = '{base.neutral.9}' })
+  await expectFails(process.execPath, [join(copy, 'check/contrast.mjs')], ['✗ light: bg.canvas 위 text.tertiary'])
+}
+
 async function expectCategoryOffGlass() {
-  const src = join(temp, 'tokens')
-  const file = join(src, 'color.light.json')
+  const src = join(copyTokens('tokens-category', ({ glass }) => { glass.ink.borderOnFill.$value = '{category.1.text}' }), 'src')
   const resolvedFile = join(temp, 'resolved.json')
-  cpSync(join(tokens, 'src'), src, { recursive: true })
-  const colors = JSON.parse(readFileSync(file, 'utf8'))
-  colors.glass.ink.borderOnFill.$value = '{category.1.text}'
-  writeFileSync(file, JSON.stringify(colors))
   const { resolved } = build(src)
   writeFileSync(resolvedFile, JSON.stringify(resolved))
 
-  const { code, output } = await run('python3', ['-IB', join(tokens, 'check/glass_contrast.py'), '--src', src, '--resolved', resolvedFile])
-  if (code === 0) missed('지나갔다')
   const { hex } = resolved.light['category.1.text']
-  if (!output.includes(`✗ ${hex}: C 팔레트에 없는 색인데 cDeviations에 없다(glass.light.ink.borderOnFill`)) missed('다른 이유로 떨어졌다', output)
+  await expectFails('python3', ['-IB', join(tokens, 'check/glass_contrast.py'), '--src', src, '--resolved', resolvedFile],
+    [`✗ ${hex}: C 팔레트에 없는 색인데 cDeviations에 없다(glass.light.ink.borderOnFill`])
 }
 
 const unknownClasses = ['bg-primary', 'bg-secondary', 'bg-tertiary'].map(name => `Unknown class detected: ${name}`)
@@ -217,16 +261,22 @@ const restricted = (...paths) => paths.map(path => `'${path}' import is restrict
 
 const storyRun = runStories()
 const lintRun = runLint()
+const uiCopy = copyUi()
 const rows = [
   ['스토리 오류', expectStoryFails('throws', '의도한 오류')],
   ['접근성', expectStoryFails('nameless-button', '(button-name)')],
+  ['누르는 크기', expectStoryFails('small-targets', '(target-size)')],
+  ['다크에서만 흐린 글자', expectStoryFails('faint-in-dark', '(color-contrast)', { theme: 'dark' })],
+  ['작은 한글', expectStoryFails('small-hangul', '12px보다 작은 한글: 11px "저장"')],
+  ['글자 굵기', expectStoryFails('heavy-text', '400, 500, 600이 아닌 굵기: 700 "저장"')],
   ['키보드', expectStoryFails('mouse-only-button', 'expected "onClick" to be called at least once')],
-  ['고른 행의 색', expectStoryFails('row-without-class', '--text-secondary', 'row-with-class')],
+  ['고른 행의 색', expectStoryFails('row-without-class', '--text-secondary', { correct: 'row-with-class' })],
   ['유리 안의 유리', Promise.all([
     expectStoryFails('thin-in-regular', '겹친 유리: "glass-regular" 안에 "glass-thin"'),
     expectStoryFails('regular-in-pane', '겹친 유리: "glass-pane" 안에 "glass-regular"'),
     expectStoryFails('pane-in-thin', '겹친 유리: "glass-thin" 안에 "glass-pane"'),
   ])],
+  ['유리의 테두리', expectStoryFails('glass-without-edge', '테두리가 없는 유리: "glass-regular"')],
   ['스토리 문서', expectStoryFails('undocumented', '빈 항목: summary')],
   ['모습', expectScreenshotsDiffer()],
   ['원시 값', expectRawValues()],
@@ -235,11 +285,14 @@ const rows = [
     'packages/ui/src/unknown-class.tsx': unknownClasses,
   })],
   ['import 경계와 폐기', expectLintErrors('no-restricted-imports', {
-    'apps/boundary.tsx': restricted('@base-ui/react/menu', 'lucide-react'),
+    'apps/boundary.tsx': restricted('@base-ui/react/menu', 'lucide-react', '../../../packages/ui/src/button/Button'),
     'apps/deprecated.tsx': restricted('@pace/ui/old-button'),
     'packages/ui/src/boundary.tsx': restricted('pace-web/src/App', '../../apps/web/src/App'),
     'packages/tokens/boundary.tsx': restricted('pace-web/src/App', '../../apps/web/src/App', '@pace/ui/button', '../ui/src/button/Button'),
   })],
+  ['열린 props', expectUiFails(bin('tsc'), [], ['./badge Badge: className', './badge Badge: style'])],
+  ['검사에서 빠진 컴포넌트', expectUiFails(process.execPath, ['--test', 'src/exports.test.mjs'], ['./badge: 스토리가 없다', './unlisted: exports.test-d.ts에 없다'])],
+  ['글자 대비', expectFaintText()],
   ['유리 위의 분류 색', expectCategoryOffGlass()],
 ]
 
