@@ -8,18 +8,20 @@
     "./menu": "./src/menu/Menu.tsx"
   },
   "scripts": {
-    "storybook": "storybook dev --port 6006",
-    "test": "vitest run",
-    "build": "storybook build --quiet --disable-telemetry",
+    "storybook": "pnpm --filter @pace/tokens build && storybook dev --port 6006",
+    "test": "pnpm --filter @pace/tokens build && vitest run",
+    "build": "pnpm --filter @pace/tokens build && storybook build --quiet --disable-telemetry",
     "test:behavior": "pnpm build && playwright test glass-off",
     "typecheck": "tsc"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
     "@pace/tokens": "workspace:*",
-    "lucide-react": "1.96.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "lucide-react": "1.96.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
@@ -32,6 +34,8 @@
     "@types/react": "19.3.4",
     "@vitest/browser-playwright": "5.1.2",
     "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "storybook": "11.1.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",

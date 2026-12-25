@@ -78,7 +78,6 @@ screenshots-check: storybook-static
 
 # 컨테이너에서는 빌드할 수 없다. node_modules의 네이티브 파일이 이 컴퓨터용이다.
 storybook-static: docker-on
-	@pnpm --filter @pace/tokens build
 	@pnpm --filter @pace/ui build
 
 docker-on:
