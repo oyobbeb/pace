@@ -19,6 +19,8 @@ jobs:
           cache-dependency-path: server/go.sum
       # DATABASE_URL 이 비면 DB 테스트가 실패하지 않고 건너뛰어진다.
       - run: cp .env.example .env
+      # 러너의 DB 는 늘 비어 있고, make test 는 스키마를 만들지 않는다.
+      - run: make migrate
       - run: make check-server
 
   ui:

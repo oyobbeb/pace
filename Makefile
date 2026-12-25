@@ -11,11 +11,12 @@ help:
 	@grep -E '^## ' $(MAKEFILE_LIST) | sed 's/## /  /' | column -t -s ':'
 
 ## db-up: Postgres 를 띄우고 준비될 때까지 기다린다
+# 볼륨을 처음 만들 때 뜨는 임시 서버는 소켓만 받는다. TCP 로 물어야 진짜 서버를 기다린다.
 db-up:
 	@docker compose up -d db
 	@printf '  Postgres 대기'
 	@for i in {1..40}; do \
-	  docker exec $(DB_CONTAINER) pg_isready -U pace -d pace >/dev/null 2>&1 && { echo " 준비됨"; exit 0; }; \
+	  docker exec $(DB_CONTAINER) pg_isready -h 127.0.0.1 -U pace -d pace >/dev/null 2>&1 && { echo " 준비됨"; exit 0; }; \
 	  printf '.'; sleep 1; \
 	done; echo " 시간초과"; exit 1
 
