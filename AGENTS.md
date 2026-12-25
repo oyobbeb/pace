@@ -5,6 +5,9 @@
 ## 명령
 
 - `make check`: 서버와 웹 검사 전부. 서버 테스트에 Docker가 필요하다. 웹만 볼 때는 `make check-ui`
+- `pnpm --filter @pace/ui exec playwright install --only-shell chromium webkit`: `make check-ui`가 쓰는 브라우저. 처음 한 번과 Playwright 버전을 올린 뒤에 받는다
+- `pnpm --filter @pace/ui test`: 스토리를 Chromium과 WebKit에서 돌린다
+- `pnpm --filter @pace/ui storybook`: 스토리를 http://localhost:6006 에 띄운다. 창은 열지 않는다
 - `make demo`: 데모 서버를 http://127.0.0.1:8080 에 띄운다. Docker가 필요하다
 
 ## 디자인 시스템 규칙

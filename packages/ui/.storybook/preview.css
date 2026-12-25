@@ -1,0 +1,7 @@
+/* 이 폴더와 fixtures/의 클래스는 Tailwind가 Vite 루트(packages/ui)를 훑어 찾는다.
+   styles.css의 @source를 넓히지 않는다. 그러면 @pace/ui를 쓰는 앱까지 이 폴더들을 훑는다. */
+@import "../src/styles.css";
+
+body {
+  @apply bg-canvas text-primary;
+}

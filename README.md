@@ -68,6 +68,11 @@ packages/
     build.mjs           원본 → generated/ 의 CSS 변수·유리 클래스와 Tailwind 연결
     generated/          커밋하지 않는다. pnpm install 이 만들고, 원본을 고친 뒤에는
                         pnpm --filter @pace/tokens build 로 다시 만든다
+  ui/                 React 컴포넌트. 빌드하지 않고 TypeScript 원본을 그대로 쓴다
+    src/                @pace/ui/button 처럼 컴포넌트마다 경로가 하나다. 스토리가 문서이자 테스트다
+      styles.css          앱이 한 번 import 한다. Tailwind, 토큰, 글꼴이 들어 있다
+      foundations/        색과 글자 페이지
+    .storybook/         Storybook 설정과 문서 틀
 
 desktop/    Swift AppKit + WKWebView, 앱 번들·DMG 패키징
 

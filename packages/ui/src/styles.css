@@ -1,0 +1,13 @@
+/* 토큰 파일이 뒤에 와야 유리 클래스의 components 레이어가 Tailwind의 base 레이어보다 위에 놓인다. */
+@import "tailwindcss";
+@import "@pace/tokens/tokens.css";
+@import "@pace/tokens/tailwind.css";
+
+@source ".";
+
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("./fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-display: swap;
+}

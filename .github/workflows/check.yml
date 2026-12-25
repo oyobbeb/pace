@@ -34,4 +34,5 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @pace/ui exec playwright install --with-deps --only-shell chromium webkit
       - run: make check-ui
