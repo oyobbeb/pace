@@ -511,3 +511,36 @@ docker run --rm --platform linux/amd64 --ipc=host -v "$PWD":/work -w /work/packa
 - [ ] **Step 3: 확인한다.** Run: `make check-violations` / Expected: 10줄 모두 `잡음`, 종료 코드 0. 그다음 `preview.tsx`의 `expectNoNestedGlass()`를 잠깐 지우면 그 줄만 `놓침`이고 종료 코드 1이다. 되돌린다.
 - [ ] **Step 4: `AGENTS.md`를 마무리한다.** 컴포넌트를 더하는 순서(스토리 먼저, `parameters.pace`, 스크린샷), 폐기하는 방법(`@deprecated` 주석과 `.oxlintrc.json` 한 줄), 기계가 잡지 않는 규칙 셋(유리 위 상태 행에 파랑·상태 글자 두지 않기, 동시에 흐리는 면 셋까지, 색만으로 뜻을 전하지 않기).
 - [ ] **Step 5: 전체를 돌리고 커밋한다.** `make check-violations`를 `make check`와 CI `ui` 작업에 더한다. 스크린샷 줄은 Docker 없이 시험하도록 임시 기준을 그 자리에서 찍어 쓴다. Run: `make check && make screenshots-check` / Expected: 종료 코드 0. 커밋 `test(ui): 규칙 위반을 모두 잡는지 확인한다`
+
+## 다음 계획에 넘길 것
+
+**앱 셸**
+
+- 본문 판의 대비 증가 테두리(`border.strong` 1px)
+- 앱 루트의 `isolation: isolate`. 메뉴의 z-index가 auto라 z-index가 있는 머리글에 가려진다
+- `<head>`에 넣을 테마 스크립트
+- 앱의 React 판을 `@pace/ui`의 peer 범위에 맞추기. pnpm이 workspace 패키지를 링크해 `@pace/ui`는 자기 devDependencies의 React를 쓴다. 범위 안이어도 판이 다르면 앱에 React가 둘이 되므로(지금 19.3.0과 19.3.1) 똑같은 판으로 맞춘다
+- 대문자 상수 규칙이 `STORAGE_KEY = 'pace.theme'`을 잡는 문제
+- 경로 문자열 `"/tasks/[0]"`이 임의 값으로 걸리고 뺄 길이 없는 문제
+
+**나머지 컴포넌트**
+
+- Icon API. 지금 `MenuItem.icon`은 `LucideIcon`이고 앱은 `lucide-react`를 가져올 수 없다
+- Tabs와 Toast가 쓰는 Base UI 변수를 원시 값 검사에서 허용하기
+- 나타나는 움직임(`rules.json`의 `motion`)
+- 유리 위 행 안에 테두리를 처음 그릴 때 `expectRowInk`를 테두리색까지 넓히기
+- 강제 색에서 키보드 초점 링 시험
+- `--glass-border-on-fill`과 `--glass-focus-ring-thin`을 그리는 첫 컴포넌트의 스크린샷
+- 같은 모습으로 끝나는 스토리가 늘면 스크린샷에서 빼는 태그
+
+**Figma 플러그인**
+
+- 두 색은 사본이 있어 혼자 바꾸면 팔레트 밖의 색으로 검사에서 떨어진다. 라이트 `accent.5`는 `effect.light.json`의 벽 그라데이션에, 다크 `neutral.4`는 `color.dark.json`의 유리 틴트에 있다. 사본도 함께 바꿔야 한다
+- 그림자 문자열과 그 부분 값이 어긋날 수 있다. 둘을 견주는 검사가 없다
+- `check`가 첫 실패에서 멈춘다
+- 스토리가 28·36·40·32px를 숫자로 적는다. 크기 토큰을 바꾸면 스토리도 고쳐야 한다
+
+**Docker를 켠 뒤**
+
+- 기준 이미지와 CI `screenshots` 작업
+- 컨테이너의 차이가 허용 오차 0.007을 넘으면 0.01로 올리고, `check-violations`의 회색 네모를 3단계로 바꾼다

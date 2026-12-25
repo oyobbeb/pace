@@ -236,15 +236,20 @@ Button, IconButton, Icon, TextField, Textarea, Field, Checkbox, Switch, Select, 
 | 규칙 | 검사 | 도는 곳 |
 |---|---|---|
 | 스토리가 뜨고 오류가 없다 | Storybook 11 Vitest 애드온 | Chromium, WebKit |
-| 접근성 | axe, 위반이면 실패 | Chromium |
+| 접근성. 글자 대비와 24×24px도 본다 | axe, 위반이면 실패 | Chromium, WebKit, 라이트와 다크 |
+| 한글 12px 이상, 굵기 400·500·600 | 스토리마다 끝난 뒤 화면에 나온 글자를 `getComputedStyle`로 읽는다 | 〃 |
 | 키보드 흐름 | 스토리의 `play` 함수 | Chromium, WebKit |
 | 모습 | 스크린샷 비교, 라이트와 다크 | CI의 고정 Linux 컨테이너, Chromium |
 | 원시 색과 임의 값(`#fff`, `bg-[…]`), `backdrop-filter`와 `backdrop-blur-*` 금지 | 정규식 스크립트 하나 | `apps/`, `packages/ui` |
+| 반투명한 색(`bg-accent/50`, `opacity-50`)과 스타일 객체의 글자 크기·굵기·투명도 숫자 금지 | 〃 | 〃 |
 | 없는 클래스(`bg-primary`) 금지 | 소스의 클래스를 Tailwind가 만든 CSS와 맞춰 본다 | 〃 |
-| import 경계, 폐기한 컴포넌트를 새로 쓰기 | ESLint `no-restricted-imports` | 〃 |
+| import 경계, 폐기한 컴포넌트를 새로 쓰기 | oxlint `no-restricted-imports` | 〃 |
+| 컴포넌트 props에 `className`과 `style`이 없다 | 내놓은 컴포넌트를 모두 보는 타입 시험 하나 | `packages/ui` |
+| 내놓은 컴포넌트가 위의 타입 시험에 있고 스토리가 있다 | `package.json`의 `exports`를 읽는 시험 | 〃 |
 | 유리 위에서 고른 행의 글자색과 테두리색 | Menu 스토리에서 마우스와 키보드로 각각 고르고 `getComputedStyle`로 읽는다 | Chromium, WebKit |
 | 유리 안에 유리 금지 | 스토리마다 끝난 뒤 DOM에서 겹친 `glass-*`를 찾는다 | Chromium |
-| 스토리에 8.5의 항목이 있다 | 스토리를 읽는 스크립트 | `packages/ui` |
+| 유리에 윤곽선이 남아 있다(대비 증가와 강제 색에서 테두리가 된다) | 스토리마다 끝난 뒤 `glass-*`의 윤곽선을 `getComputedStyle`로 읽는다 | Chromium, WebKit |
+| 스토리에 8.5의 항목이 있다 | 스토리를 그리기 전에 미리보기(`.storybook/preview.tsx`)가 본다 | `packages/ui` |
 
 - WebKit을 함께 돌리는 이유는 데스크톱 앱이 WebKit이기 때문이다. Playwright의 WebKit은 macOS 13.3의 WebKit과 버전이 다르다. 실제 하한 확인은 11장에 따로 둔다. [제안]
 - 스크린샷 기준 이미지는 커밋한다. `make screenshots`가 CI와 같은 Linux 컨테이너(amd64)를 Docker로 돌려 갱신하고, 사람이 보고 커밋한다. 이것이 모습이 바뀐 것을 승인하는 자리다. Mac에서 바로 찍은 이미지는 글꼴 렌더링이 달라 쓰지 않는다. [제안]
