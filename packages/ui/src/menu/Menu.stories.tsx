@@ -185,6 +185,35 @@ export const LongList: Story = {
   },
 }
 
+// 다크에서 채도를 뺀 것이 화면에 드러나려면 메뉴 뒤에 진한 색이 넓게 있어야 한다. 분류 색만으로는 모자라 강조색을 섞는다.
+const EVENTS = [
+  ['bg-accent', '디자인 검토 회의, 김서연과 박지훈'],
+  ['bg-category-1', '결제 오류 대응 회의록 함께 정리하기'],
+  ['bg-accent', '박지훈 휴가, 12월 28일부터 31일까지'],
+  ['bg-category-3', '2027년 1분기 제품 계획 발표'],
+] as const
+
+/** 메뉴의 유리 재질을 보는 자리다. 뒤에 있는 일정의 색은 은은하게 비치고, 글자는 흐려져 메뉴 글자를 방해하지 않는다. */
+export const GlassOverContent: Story = {
+  decorators: [Story => (
+    <div className="grid w-80 justify-items-start gap-2">
+      <Story />
+      <ul className="grid w-full gap-1 text-title-sm">
+        {EVENTS.map(([color, title]) => <li key={title} className={`rounded-sm px-3 py-1 text-on-accent ${color}`}>{title}</li>)}
+      </ul>
+    </div>
+  )],
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '더 보기' }))
+    await focused(() => screen.getByRole('menu'))
+    const popup = screen.getByRole('menu').getBoundingClientRect()
+    const content = canvas.getByRole('list', { hidden: true }).getBoundingClientRect()
+    await expect(popup.top).toBeLessThan(content.top)
+    await expect(popup.bottom).toBeGreaterThan(content.top + content.height / 2)
+    await expect(popup.right).toBeLessThan(content.right)
+  },
+}
+
 export const AlignEnd: Story = {
   args: { align: 'end' },
   decorators: [Story => <div className="pl-40"><Story /></div>],

@@ -15,7 +15,7 @@ for (const { id, theme, file } of shots) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openStory(page, id, theme)
     await page.evaluate(() => document.fonts.ready)
-    await expect(page).toHaveScreenshot(file)
+    await expect(page).toHaveScreenshot(file, { fullPage: true })
   })
 }
 
