@@ -173,6 +173,7 @@
     ["focus.ring", "bg.hover", 3],
     ["focus.ring", "bg.active", 3],
     ["focus.ring", "bg.selected", 3],
+    ["focus.ring", "status.danger.subtle", 3],
     ["border.strong", "bg.canvas", 3],
     ["border.strong", "bg.panel", 3],
     ["border.strong", "bg.sidebar", 3],
@@ -195,7 +196,6 @@
     "stage": "G2",
     "direction": "C",
     "date": "2026-12-09",
-    "verify": "python3 -I glass_contrast.py",
     "filterOrder": [
       "blur",
       "contrast",
@@ -408,16 +408,6 @@
       "animateBlur": false,
       "staticSurfacesUseBackdropFilter": false
     },
-    "solidWhen": [
-      "html[data-glass=off]",
-      "html[data-os-transparency=reduce]",
-      "html[data-os-contrast=more]",
-      "html[data-backdrop=unverified]  (thin·regular만. Swift 셸이 macOS 14 이하에서 넣는다. 그곳에서 backdrop-filter가 그려지는지 확인하기 전까지. glass_spec.md 5.1)",
-      "@media (prefers-reduced-transparency: reduce)",
-      "@media (prefers-contrast: more)",
-      "@media (forced-colors: active)",
-      "@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px)))  (thin·regular만)"
-    ],
     "shellWallAlpha": {
       "note": "데스크톱 앱에서 macOS 창 재질 위에 까는 bg.sidebar 틴트의 알파. 재질이 어떤 색이어도 대비가 지켜지는 값이고 check/shell_wall.py가 증명한다. 재질의 색을 재고 나면 낮출 수 있다.",
       "light": 0.94,

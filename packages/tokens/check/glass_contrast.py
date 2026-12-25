@@ -362,17 +362,14 @@ def run(src_dir, resolved_path):
     walk(tok, '$')
     for th in ('light', 'dark'):
         for name in ('thin', 'regular'):
-            tint, alpha, blur, k, br, s = material_params(tok, th, name)
+            _, _, blur, k, br, s = material_params(tok, th, name)
             css = tok['glass'][th][name]['$extensions']['app.pace']['css']
             want = f'blur({blur:g}px) contrast({k:g}) brightness({br:g}) saturate({s:g})'
-            ncss[0] += 2
+            ncss[0] += 1
             if css['backdropFilter'] != want:
                 bad.append(f'glass.{th}.{name}: backdropFilter "{css["backdropFilter"]}" ≠ "{want}"')
             if 'var(' in css['backdropFilter']:
                 bad.append(f'glass.{th}.{name}: backdropFilter에 var()가 있다(WebKit 297620)')
-            r, g, b = (to8(x) for x in tint)
-            if css['background'] != f'rgb({r} {g} {b} / {alpha:g})':
-                bad.append(f'glass.{th}.{name}: background 리터럴이 tint와 다름')
         w = tok['wall'][th]
         wcss = w['$extensions']['app.pace']['css']['background']
         ncss[0] += 1

@@ -18,8 +18,10 @@ test('흐린 글자를 밝게 하면 떨어진다', () => {
   resolved.light['text.tertiary'].hex = '#8a8a8a'
   assert.ok(failures(resolved, rules.pairs).some(f => f.theme === 'light' && f.fg === 'text.tertiary' && f.bg === 'bg.active'))
 })
-test('메뉴의 위험 항목 위 단축키도 본다', () =>
-  assert.ok(rules.pairs.some(([fg, bg]) => fg === 'text.secondary' && bg === 'status.danger.subtle')))
+for (const [what, color, required] of [['단축키', 'text.secondary', 4.5], ['초점 링', 'focus.ring', 3]]) {
+  test(`메뉴의 위험 항목 위 ${what}도 본다`, () =>
+    assert.ok(rules.pairs.some(pair => pair.join() === `${color},status.danger.subtle,${required}`)))
+}
 test('기준이 빠진 쌍은 통과하지 않는다', () =>
   assert.equal(failures(build(SRC).resolved, [['text.primary', 'bg.canvas']]).length, 2))
 for (const [name, pairs, message] of [

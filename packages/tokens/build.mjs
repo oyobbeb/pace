@@ -199,6 +199,7 @@ ${rule(`html:root ${FLOATING}`, backdrop('none'))}
   `@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
 ${rule('html:root', SOLID_FLOATING_VARS)}
 }`,
+  // Swift 셸이 macOS 14 이하에서 붙인다. 그곳에서 backdrop-filter가 그려지는지 아직 확인하지 못했다.
   rule(':root[data-backdrop="unverified"]', SOLID_FLOATING_VARS),
   rule(`:root[data-backdrop="unverified"] ${FLOATING}`, backdrop('none')),
 ]

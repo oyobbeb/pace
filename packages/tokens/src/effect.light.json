@@ -29,8 +29,7 @@
       "$extensions": {
         "app.pace": {
           "css": {
-            "backdropFilter": "blur(20px) contrast(0.5) brightness(1.4) saturate(1.8)",
-            "background": "rgb(255 255 255 / 0.72)"
+            "backdropFilter": "blur(20px) contrast(0.5) brightness(1.4) saturate(1.8)"
           },
           "figma": {
             "effectStyle": "glass/thin",
@@ -68,8 +67,7 @@
       "$extensions": {
         "app.pace": {
           "css": {
-            "backdropFilter": "blur(24px) contrast(0.5) brightness(1.4) saturate(1.8)",
-            "background": "rgb(255 255 255 / 0.85)"
+            "backdropFilter": "blur(24px) contrast(0.5) brightness(1.4) saturate(1.8)"
           },
           "figma": {
             "effectStyle": "glass/regular",
@@ -84,7 +82,6 @@
       "$extensions": {
         "app.pace": {
           "css": {
-            "background": "rgb(255 255 255 / 0.6)",
             "backdropFilter": "none"
           },
           "figma": {
@@ -350,145 +347,6 @@
         "$description": "wall 위 본문 판·패널 판(0 1px 2px, #2b2b2b α0.06). C에 없는 새 값이다. C는 \"기본 면, 목록, 카드. 그림자 없이\"(shadow.none)인데 판이 wall 위에 떠 보이게 하려고 넣었다. cDeviations의 plate-shadow. 사용자 결정(9절 7번). 빼면 edge만 남는다."
       }
     },
-    "solid": {
-      "$description": "유리를 끌 때 쓰는 단단한 면. 모두 C 값이다($extensions의 alias).",
-      "thin": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            1,
-            1,
-            1
-          ],
-          "hex": "#ffffff"
-        },
-        "$extensions": {
-          "app.pace": {
-            "alias": "bg.raised"
-          }
-        }
-      },
-      "regular": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            1,
-            1,
-            1
-          ],
-          "hex": "#ffffff"
-        },
-        "$extensions": {
-          "app.pace": {
-            "alias": "bg.raised"
-          }
-        }
-      },
-      "pane": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9804,
-            0.9804,
-            0.9804
-          ],
-          "hex": "#fafafa"
-        },
-        "$extensions": {
-          "app.pace": {
-            "alias": "bg.panel"
-          }
-        }
-      },
-      "wall": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9608,
-            0.9608,
-            0.9608
-          ],
-          "hex": "#f5f5f5"
-        },
-        "$extensions": {
-          "app.pace": {
-            "alias": "bg.sidebar"
-          }
-        }
-      },
-      "hover": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9216,
-            0.9216,
-            0.9216
-          ],
-          "hex": "#ebebeb"
-        },
-        "$extensions": {
-          "app.pace": {
-            "alias": "bg.hover"
-          }
-        }
-      },
-      "pressed": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.8902,
-            0.8902,
-            0.8902
-          ],
-          "hex": "#e3e3e3"
-        },
-        "$extensions": {
-          "app.pace": {
-            "alias": "bg.active"
-          }
-        }
-      },
-      "selected": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9098,
-            0.9451,
-            0.9961
-          ],
-          "hex": "#e8f1fe"
-        },
-        "$extensions": {
-          "app.pace": {
-            "alias": "bg.selected"
-          }
-        }
-      },
-      "edgeMore": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.502,
-            0.502,
-            0.502
-          ],
-          "hex": "#808080"
-        },
-        "$extensions": {
-          "app.pace": {
-            "alias": "border.strong"
-          }
-        }
-      }
-    },
     "$extensions": {
       "app.pace": {
         "css": {
@@ -513,7 +371,7 @@
         ],
         "hex": "#f5f5f5"
       },
-      "$description": "바탕 단색. C bg.sidebar(neutral.3) 그대로(무채색). 유리를 끄면 쓰는 solid.wall과 같은 색이다."
+      "$description": "바탕 단색. C bg.sidebar(neutral.3) 그대로(무채색). 유리를 꺼도 이 색이다."
     },
     "bloomA": {
       "$type": "gradient",

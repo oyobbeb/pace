@@ -11,9 +11,9 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-spec = importlib.util.spec_from_file_location('gc', os.path.join(HERE, 'glass_contrast.py'))
+spec = importlib.util.spec_from_file_location('glass_contrast', os.path.join(HERE, 'glass_contrast.py'))
 g = importlib.util.module_from_spec(spec)
-sys.modules['gc'] = g
+sys.modules['glass_contrast'] = g
 spec.loader.exec_module(g)
 
 TARGET = {'light': 0.60, 'dark': 0.60}    # 재질을 잰 뒤의 목표
