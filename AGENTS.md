@@ -1,0 +1,29 @@
+# PACE 작업 규칙
+
+**화면에 창을 띄우지 않는다.** 앱을 실행하거나 `open`을 쓰지 않는다. 브라우저는 `playwright install --only-shell`로 받은 것만 쓰고 늘 headless다.
+
+## 명령
+
+- `make check`: 서버와 웹 검사 전부. 서버 테스트에 Docker가 필요하다. 웹만 볼 때는 `make check-ui`
+- `make demo`: 데모 서버를 http://127.0.0.1:8080 에 띄운다. Docker가 필요하다
+
+## 디자인 시스템 규칙
+
+- 의존 방향은 토큰 ← UI ← 앱이다
+- 앱과 UI는 원시 색과 임의 값을 쓰지 않는다
+- `backdrop-filter`에는 `var()`와 `url()`을 넣지 않는다. 유리 클래스에 `corner-shape`를 쓰지 않는다
+- 컴포넌트 props에 `className`과 `style`이 없다
+- 대비는 글자 4.5:1, 아이콘·컨트롤 테두리·초점 링 3:1. 누를 수 있는 것은 24×24px 이상
+- 한글이 들어가는 글자는 12px 이상. 굵기는 400, 500, 600만. 줄바꿈은 `keep-all`
+- 브라우저 하한은 Safari 16.4, Chrome 111, Firefox 128. 데스크톱 앱은 macOS 13.3 이상
+- `apps/web`의 화면 코드와 의존성 버전은 고치지 않는다. 앱 셸 설계에서 새로 만든다
+
+## 버전 관리
+
+- GitButler(`but`)로 한다. 메시지는 `type(scope): 한글 요약`. 푸시와 PR은 요청받았을 때만 한다
+- 커밋하지 않는 것: `packages/tokens/generated/`, `.superpowers/`, `research_notes/`, `reports/`
+
+## 읽을 곳
+
+- 설계: `docs/superpowers/specs/2026-12-25-design-system-design.md`
+- 유리 재질의 값과 쓰는 자리: `research_notes/글래스 재질/glass_spec.md`(커밋하지 않는 작업 메모라 받은 저장소에는 없을 수 있다)

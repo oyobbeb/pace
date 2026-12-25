@@ -9,13 +9,13 @@ arch=$(uname -m)
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$staging/Pace.iconset" "$out"
 
 (
-  cd ../web
+  cd ../apps/web
   if [[ ! -x node_modules/.bin/vite ]]; then pnpm install --frozen-lockfile; fi
   pnpm exec tsc -b
   pnpm exec vite build --mode desktop --outDir "$app/Contents/Resources/web"
 )
 cp Info.plist "$app/Contents/"
-swiftc -swift-version 6 -O -target "$arch-apple-macos13.0" main.swift -o "$app/Contents/MacOS/Pace"
+swiftc -swift-version 6 -O -target "$arch-apple-macos13.3" main.swift -o "$app/Contents/MacOS/Pace"
 swift icon.swift "$staging/Pace.iconset"
 iconutil -c icns "$staging/Pace.iconset" -o "$app/Contents/Resources/Pace.icns"
 codesign --force --sign - "$app"

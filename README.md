@@ -11,8 +11,8 @@
 
 ## macOS 앱
 
-PACE 데스크톱은 macOS 13 이상의 시스템 웹뷰(WKWebView)에서 동작한다.
-`make desktop`은 현재 Mac의 CPU용 앱과 DMG를 `desktop/dist/`에 만든다. 빌드에는 Swift 6를 포함한 Xcode Command Line Tools, Node.js, pnpm이 필요하다.
+PACE 데스크톱은 macOS 13.3 이상의 시스템 웹뷰(WKWebView)에서 동작한다.
+`make desktop`은 현재 Mac의 CPU용 앱과 DMG를 `desktop/dist/`에 만든다. 빌드에는 Swift 6를 포함한 Xcode Command Line Tools, Node.js 24 이상, pnpm이 필요하다.
 DMG를 열어 Pace를 Applications로 드래그한 뒤 실행한다. 이 로컬 빌드에는 ad-hoc 서명이 적용된다.
 
 앱은 대화 화면을 번들에서 열고 아래의 로컬 데모 서버(127.0.0.1:8080)에 연결한다. 한글 서체 Pretendard를 앱에 함께 담아 오프라인에서도 같은 글꼴로 표시한다.
@@ -20,7 +20,7 @@ DMG를 열어 Pace를 Applications로 드래그한 뒤 실행한다. 이 로컬 
 
 ## 로컬 데모 서버
 
-Go 1.25 이상, Node.js, pnpm, Docker Compose가 필요하다. 처음 실행할 때 저장소 루트에서
+Go 1.25 이상, Node.js 24 이상, pnpm, Docker Compose가 필요하다. 처음 실행할 때 저장소 루트에서
 `.env.example`을 `.env`로 복사한 다음 실행한다.
 
 ```sh
@@ -60,8 +60,13 @@ server/     Go. go.mod 가 여기 산다
   sync/               WS 메시지 스키마
   db/migrations/      순서 있는 SQL. 바이너리에 go:embed 로 들어간다
 
-web/        React + TypeScript + Vite. 데스크톱과 웹 개발 화면
+apps/
+  web/                React + TypeScript + Vite. 데스크톱과 웹 개발 화면
+
 desktop/    Swift AppKit + WKWebView, 앱 번들·DMG 패키징
+
+package.json, pnpm-workspace.yaml, pnpm-lock.yaml
+            pnpm workspace. apps/ 와 packages/ 아래 패키지를 묶는다. packages/ 는 아직 없다
 ```
 
 Rust 협업 엔진은 필요할 때 별도 디렉터리에 추가한다.

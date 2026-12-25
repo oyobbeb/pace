@@ -62,7 +62,7 @@ func demo(cfg config.Config) error {
 		return fmt.Errorf("invalid PACE_DEMO_PORT")
 	}
 	cfg.HTTPAddr = net.JoinHostPort("127.0.0.1", port)
-	assets := os.DirFS("../web/dist")
+	assets := os.DirFS("../apps/web/dist")
 	if _, err := fs.Stat(assets, "index.html"); err != nil {
 		return fmt.Errorf("웹 빌드가 필요합니다. 저장소 루트에서 make demo 를 실행하세요: %w", err)
 	}

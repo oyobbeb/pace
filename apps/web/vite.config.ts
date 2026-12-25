@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: desktop ? {
-      outDir: '../desktop/dist/web',
+      outDir: '../../desktop/dist/web',
       emptyOutDir: true,
       modulePreload: false,
       target: 'safari16',

@@ -37,15 +37,22 @@ migrate: db-up
 test: db-up
 	@cd server && PACE_TEST_DATABASE_URL="$(DATABASE_URL)" go test ./... -count=1
 
-## check: 포맷·vet·테스트
-check:
+## check: 서버와 웹 검사 전부
+check: check-server check-ui
+
+## check-server: Go 포맷·vet·테스트 (실제 DB 필요)
+check-server:
 	@cd server && gofmt -l . | (! grep .) || { echo "gofmt 필요"; exit 1; }
 	@cd server && go vet ./...
 	@$(MAKE) --no-print-directory test
 
+## check-ui: 웹 타입 검사
+check-ui:
+	@pnpm --filter pace-web typecheck
+
 ## demo: 팀 인계 데모 실행 (http://127.0.0.1:8080)
 demo: db-up
-	@cd web && { test -x node_modules/.bin/vite || pnpm install --frozen-lockfile; } && pnpm build
+	@cd apps/web && { test -x node_modules/.bin/vite || pnpm install --frozen-lockfile; } && pnpm build
 	@cd server && go run ./cmd/pace demo
 
 ## desktop: macOS 설치 이미지와 Pace.app 빌드
@@ -58,11 +65,11 @@ dev-server: db-up
 
 ## dev-web: 웹 개발 서버 실행 (:5173)
 dev-web:
-	@cd web && pnpm install --silent && pnpm dev
+	@cd apps/web && pnpm install --silent && pnpm dev
 
 ## build: 웹을 빌드해 서버 바이너리에 넣는다
 build:
-	@cd web && pnpm install --silent && pnpm build
+	@cd apps/web && pnpm install --silent && pnpm build
 	@cd server && go build -o bin/pace ./cmd/pace
 	@echo "  server/bin/pace"
 
@@ -73,4 +80,4 @@ rename:
 	  grep -rl "$$old" --include='*.go' . | xargs sed -i '' "s|$$old|$(MODULE)|g" && \
 	  echo "  $$old → $(MODULE)"
 
-.PHONY: desktop demo help db-up db-down db-reset migrate test check dev-server dev-web build rename
+.PHONY: desktop demo help db-up db-down db-reset migrate test check check-server check-ui dev-server dev-web build rename

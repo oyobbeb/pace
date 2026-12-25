@@ -1,7 +1,0 @@
-# 워크스페이스 선언이 아니다. packages 글롭이 없다.
-# pnpm 11 이 allowBuilds 를 이 파일에서만 읽어서 설정 전용으로 둔다.
-#
-# 공유 TS 패키지가 실제로 생기면 그때 packages 글롭을 더한다.
-# 지금은 web/ 하나뿐이라 워크스페이스가 할 일이 없다.
-allowBuilds:
-  esbuild: true

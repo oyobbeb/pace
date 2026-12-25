@@ -8,9 +8,11 @@ server/bin/
 
 # web
 node_modules/
-web/dist/
-web/.vite/
-web/*.tsbuildinfo
+apps/web/dist/
+apps/web/.vite/
+apps/web/*.tsbuildinfo
+packages/ui/storybook-static/
+test-results/
 
 # codegen 산출물은 커밋한다(빌드에 codegen 을 요구하지 않기 위해).
 # 예외가 생기면 여기에 이유와 함께 적는다.
@@ -19,3 +21,6 @@ web/*.tsbuildinfo
 
 # Local macOS application and disk image
 desktop/dist/
+
+# 에이전트 작업 기록
+.superpowers/

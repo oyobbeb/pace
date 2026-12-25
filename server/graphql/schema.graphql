@@ -2,9 +2,9 @@
 #
 # 이 파일이 Go 서버 코드와 TS 클라이언트 타입의 유일한 입력이다.
 #   server : gqlgen  이 파일 → internal/api/graphql/generated
-#   web    : codegen 이 파일 + web/src 의 쿼리 → src/generated
+#   web    : codegen 이 파일 + apps/web/src 의 쿼리 → src/generated
 #
-# 소유자는 서버다. web/codegen.ts 가 상대경로로 읽어간다.
+# 소유자는 서버다. apps/web/codegen.ts 가 상대경로로 읽어간다.
 # 조사한 저장소 12개 중 최상위 중립 contracts/ 를 둔 곳이 없었고,
 # codegen 입력을 둔 곳은 전부 서버 소유였다 (AFFiNE, Grafana).
 #
