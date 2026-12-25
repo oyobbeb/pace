@@ -9,6 +9,7 @@
   "scripts": {
     "prepare": "node build.mjs",
     "build": "node build.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "node build.mjs && node check/contrast.mjs && python3 -IB check/glass_contrast.py && python3 -IB check/shell_wall.py"
   }
 }

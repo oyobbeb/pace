@@ -142,4 +142,7 @@ for (const [name, mutate, message] of [
   ['rules.json에 stateCss.thin이 없음', s => delete s.rules.glass.stateCss.thin, /rules\.json.*glass\.stateCss\.thin/],
   ['rules.json의 stateCss.fill이 빔', s => s.rules.glass.stateCss.fill = '', /rules\.json.*glass\.stateCss\.fill/],
   ['rules.json에 stateCss.fill이 없음', s => delete s.rules.glass.stateCss.fill, /rules\.json.*glass\.stateCss\.fill/],
+  ['셸 창 바탕의 알파가 모두 없음', s => delete s.rules.glass.shellWallAlpha, /rules\.json.*glass\.shellWallAlpha\.light/],
+  ['셸 창 바탕의 다크 알파가 없음', s => delete s.rules.glass.shellWallAlpha.dark, /rules\.json.*glass\.shellWallAlpha\.dark/],
+  ['셸 창 바탕의 알파가 1보다 큼', s => s.rules.glass.shellWallAlpha.light = 94, /rules\.json.*glass\.shellWallAlpha\.light/],
 ]) test(`막는다: ${name}`, () => assert.throws(() => build(withSrc(mutate)), { name: 'TokenError', message }))

@@ -6,6 +6,9 @@ server/pace
 server/bin/
 *.test
 
+# Python
+__pycache__/
+
 # web
 node_modules/
 apps/web/dist/

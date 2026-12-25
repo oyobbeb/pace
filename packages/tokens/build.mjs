@@ -5,9 +5,6 @@ import { join } from 'node:path'
 
 const THEMES = ['light', 'dark']
 
-/** macOS 창 재질이 어떤 색이어도 글자 대비가 지켜지는 값이다. 재질의 색을 재고 나면 낮출 수 있다. */
-const SHELL_WALL_ALPHA = { light: 0.94, dark: 0.9 }
-
 /** 우리 토큰만 클래스가 되도록 지우는 Tailwind 기본값 */
 const CLEARED = [
   'color', 'text', 'radius', 'shadow', 'drop-shadow', 'inset-shadow', 'text-shadow',
@@ -254,7 +251,9 @@ function tokensCss({ colors, effects, glassRules }) {
   ]
   const shellWall = theme => {
     const { hex } = colorOf(theme, 'bg.sidebar', `color.${theme}.json`)
-    return [`--wall: ${cssColor({ hex, alpha: SHELL_WALL_ALPHA[theme] })}`]
+    const alpha = glassRules.shellWallAlpha?.[theme]
+    if (!isRatio(alpha)) throw new TokenError(`rules.json: glass.shellWallAlpha.${theme}: 0~1 숫자여야 한다: ${alpha}`)
+    return [`--wall: ${cssColor({ hex, alpha })}`]
   }
 
   return [
