@@ -1,0 +1,580 @@
+{
+  "glass": {
+    "$description": "유리 재질. light·dark 두 벌. 색은 sRGB, 알파는 color 토큰의 alpha. backdrop-filter 문자열은 $extensions.app.pace.css에 리터럴로 두고, -webkit- 접두사 줄과 접두사 없는 줄을 둘 다 낸다. WebKit 297620 보고: macOS Sonoma의 Safari 18.6에서 var()가 든 backdrop-filter(접두사 유무와 관계없이)와 접두사 없는 backdrop-filter가 그려지지 않는다. macOS 14.8.2의 Safari 26.1에서는 var() 버그만 재현이 보고됐다. 접두사 리터럴은 그 보고에서 시험하지 않았고, 그곳에서 그려지는지 아직 확인하지 못했다(glass_spec.md 5.1, 8절).",
+    "thin": {
+      "$description": "얇은 유리. 스크롤된 헤더·툴바, 떠 있는 일괄 작업 바, 문서 서식 바.",
+      "blur": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        },
+        "$description": "CSS blur() 표준편차. Figma Background blur는 이 값의 2배."
+      },
+      "contrast": {
+        "$type": "number",
+        "$value": 0.5,
+        "$description": "휘도 압축. 뒤 배경의 밝기 폭을 절반으로 줄인다."
+      },
+      "brightness": {
+        "$type": "number",
+        "$value": 0.6,
+        "$description": "압축한 뒤 밝기를 테마 쪽으로 민다(라이트는 밝게, 다크는 어둡게)."
+      },
+      "saturate": {
+        "$type": "number",
+        "$value": 1.8,
+        "$description": "압축으로 빠진 뒤 색을 되살린다."
+      },
+      "$extensions": {
+        "app.pace": {
+          "css": {
+            "backdropFilter": "blur(20px) contrast(0.5) brightness(0.6) saturate(1.8)",
+            "background": "rgb(31 31 31 / 0.76)"
+          },
+          "figma": {
+            "effectStyle": "glass/thin",
+            "backgroundBlur": 40,
+            "variable": "glass/thin/tint"
+          }
+        }
+      }
+    },
+    "regular": {
+      "$description": "보통 유리. 메뉴, 팝오버, 명령 팔레트, 토스트, 채팅 입력창, 대화상자, 겹쳐 열리는 오른쪽 패널.",
+      "blur": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "CSS blur() 표준편차. Figma Background blur는 이 값의 2배."
+      },
+      "contrast": {
+        "$type": "number",
+        "$value": 0.5,
+        "$description": "휘도 압축. 뒤 배경의 밝기 폭을 절반으로 줄인다."
+      },
+      "brightness": {
+        "$type": "number",
+        "$value": 0.6,
+        "$description": "압축한 뒤 밝기를 테마 쪽으로 민다(라이트는 밝게, 다크는 어둡게)."
+      },
+      "saturate": {
+        "$type": "number",
+        "$value": 1.8,
+        "$description": "압축으로 빠진 뒤 색을 되살린다."
+      },
+      "$extensions": {
+        "app.pace": {
+          "css": {
+            "backdropFilter": "blur(24px) contrast(0.5) brightness(0.6) saturate(1.8)",
+            "background": "rgb(31 31 31 / 0.87)"
+          },
+          "figma": {
+            "effectStyle": "glass/regular",
+            "backgroundBlur": 48,
+            "variable": "glass/regular/tint"
+          }
+        }
+      }
+    },
+    "pane": {
+      "$description": "판 유리. 창 바탕 위에 놓인 오른쪽 패널. 뒤가 정적인 wall뿐이라 backdrop-filter를 쓰지 않는다.",
+      "$extensions": {
+        "app.pace": {
+          "css": {
+            "background": "rgb(31 31 31 / 0.6)",
+            "backdropFilter": "none"
+          },
+          "figma": {
+            "effectStyle": "glass/pane",
+            "variable": "glass/pane/tint"
+          }
+        }
+      }
+    },
+    "highlight": {
+      "$type": "shadow",
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 0.1,
+          "hex": "#ffffff"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        },
+        "inset": true
+      },
+      "$description": "위쪽 반사광 1px. 그래디언트 대신 쓴다."
+    },
+    "rim": {
+      "$type": "shadow",
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 0.06,
+          "hex": "#ffffff"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        },
+        "inset": true
+      },
+      "$description": "안쪽 가장자리 1px. 유리 가장자리가 빛을 받는 느낌."
+    },
+    "edge": {
+      "$type": "shadow",
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "$description": "바깥 머리카락 선 1px. C에서 벗어난 값이다. C 다크 overlay는 밝은 링(#ffffff α0.10)을 쓰고 C darkNote도 \"1px 밝은 링으로 층을 보인다\"고 적는다. 여기서는 어두운 선(#000000 α0.50)으로 뒤집었다. macOS 27의 \"darkened edge\"를 따른 것이고, 밝은 가장자리는 highlight·rim이 맡는다. cDeviations의 dark-edge. 사용자 결정(glass_spec.md 9절 6번)."
+    },
+    "shadow": {
+      "$type": "shadow",
+      "float": {
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.4,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 6,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 12,
+              "unit": "px"
+            },
+            "spread": {
+              "value": -3,
+              "unit": "px"
+            }
+          },
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.4,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 6,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 18,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "메뉴·팝오버·팔레트·토스트·떠 있는 바. C overlay에서 링을 뺀 값."
+      },
+      "dialog": {
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.6,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 24,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 48,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "대화상자. C dialog에서 링을 뺀 값."
+      },
+      "plate": {
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.4,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 2,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "wall 위 본문 판·패널 판(0 1px 2px, #000000 α0.40). C에 없는 새 값이다. C는 \"기본 면, 목록, 카드. 그림자 없이\"(shadow.none)인데 판이 wall 위에 떠 보이게 하려고 넣었다. cDeviations의 plate-shadow. 사용자 결정(9절 7번). 빼면 edge만 남는다."
+      }
+    },
+    "solid": {
+      "$description": "유리를 끌 때 쓰는 단단한 면. 모두 C 값이다($extensions의 alias).",
+      "thin": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.1216,
+            0.1216
+          ],
+          "hex": "#1f1f1f"
+        },
+        "$extensions": {
+          "app.pace": {
+            "alias": "bg.raised"
+          }
+        }
+      },
+      "regular": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.1216,
+            0.1216
+          ],
+          "hex": "#1f1f1f"
+        },
+        "$extensions": {
+          "app.pace": {
+            "alias": "bg.raised"
+          }
+        }
+      },
+      "pane": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0745,
+            0.0745,
+            0.0745
+          ],
+          "hex": "#131313"
+        },
+        "$extensions": {
+          "app.pace": {
+            "alias": "bg.panel"
+          }
+        }
+      },
+      "wall": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0549,
+            0.0549,
+            0.0549
+          ],
+          "hex": "#0e0e0e"
+        },
+        "$extensions": {
+          "app.pace": {
+            "alias": "bg.sidebar"
+          }
+        }
+      },
+      "hover": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1412,
+            0.1412,
+            0.1412
+          ],
+          "hex": "#242424"
+        },
+        "$extensions": {
+          "app.pace": {
+            "alias": "bg.hover"
+          }
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1686,
+            0.1686,
+            0.1686
+          ],
+          "hex": "#2b2b2b"
+        },
+        "$extensions": {
+          "app.pace": {
+            "alias": "bg.active"
+          }
+        }
+      },
+      "selected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0902,
+            0.149,
+            0.2314
+          ],
+          "hex": "#17263b"
+        },
+        "$extensions": {
+          "app.pace": {
+            "alias": "bg.selected"
+          }
+        }
+      },
+      "edgeMore": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4588,
+            0.4588,
+            0.4588
+          ],
+          "hex": "#757575"
+        },
+        "$extensions": {
+          "app.pace": {
+            "alias": "border.strong"
+          }
+        }
+      }
+    },
+    "$extensions": {
+      "app.pace": {
+        "css": {
+          "floatShadow": "inset 0 1px 0 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.5), 0 6px 12px -3px rgb(0 0 0 / 0.4), 0 6px 18px 0 rgb(0 0 0 / 0.4)",
+          "dialogShadow": "inset 0 1px 0 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.5), 0 24px 48px 0 rgb(0 0 0 / 0.6)",
+          "paneShadow": "inset 0 1px 0 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.5), 0 1px 2px 0 rgb(0 0 0 / 0.4)",
+          "plateShadow": "0 0 0 1px rgb(0 0 0 / 0.5), 0 1px 2px 0 rgb(0 0 0 / 0.4)"
+        }
+      }
+    }
+  },
+  "wall": {
+    "$description": "창 바탕(wall). 사이드바는 이 위에 투명하게 놓이고, 본문·오른쪽 패널은 판(plate)으로 뜬다. 정적인 그림이라 blur하지 않는다. 그래디언트는 PACE에서 이곳에만 허용한다. 색은 모두 C 팔레트다(바탕 bg.sidebar, 번짐 accent 단계).",
+    "base": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0549,
+          0.0549,
+          0.0549
+        ],
+        "hex": "#0e0e0e"
+      },
+      "$description": "바탕 단색. C bg.sidebar(neutral.1) 그대로(무채색). 유리를 끄면 쓰는 solid.wall과 같은 색이다."
+    },
+    "bloomA": {
+      "$type": "gradient",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1451,
+              0.298,
+              0.5216
+            ],
+            "alpha": 0.35,
+            "hex": "#254c85"
+          },
+          "position": 0
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1451,
+              0.298,
+              0.5216
+            ],
+            "alpha": 0,
+            "hex": "#254c85"
+          },
+          "position": 1
+        }
+      ],
+      "$description": "왼쪽 위 번짐(사이드바 뒤). C accent.7. CSS에서 bloomB보다 앞에 적으므로 위에 그려진다. 모양은 $extensions의 CSS."
+    },
+    "bloomB": {
+      "$type": "gradient",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1059,
+              0.2039,
+              0.3451
+            ],
+            "alpha": 0.25,
+            "hex": "#1b3458"
+          },
+          "position": 0
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1059,
+              0.2039,
+              0.3451
+            ],
+            "alpha": 0,
+            "hex": "#1b3458"
+          },
+          "position": 1
+        }
+      ],
+      "$description": "오른쪽 아래 번짐(패널 뒤). C accent.5. 모양은 $extensions의 CSS."
+    },
+    "$extensions": {
+      "app.pace": {
+        "css": {
+          "background": "radial-gradient(75% 90% at 0% 0%, rgb(37 76 133 / 0.35), rgb(37 76 133 / 0) 100%), radial-gradient(70% 80% at 100% 100%, rgb(27 52 88 / 0.25), rgb(27 52 88 / 0) 100%), #0e0e0e"
+        },
+        "geometry": {
+          "a": "75% 90% at 0% 0%",
+          "b": "70% 80% at 100% 100%"
+        },
+        "figma": {
+          "paintStyle": "wall",
+          "fills": [
+            "base",
+            "bloomA(radial)",
+            "bloomB(radial)"
+          ]
+        },
+        "proof": "CSS는 background의 앞에 적은 층을 위에 그린다. 그래서 두 번짐이 겹친 색은 bloomA over (bloomB over base)다. 검사는 두 번짐 세기 0–100%를 0.01씩 모두 조합한 10,201점과, 그 최악 색을 1/255 더 나쁘게 민 값으로 한다(glass_contrast.py 3절). 실제 배치에서는 두 번짐이 반대쪽 모서리에 있어 다 겹치지 않는다.",
+        "cSource": {
+          "base": "bg.sidebar(neutral.1)",
+          "bloomA": "accent.7",
+          "bloomB": "accent.5"
+        }
+      }
+    }
+  }
+}

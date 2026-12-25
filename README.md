@@ -63,10 +63,16 @@ server/     Go. go.mod 가 여기 산다
 apps/
   web/                React + TypeScript + Vite. 데스크톱과 웹 개발 화면
 
+packages/
+  tokens/             디자인 토큰. src/ 의 DTCG JSON 이 원본이다
+    build.mjs           원본 → generated/ 의 CSS 변수·유리 클래스와 Tailwind 연결
+    generated/          커밋하지 않는다. pnpm install 이 만들고, 원본을 고친 뒤에는
+                        pnpm --filter @pace/tokens build 로 다시 만든다
+
 desktop/    Swift AppKit + WKWebView, 앱 번들·DMG 패키징
 
 package.json, pnpm-workspace.yaml, pnpm-lock.yaml
-            pnpm workspace. apps/ 와 packages/ 아래 패키지를 묶는다. packages/ 는 아직 없다
+            pnpm workspace. apps/ 와 packages/ 아래 패키지를 묶는다
 ```
 
 Rust 협업 엔진은 필요할 때 별도 디렉터리에 추가한다.

@@ -16,6 +16,8 @@ test-results/
 
 # codegen 산출물은 커밋한다(빌드에 codegen 을 요구하지 않기 위해).
 # 예외가 생기면 여기에 이유와 함께 적는다.
+# 토큰은 예외다. 커밋하면 디자이너가 원본 JSON만 고친 PR이 늘 CI에서 떨어진다. pnpm install이 만든다.
+packages/tokens/generated/
 
 .DS_Store
 

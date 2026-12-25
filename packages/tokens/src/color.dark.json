@@ -1,0 +1,356 @@
+{
+  "bg": {
+    "canvas": {
+      "$type": "color",
+      "$value": "{base.neutral.3}"
+    },
+    "panel": {
+      "$type": "color",
+      "$value": "{base.neutral.2}"
+    },
+    "sidebar": {
+      "$type": "color",
+      "$value": "{base.neutral.1}"
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "{base.neutral.4}"
+    },
+    "inset": {
+      "$type": "color",
+      "$value": "{base.neutral.1}"
+    },
+    "hover": {
+      "$type": "color",
+      "$value": "{base.neutral.5}"
+    },
+    "active": {
+      "$type": "color",
+      "$value": "{base.neutral.6}"
+    },
+    "selected": {
+      "$type": "color",
+      "$value": "{base.accent.3}"
+    }
+  },
+  "border": {
+    "subtle": {
+      "$type": "color",
+      "$value": "{base.neutral.7}"
+    },
+    "default": {
+      "$type": "color",
+      "$value": "{base.neutral.8}"
+    },
+    "strong": {
+      "$type": "color",
+      "$value": "{base.neutral.9}"
+    }
+  },
+  "text": {
+    "primary": {
+      "$type": "color",
+      "$value": "{base.neutral.12}"
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "{base.neutral.11}"
+    },
+    "tertiary": {
+      "$type": "color",
+      "$value": "{base.neutral.10}"
+    },
+    "disabled": {
+      "$type": "color",
+      "$value": "{base.neutral.9}"
+    },
+    "on-accent": {
+      "$type": "color",
+      "$value": "{base.white}"
+    }
+  },
+  "accent": {
+    "solid": {
+      "$type": "color",
+      "$value": "{base.accent.9}"
+    },
+    "solid-hover": {
+      "$type": "color",
+      "$value": "{base.accent.10}"
+    },
+    "subtle": {
+      "$type": "color",
+      "$value": "{base.accent.3}"
+    },
+    "text": {
+      "$type": "color",
+      "$value": "{base.accent.11}"
+    }
+  },
+  "focus": {
+    "ring": {
+      "$type": "color",
+      "$value": "{base.accent.11}"
+    }
+  },
+  "control": {
+    "checked": {
+      "$type": "color",
+      "$value": "{base.accent.11}"
+    },
+    "on-checked": {
+      "$type": "color",
+      "$value": "{base.neutral.1}"
+    }
+  },
+  "overlay": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.6,
+      "hex": "#000000"
+    }
+  },
+  "status": {
+    "success": {
+      "solid": {
+        "$type": "color",
+        "$value": "{base.success.9}"
+      },
+      "solid-hover": {
+        "$type": "color",
+        "$value": "{base.success.10}"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.success.3}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.success.11}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{base.success.7}"
+      }
+    },
+    "warning": {
+      "solid": {
+        "$type": "color",
+        "$value": "{base.warning.9}"
+      },
+      "solid-hover": {
+        "$type": "color",
+        "$value": "{base.warning.10}"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.warning.3}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.warning.11}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{base.warning.7}"
+      }
+    },
+    "danger": {
+      "solid": {
+        "$type": "color",
+        "$value": "{base.danger.9}"
+      },
+      "solid-hover": {
+        "$type": "color",
+        "$value": "{base.danger.10}"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.danger.3}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.danger.11}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{base.danger.7}"
+      }
+    },
+    "info": {
+      "solid": {
+        "$type": "color",
+        "$value": "{base.info.9}"
+      },
+      "solid-hover": {
+        "$type": "color",
+        "$value": "{base.info.10}"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.info.3}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.info.11}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{base.info.7}"
+      }
+    }
+  },
+  "glass": {
+    "thin": {
+      "tint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.1216,
+            0.1216
+          ],
+          "alpha": 0.76,
+          "hex": "#1f1f1f"
+        },
+        "$description": "유리 채움. 최소 알파 증명: glass_contrast.py"
+      }
+    },
+    "regular": {
+      "tint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.1216,
+            0.1216
+          ],
+          "alpha": 0.87,
+          "hex": "#1f1f1f"
+        },
+        "$description": "유리 채움. 최소 알파 증명: glass_contrast.py"
+      }
+    },
+    "pane": {
+      "tint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.1216,
+            0.1216
+          ],
+          "alpha": 0.6,
+          "hex": "#1f1f1f"
+        },
+        "$description": "판 채움. wall 위 대비 증명: glass_contrast.py"
+      }
+    },
+    "fill": {
+      "$description": "유리·판·wall 위 상태 면. C의 bg.hover·bg.active·bg.selected를 알파로 옮긴 값이다. 유리 위 항목은 유리가 아니라 이 fill로 그린다.",
+      "hover": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 0.06,
+          "hex": "#ffffff"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 0.09,
+          "hex": "#ffffff"
+        }
+      },
+      "selected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.098,
+            0.4314,
+            0.8784
+          ],
+          "alpha": 0.2,
+          "hex": "#196ee0"
+        }
+      }
+    },
+    "ink": {
+      "$description": "유리 층에서 C 선 색을 바꿔 쓰는 곳. 색은 모두 C 팔레트다. CSS 덮어쓰기는 $extensions.app.pace.glass.stateCss.",
+      "borderOnFill": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5765,
+            0.5765,
+            0.5765
+          ],
+          "hex": "#939393"
+        },
+        "$description": "상태 면(hover·pressed·selected 행)과 fill 캡슐 안에서 border.strong 대신 쓰는 테두리. 체크되지 않은 체크박스·라디오·토글, 입력란. C neutral.10(text.tertiary와 같은 색)이다. C border.strong(neutral.9)은 유리·판·wall 위 상태 면에서 3:1이 안 된다. cDeviations의 fill-control-border. glass_spec.md 3.8",
+        "$extensions": {
+          "app.pace": {
+            "alias": "text.tertiary",
+            "primitive": "neutral.10"
+          }
+        }
+      },
+      "focusRingOnThin": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3882,
+            0.5961,
+            0.902
+          ],
+          "hex": "#6398e6"
+        },
+        "$description": "thin 안의 초점 링. thin 위 툴바 묶음·탭 트랙은 fill 캡슐이라 링이 캡슐 fill 위에 놓인다. C accent.11(accent.text)이다. 다크는 C focus.ring과 같은 색이다. cDeviations의 thin-focus-ring. glass_spec.md 3.8",
+        "$extensions": {
+          "app.pace": {
+            "alias": "accent.text",
+            "primitive": "accent.11"
+          }
+        }
+      }
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.6,
+        "hex": "#000000"
+      },
+      "$description": "대화상자 뒤 어둡게 층. C overlay와 같다."
+    }
+  }
+}

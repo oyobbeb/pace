@@ -47,8 +47,9 @@ check-server:
 	@cd server && go vet ./...
 	@$(MAKE) --no-print-directory test
 
-## check-ui: 웹 타입 검사
+## check-ui: 토큰 테스트와 웹 타입 검사
 check-ui:
+	@pnpm --filter @pace/tokens test
 	@pnpm --filter pace-web typecheck
 
 ## demo: 팀 인계 데모 실행 (http://127.0.0.1:8080)

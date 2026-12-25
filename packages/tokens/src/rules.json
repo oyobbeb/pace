@@ -1,0 +1,534 @@
+{
+  "pairs": [
+    ["text.primary", "bg.canvas", 4.5],
+    ["text.primary", "bg.panel", 4.5],
+    ["text.primary", "bg.sidebar", 4.5],
+    ["text.primary", "bg.raised", 4.5],
+    ["text.primary", "bg.inset", 4.5],
+    ["text.primary", "bg.hover", 4.5],
+    ["text.primary", "bg.active", 4.5],
+    ["text.primary", "bg.selected", 4.5],
+    ["text.secondary", "bg.canvas", 4.5],
+    ["text.secondary", "bg.panel", 4.5],
+    ["text.secondary", "bg.sidebar", 4.5],
+    ["text.secondary", "bg.raised", 4.5],
+    ["text.secondary", "bg.inset", 4.5],
+    ["text.secondary", "bg.hover", 4.5],
+    ["text.secondary", "bg.active", 4.5],
+    ["text.secondary", "bg.selected", 4.5],
+    ["text.tertiary", "bg.canvas", 4.5],
+    ["text.tertiary", "bg.panel", 4.5],
+    ["text.tertiary", "bg.sidebar", 4.5],
+    ["text.tertiary", "bg.raised", 4.5],
+    ["text.tertiary", "bg.inset", 4.5],
+    ["text.tertiary", "bg.hover", 4.5],
+    ["text.tertiary", "bg.active", 4.5],
+    ["text.tertiary", "bg.selected", 4.5],
+    ["text.disabled", "bg.canvas", 3],
+    ["accent.text", "bg.canvas", 4.5],
+    ["accent.text", "bg.panel", 4.5],
+    ["accent.text", "bg.sidebar", 4.5],
+    ["accent.text", "bg.raised", 4.5],
+    ["accent.text", "bg.inset", 4.5],
+    ["accent.text", "bg.hover", 4.5],
+    ["accent.text", "bg.active", 4.5],
+    ["accent.text", "bg.selected", 4.5],
+    ["accent.text", "accent.subtle", 4.5],
+    ["status.success.text", "bg.canvas", 4.5],
+    ["status.success.text", "bg.panel", 4.5],
+    ["status.success.text", "bg.sidebar", 4.5],
+    ["status.success.text", "bg.raised", 4.5],
+    ["status.success.text", "bg.inset", 4.5],
+    ["status.success.text", "bg.hover", 4.5],
+    ["status.success.text", "bg.active", 4.5],
+    ["status.success.text", "bg.selected", 4.5],
+    ["status.success.text", "status.success.subtle", 4.5],
+    ["text.primary", "status.success.subtle", 4.5],
+    ["status.warning.text", "bg.canvas", 4.5],
+    ["status.warning.text", "bg.panel", 4.5],
+    ["status.warning.text", "bg.sidebar", 4.5],
+    ["status.warning.text", "bg.raised", 4.5],
+    ["status.warning.text", "bg.inset", 4.5],
+    ["status.warning.text", "bg.hover", 4.5],
+    ["status.warning.text", "bg.active", 4.5],
+    ["status.warning.text", "bg.selected", 4.5],
+    ["status.warning.text", "status.warning.subtle", 4.5],
+    ["text.primary", "status.warning.subtle", 4.5],
+    ["status.danger.text", "bg.canvas", 4.5],
+    ["status.danger.text", "bg.panel", 4.5],
+    ["status.danger.text", "bg.sidebar", 4.5],
+    ["status.danger.text", "bg.raised", 4.5],
+    ["status.danger.text", "bg.inset", 4.5],
+    ["status.danger.text", "bg.hover", 4.5],
+    ["status.danger.text", "bg.active", 4.5],
+    ["status.danger.text", "bg.selected", 4.5],
+    ["status.danger.text", "status.danger.subtle", 4.5],
+    ["text.primary", "status.danger.subtle", 4.5],
+    ["status.info.text", "bg.canvas", 4.5],
+    ["status.info.text", "bg.panel", 4.5],
+    ["status.info.text", "bg.sidebar", 4.5],
+    ["status.info.text", "bg.raised", 4.5],
+    ["status.info.text", "bg.inset", 4.5],
+    ["status.info.text", "bg.hover", 4.5],
+    ["status.info.text", "bg.active", 4.5],
+    ["status.info.text", "bg.selected", 4.5],
+    ["status.info.text", "status.info.subtle", 4.5],
+    ["text.primary", "status.info.subtle", 4.5],
+    ["text.on-accent", "accent.solid", 4.5],
+    ["text.on-accent", "accent.solid-hover", 4.5],
+    ["text.on-accent", "status.success.solid", 4.5],
+    ["text.on-accent", "status.success.solid-hover", 4.5],
+    ["text.on-accent", "status.warning.solid", 4.5],
+    ["text.on-accent", "status.warning.solid-hover", 4.5],
+    ["text.on-accent", "status.danger.solid", 4.5],
+    ["text.on-accent", "status.danger.solid-hover", 4.5],
+    ["text.on-accent", "status.info.solid", 4.5],
+    ["text.on-accent", "status.info.solid-hover", 4.5],
+    ["focus.ring", "bg.canvas", 3],
+    ["focus.ring", "bg.panel", 3],
+    ["focus.ring", "bg.sidebar", 3],
+    ["focus.ring", "bg.raised", 3],
+    ["focus.ring", "bg.inset", 3],
+    ["focus.ring", "bg.hover", 3],
+    ["focus.ring", "bg.active", 3],
+    ["focus.ring", "bg.selected", 3],
+    ["border.strong", "bg.canvas", 3],
+    ["border.strong", "bg.panel", 3],
+    ["border.strong", "bg.sidebar", 3],
+    ["border.strong", "bg.raised", 3],
+    ["border.strong", "bg.inset", 3],
+    ["border.strong", "bg.hover", 3],
+    ["border.strong", "bg.active", 3],
+    ["border.strong", "bg.selected", 3],
+    ["control.checked", "bg.canvas", 3],
+    ["control.checked", "bg.panel", 3],
+    ["control.checked", "bg.sidebar", 3],
+    ["control.checked", "bg.raised", 3],
+    ["control.checked", "bg.inset", 3],
+    ["control.checked", "bg.hover", 3],
+    ["control.checked", "bg.active", 3],
+    ["control.checked", "bg.selected", 3],
+    ["control.on-checked", "control.checked", 3]
+  ],
+  "glass": {
+    "stage": "G2",
+    "direction": "C",
+    "date": "2026-12-09",
+    "verify": "python3 -I glass_contrast.py",
+    "filterOrder": [
+      "blur",
+      "contrast",
+      "brightness",
+      "saturate"
+    ],
+    "targets": {
+      "text": 4.5,
+      "icon": 3,
+      "ui": 3
+    },
+    "surfaces": {
+      "thin": {
+        "backdrop": "unknown",
+        "rest": {
+          "text": [
+            "text.primary",
+            "text.secondary"
+          ],
+          "icon": [
+            "text.secondary",
+            "text.tertiary"
+          ],
+          "ui": [
+            "glass.ink.focusRingOnThin"
+          ]
+        },
+        "states": {
+          "text": [
+            "text.primary",
+            "text.secondary"
+          ],
+          "icon": [
+            "text.secondary",
+            "text.tertiary"
+          ],
+          "ui": [
+            "glass.ink.focusRingOnThin"
+          ]
+        },
+        "surfaceOverrides": {
+          "text.tertiary": "text.secondary",
+          "focus.ring": "glass.ink.focusRingOnThin"
+        }
+      },
+      "regular": {
+        "backdrop": "unknown",
+        "rest": {
+          "text": [
+            "text.primary",
+            "text.secondary",
+            "text.tertiary",
+            "accent.text",
+            "status.success.text",
+            "status.warning.text",
+            "status.danger.text",
+            "status.info.text"
+          ],
+          "icon": [
+            "text.secondary",
+            "text.tertiary",
+            "accent.text"
+          ],
+          "ui": [
+            "focus.ring",
+            "border.strong",
+            "control.checked"
+          ]
+        },
+        "states": {
+          "text": [
+            "text.primary",
+            "text.secondary"
+          ],
+          "icon": [
+            "text.secondary",
+            "text.tertiary",
+            "accent.text"
+          ],
+          "ui": [
+            "focus.ring",
+            "control.checked",
+            "glass.ink.borderOnFill"
+          ]
+        },
+        "stateOverrides": {
+          "text.tertiary": "text.secondary",
+          "border.strong": "glass.ink.borderOnFill"
+        },
+        "notOnStates": {
+          "accent.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 글자로 두지 않는다. 아이콘(3:1)으로는 된다. glass_spec.md 3.8",
+          "status.success.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 두지 않는다. glass_spec.md 3.8·3.9",
+          "status.warning.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 두지 않는다. glass_spec.md 3.8·3.9",
+          "status.danger.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 두지 않는다. glass_spec.md 3.8·3.9",
+          "status.info.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 두지 않는다. glass_spec.md 3.8·3.9"
+        }
+      },
+      "pane": {
+        "backdrop": "wall",
+        "rest": {
+          "text": [
+            "text.primary",
+            "text.secondary",
+            "text.tertiary",
+            "accent.text",
+            "status.success.text",
+            "status.warning.text",
+            "status.danger.text",
+            "status.info.text"
+          ],
+          "icon": [
+            "text.secondary",
+            "text.tertiary",
+            "accent.text"
+          ],
+          "ui": [
+            "focus.ring",
+            "border.strong",
+            "control.checked"
+          ]
+        },
+        "states": {
+          "text": [
+            "text.primary",
+            "text.secondary"
+          ],
+          "icon": [
+            "text.secondary",
+            "text.tertiary",
+            "accent.text"
+          ],
+          "ui": [
+            "focus.ring",
+            "control.checked",
+            "glass.ink.borderOnFill"
+          ]
+        },
+        "stateOverrides": {
+          "text.tertiary": "text.secondary",
+          "border.strong": "glass.ink.borderOnFill"
+        },
+        "notOnStates": {
+          "accent.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 글자로 두지 않는다. 아이콘(3:1)으로는 된다. glass_spec.md 3.8",
+          "status.success.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 두지 않는다. glass_spec.md 3.8·3.9",
+          "status.warning.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 두지 않는다. glass_spec.md 3.8·3.9",
+          "status.danger.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 두지 않는다. glass_spec.md 3.8·3.9",
+          "status.info.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 두지 않는다. glass_spec.md 3.8·3.9"
+        }
+      },
+      "wall": {
+        "backdrop": "self",
+        "rest": {
+          "text": [
+            "text.primary",
+            "text.secondary",
+            "text.tertiary",
+            "accent.text"
+          ],
+          "icon": [
+            "text.secondary",
+            "text.tertiary",
+            "accent.text"
+          ],
+          "ui": [
+            "focus.ring",
+            "border.strong"
+          ]
+        },
+        "states": {
+          "text": [
+            "text.primary",
+            "text.secondary"
+          ],
+          "icon": [
+            "text.secondary",
+            "accent.text"
+          ],
+          "ui": [
+            "focus.ring",
+            "glass.ink.borderOnFill"
+          ]
+        },
+        "stateOverrides": {
+          "text.tertiary": "text.secondary",
+          "border.strong": "glass.ink.borderOnFill"
+        },
+        "notOnStates": {
+          "accent.text": "상태 면 위 4.5:1이 안 된다(glass_contrast.py 4.2·4.3절). 상태가 되는 행과 fill 캡슐 안에 글자로 두지 않는다. 아이콘(3:1)으로는 된다. glass_spec.md 3.8"
+        }
+      }
+    },
+    "surfacesNote": "rest·states는 허용 목록이다. 판정 기준 targets. states는 hover·pressed·selected 행과 fill 캡슐 위다. surfaceOverrides는 면 전체, stateOverrides는 상태 면 안에서 CSS 변수를 바꾼다(stateCss). rest에 있는 토큰은 states에 그대로 있거나, 덮어쓰기로 states의 토큰이 되거나, notOnStates에 이유와 함께 있어야 한다(glass_contrast.py 1절).",
+    "states": [
+      "hover",
+      "pressed",
+      "selected"
+    ],
+    "stateCss": {
+      "thin": ".glass-thin { --text-tertiary: var(--text-secondary); --focus-ring: var(--glass-focus-ring-thin); }",
+      "fill": ":is(.glass-regular, .glass-pane, .wall-surface) :is(.row:hover, .row:active, .row[data-highlighted], .row[data-selected], .row[data-popup-open], .row[aria-selected=\"true\"], .row[aria-current], .fill-capsule) { --text-tertiary: var(--text-secondary); --border-strong: var(--glass-border-on-fill); }",
+      "note": "토큰 빌드가 이 문자열을 그대로 낸다. 덮어쓰기가 먹으려면 컴포넌트가 이 C 변수를 거쳐 색을 칠해야 하고, Tailwind에는 @theme inline으로 잇는다(glass_spec.md 5.4)."
+    },
+    "budget": {
+      "blurSurfacesMax": 3,
+      "blurSurfacesMaxWithSubmenu": 4,
+      "blurAreaMaxOfViewport": 0.25,
+      "singleSurfaceMaxOfViewportSide": 0.5,
+      "repeatedElements": false,
+      "glassOnGlass": false,
+      "animateBlur": false,
+      "staticSurfacesUseBackdropFilter": false
+    },
+    "solidWhen": [
+      "html[data-glass=off]",
+      "html[data-os-transparency=reduce]",
+      "html[data-os-contrast=more]",
+      "html[data-backdrop=unverified]  (thin·regular만. Swift 셸이 macOS 14 이하에서 넣는다. 그곳에서 backdrop-filter가 그려지는지 확인하기 전까지. glass_spec.md 5.1)",
+      "@media (prefers-reduced-transparency: reduce)",
+      "@media (prefers-contrast: more)",
+      "@media (forced-colors: active)",
+      "@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px)))  (thin·regular만)"
+    ],
+    "cssVariables": {
+      "--glass-thin-tint": "glass.{theme}.thin.tint",
+      "--glass-regular-tint": "glass.{theme}.regular.tint",
+      "--glass-pane-tint": "glass.{theme}.pane.tint",
+      "--glass-fill-hover": "glass.{theme}.fill.hover",
+      "--glass-fill-pressed": "glass.{theme}.fill.pressed",
+      "--glass-fill-selected": "glass.{theme}.fill.selected",
+      "--glass-float-shadow": "glass.{theme}.$extensions.app.pace.css.floatShadow",
+      "--glass-dialog-shadow": "glass.{theme}.$extensions.app.pace.css.dialogShadow",
+      "--glass-pane-shadow": "glass.{theme}.$extensions.app.pace.css.paneShadow",
+      "--glass-plate-shadow": "glass.{theme}.$extensions.app.pace.css.plateShadow",
+      "--wall": "wall.{theme}.$extensions.app.pace.css.background",
+      "--glass-border-on-fill": "glass.{theme}.ink.borderOnFill",
+      "--glass-focus-ring-thin": "glass.{theme}.ink.focusRingOnThin",
+      "note": "backdrop-filter는 변수로 두지 않는다. .glass-thin·.glass-regular 클래스에 테마별 리터럴로 낸다."
+    },
+    "focus": "초점 링은 C처럼 한 겹(2px, offset 2)이다. thin 안에서만 색을 glass.ink.focusRingOnThin(라이트 accent.text #145ec1, 다크는 C focus.ring과 같은 #6398e6)으로 바꾼다. thin 위 fill 캡슐(hover·pressed·selected) 위에 링이 통째로 놓여도 3:1이라 캡슐 패딩과 무관하다. regular·pane·wall에서는 C focus.ring이 상태 면 위에서도 3:1이다. 그래서 이중 링이 필요 없다.",
+    "motion": {
+      "appear": "유리 요소 자신에 opacity 0→1, transform scale(0.98)→1, 120ms. 조상에는 opacity·filter·mask·clip-path·will-change를 두지 않는다.",
+      "reducedMotion": "opacity만 바꾼다. blur 값은 어떤 경우에도 애니메이션하지 않는다."
+    },
+    "figma": {
+      "blurScale": 2,
+      "noGlassEffect": true,
+      "variables": "컬렉션 'PACE glass', 모드 Light·Dark. 색(채움·fill·ink·highlight·rim·edge·그림자 색·wall 색), 숫자(Figma blur 반경, 반경).",
+      "effectStyles": {
+        "glass/thin": [
+          "Background blur 40",
+          "Inner shadow highlight",
+          "Inner shadow rim",
+          "Drop shadow edge",
+          "Drop shadow float×2"
+        ],
+        "glass/regular": [
+          "Background blur 48",
+          "Inner shadow highlight",
+          "Inner shadow rim",
+          "Drop shadow edge",
+          "Drop shadow float×2"
+        ],
+        "glass/dialog": [
+          "Background blur 48",
+          "Inner shadow highlight",
+          "Inner shadow rim",
+          "Drop shadow edge",
+          "Drop shadow dialog"
+        ],
+        "glass/pane": [
+          "Inner shadow highlight",
+          "Inner shadow rim",
+          "Drop shadow edge",
+          "Drop shadow plate"
+        ],
+        "plate": [
+          "Drop shadow edge",
+          "Drop shadow plate"
+        ]
+      },
+      "paintStyles": {
+        "wall": [
+          "Solid base",
+          "Radial bloomA",
+          "Radial bloomB"
+        ]
+      },
+      "notRepresented": "backdrop-filter의 contrast·brightness·saturate는 Figma에 대응이 없다. 스타일 설명에 코드 값을 적는다."
+    },
+    "mockupForComparison": {
+      "light": {
+        "tint": [
+          "#ffffff",
+          0.62
+        ],
+        "filter": "blur(24px) saturate(1.8)"
+      },
+      "dark": {
+        "tint": [
+          "#242528",
+          0.56
+        ],
+        "filter": "blur(28px) saturate(1.6)"
+      }
+    },
+    "cDeviations": [
+      {
+        "id": "dark-edge",
+        "tokens": [
+          "glass.dark.edge"
+        ],
+        "colors": [],
+        "what": "다크 edge를 C의 밝은 링(#ffffff α0.10)에서 어두운 선(#000000 α0.50)으로 뒤집었다. C darkNote(\"1px 밝은 링\")와 다르다.",
+        "why": "macOS 27 \"a darkened edge along with brighter specular highlights\"(WWDC26 102). 밝은 가장자리는 highlight·rim이 맡는다.",
+        "alternative": "C 그대로 #ffffff α0.10",
+        "decide": "glass_spec.md 9절 6번"
+      },
+      {
+        "id": "plate-shadow",
+        "tokens": [
+          "glass.light.shadow.plate",
+          "glass.dark.shadow.plate"
+        ],
+        "colors": [],
+        "what": "판에 0 1px 2px 그림자(라이트 #2b2b2b α0.06, 다크 #000000 α0.40)를 넣었다. C shadow.none(\"기본 면, 목록, 카드. 그림자 없이\")과 다르다.",
+        "why": "판이 wall 위에 떠 보이게",
+        "alternative": "그림자 없이 edge만",
+        "decide": "glass_spec.md 9절 7번"
+      },
+      {
+        "id": "wall-gradient",
+        "tokens": [
+          "wall.light",
+          "wall.dark"
+        ],
+        "colors": [],
+        "what": "창 바탕에 방사형 그래디언트 두 개를 쓴다. 스펙의 \"불필요한 그래디언트 금지\"에 대한 유일한 예외다. 색은 모두 C 팔레트다.",
+        "why": "유리가 비칠 바탕이 있어야 유리로 보인다",
+        "alternative": "C bg.sidebar 단색",
+        "decide": "glass_spec.md 9절 2번"
+      },
+      {
+        "id": "radius",
+        "tokens": [
+          "radius"
+        ],
+        "colors": [],
+        "what": "버튼·탭·한 줄 검색을 캡슐로, 입력란 8, 사이드바 행 8, 메뉴 12, 대화상자 20으로 C 반경(6·8·12)을 바꿨다. 콘텐츠 층은 C 그대로다.",
+        "why": "사용자가 G2 목업에서 본 캡슐 모양",
+        "alternative": "C 반경 그대로",
+        "decide": "glass_spec.md 9절 3번"
+      },
+      {
+        "id": "fill-control-border",
+        "tokens": [
+          "glass.light.ink.borderOnFill",
+          "glass.dark.ink.borderOnFill"
+        ],
+        "colors": [],
+        "what": "유리·판·wall 위 상태 면(hover·pressed·selected 행, fill 캡슐) 안의 체크되지 않은 체크박스·라디오·토글·입력란 테두리를 C border.strong(neutral.9, #808080·#757575) 대신 neutral.10(#646464·#939393, text.tertiary와 같은 색)으로 칠한다. C는 선택·눌림 행 안에서도 border.strong이다(후보.md 2절 대비 기준, 6절 2번).",
+        "why": "반투명 fill이 유리·판·wall 위에서 C의 불투명 상태 면보다 라이트는 어둡게, 다크는 밝게 합성된다. 그래서 border.strong이 3:1 아래로 떨어진다(라이트 regular 2.55–2.74, 다크 2.35–2.59, wall·pane도 같다). 알파로는 막지 못한다(라이트 regular hover 0.912 이상, 다크 pressed·selected는 알파 1에서도 안 된다).",
+        "alternative": "유리 층 안에서는 쉬는 상태에도 늘 neutral.10을 쓴다(hover 때 색이 바뀌지 않지만 쉬는 상태가 C보다 진하다).",
+        "decide": "glass_spec.md 9절 8번"
+      },
+      {
+        "id": "thin-focus-ring",
+        "tokens": [
+          "glass.light.ink.focusRingOnThin"
+        ],
+        "colors": [],
+        "what": "thin 안에서 라이트 초점 링을 C focus.ring(accent.9 #196ee0) 대신 accent.text(accent.11 #145ec1)로 칠한다. 다크는 C focus.ring이 이미 accent.11(#6398e6)이라 바뀌지 않는다.",
+        "why": "thin 위 툴바 묶음·탭 트랙은 fill 캡슐이다. 묶음 안쪽 패딩이 4px 이상이면 2px 오프셋 링이 통째로 캡슐 fill 위에 놓인다. 그 위 C 링은 라이트 thin α0.72에서 hover 2.74, pressed 2.56, selected 2.76이다. accent.11은 3.50, 3.27, 3.52다. C의 다크 초점 링 규칙(초점 링 = accent.text, 후보.md 6절 11번)과 같은 단계를 라이트 thin에 쓴다.",
+        "alternative": "thin 라이트 알파를 0.824 이상으로 올린다(regular 0.85와 거의 같아진다). 또는 thin 안 툴바 묶음을 fill 캡슐로 그리지 않는다.",
+        "decide": "glass_spec.md 9절 8번"
+      }
+    ],
+    "wallAlternatives": {
+      "violet": {
+        "note": "처음 제안 값. 파랑 기운 바탕(OKLCH 채도 0.006·0.009, 색상각 255·264)과 남보라 번짐(색상각 284·290). C 팔레트 밖이라 고르면 cDeviations에 넣는다.",
+        "light": {
+          "base": "#f1f4f8",
+          "bloomB": [
+            "#e1e2fe",
+            0.5
+          ]
+        },
+        "dark": {
+          "base": "#0c0e12",
+          "bloomB": [
+            "#3d3368",
+            0.25
+          ]
+        }
+      },
+      "singleBloom": {
+        "note": "번짐 A 하나만(bloomB 알파 0).",
+        "light": {
+          "bloomB": [
+            "#dbe9fe",
+            0
+          ]
+        },
+        "dark": {
+          "bloomB": [
+            "#1b3458",
+            0
+          ]
+        }
+      }
+    }
+  },
+  "shadowPalette": [
+    "#2b2b2b",
+    "#ffffff",
+    "#000000"
+  ]
+}
