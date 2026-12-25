@@ -33,12 +33,22 @@ const HEIGHTS = { sm: 28, md: 36, lg: 40 } as const
 
 const heightOf = (element: Element) => element.getBoundingClientRect().height
 
+/** 토큰의 색을 getComputedStyle이 돌려주는 꼴로 읽는다. */
+function tokenColor(variable: `--${string}`) {
+  const probe = document.body.appendChild(document.createElement('span'))
+  probe.style.color = `var(${variable})`
+  const { color } = getComputedStyle(probe)
+  probe.remove()
+  return color
+}
+
 export const Default: Story = {
   play: async ({ canvas, args }) => {
     const button = canvas.getByRole('button', { name: '저장' })
     await userEvent.tab()
     await expect(button).toHaveFocus()
     await expect(getComputedStyle(button).outlineWidth).toBe('2px')
+    await expect(getComputedStyle(button).outlineColor).toBe(tokenColor('--focus-ring'))
     await userEvent.keyboard('{Enter}')
     await userEvent.keyboard('{ }')
     await expect(args.onClick).toHaveBeenCalledTimes(2)
@@ -117,7 +127,20 @@ export const LongLabel: Story = {
   },
 }
 
-// 밖에서 다시 칠하지 못한다. 아래 두 줄이 통과하기 시작하면 타입 검사가 실패한다.
+/** 객체를 펼쳐 넘기면 타입 검사를 지나간다. 그래도 밖에서 다시 칠하지 못한다. */
+export const SpreadStyle: Story = {
+  render: () => {
+    const extra = { style: { width: 120 }, className: 'x' }
+    return <Button {...extra}>저장</Button>
+  },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: '저장' })
+    await expect(button).not.toHaveAttribute('style')
+    await expect(button).not.toHaveClass('x')
+  },
+}
+
+// 직접 적으면 타입이 막는다. 아래 두 줄이 통과하기 시작하면 타입 검사가 실패한다.
 // @ts-expect-error className은 받지 않는다
 void (<Button className="x">저장</Button>)
 // @ts-expect-error style은 받지 않는다

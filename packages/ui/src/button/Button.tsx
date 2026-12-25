@@ -13,11 +13,12 @@ const BASE = [
   'outline-offset-2 outline-focus focus-visible:outline-2 data-disabled:text-disabled',
 ].join(' ')
 
+// 투명한 테두리는 강제 색 모드에서 보인다. 없으면 버튼이 그냥 글자처럼 보인다.
 const VARIANTS = {
   // 비활성 글자는 파란 바탕에서 읽히지 않아 바탕도 바꾼다.
-  primary: 'bg-accent text-on-accent not-data-disabled:hover:bg-accent-hover data-disabled:bg-inset',
+  primary: 'border border-transparent bg-accent text-on-accent not-data-disabled:hover:bg-accent-hover data-disabled:bg-inset',
   secondary: 'border border-default bg-raised text-primary not-data-disabled:hover:bg-hover',
-  ghost: 'text-primary not-data-disabled:hover:bg-fill-hover',
+  ghost: 'border border-transparent text-primary not-data-disabled:hover:bg-fill-hover',
   danger: 'border border-transparent bg-danger-subtle text-danger not-data-disabled:hover:border-danger',
 }
 
@@ -29,5 +30,6 @@ const SIZES = {
 }
 
 export function Button({ variant = 'secondary', size = 'md', ...props }: ButtonProps) {
-  return <BaseButton {...props} className={`${BASE} ${VARIANTS[variant]} ${SIZES[size]}`} />
+  // 객체를 펼쳐 넘긴 style은 타입이 막지 못한다.
+  return <BaseButton {...props} style={undefined} className={`${BASE} ${VARIANTS[variant]} ${SIZES[size]}`} />
 }

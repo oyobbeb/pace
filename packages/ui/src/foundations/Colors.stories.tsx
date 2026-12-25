@@ -10,8 +10,12 @@ const BACKGROUNDS = [
   'bg-canvas', 'bg-panel', 'bg-sidebar', 'bg-raised', 'bg-inset', 'bg-hover', 'bg-active', 'bg-selected',
   'bg-accent', 'bg-accent-hover', 'bg-accent-subtle', 'bg-checked',
   'bg-fill-hover', 'bg-fill-pressed', 'bg-fill-selected', 'bg-overlay',
+  'bg-success-hover', 'bg-warning-hover', 'bg-danger-hover', 'bg-info-hover',
 ]
-const BORDERS = ['border-subtle', 'border-default', 'border-strong']
+const BORDERS = [
+  'border-subtle', 'border-default', 'border-strong',
+  'border-success', 'border-warning', 'border-danger', 'border-info',
+]
 const TEXTS = ['text-primary', 'text-secondary', 'text-tertiary', 'text-accent']
 const TEXTS_ON_FILL = [
   ['text-on-accent', 'bg-accent'],
