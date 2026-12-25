@@ -39,7 +39,7 @@ test: db-up
 	@cd server && PACE_TEST_DATABASE_URL="$(DATABASE_URL)" go test ./... -count=1
 
 ## check: 서버와 웹 검사 전부
-check: check-server check-ui
+check: check-server check-ui check-violations
 
 ## check-server: Go 포맷·vet·테스트 (실제 DB 필요)
 check-server:
@@ -58,6 +58,11 @@ check-ui:
 	@pnpm --filter @pace/ui test
 	@pnpm --filter @pace/ui test:behavior
 	@pnpm --filter pace-web typecheck
+
+## check-violations: 규칙마다 일부러 어긴 예를 넣어, 검사가 맞는 이유로 잡는지 본다
+check-violations:
+	@pnpm --filter @pace/tokens build
+	@node packages/ui/scripts/verify-violations.mjs
 
 # CI의 러너와 Mac이 같은 그림을 그리도록 브라우저는 늘 같은 amd64 컨테이너에서 돌린다.
 SCREENSHOTS := docker run --rm --platform linux/amd64 --ipc=host -v "$(CURDIR)":/work -w /work/packages/ui \
@@ -109,4 +114,4 @@ rename:
 	  grep -rl "$$old" --include='*.go' . | xargs sed -i '' "s|$$old|$(MODULE)|g" && \
 	  echo "  $$old → $(MODULE)"
 
-.PHONY: screenshots screenshots-check storybook-static docker-on desktop demo help db-up db-down db-reset migrate test check check-server check-ui dev-server dev-web build rename
+.PHONY: screenshots screenshots-check storybook-static docker-on desktop demo help db-up db-down db-reset migrate test check check-server check-ui check-violations dev-server dev-web build rename

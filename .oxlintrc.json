@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "categories": { "correctness": "error" },
+  // 일부러 틀린 예다. make check-violations가 따로 본다.
+  "ignorePatterns": ["packages/ui/fixtures/**"],
   "jsPlugins": ["eslint-plugin-better-tailwindcss"],
   "settings": { "better-tailwindcss": { "entryPoint": "packages/ui/src/styles.css" } },
   "overrides": [

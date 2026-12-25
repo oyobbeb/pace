@@ -15,5 +15,5 @@
     "verbatimModuleSyntax": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", ".storybook", "tests", "vitest.config.ts", "playwright.config.ts"]
+  "include": ["src", ".storybook", "fixtures/*.tsx", "tests", "vitest.config.ts", "playwright.config.ts"]
 }

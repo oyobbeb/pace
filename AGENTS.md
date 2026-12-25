@@ -5,7 +5,8 @@
 ## 명령
 
 - `make check`: 서버와 웹 검사 전부. 서버 테스트에 Docker가 필요하다. 웹만 볼 때는 `make check-ui`
-- `pnpm --filter @pace/ui exec playwright install --only-shell chromium webkit`: `make check-ui`가 쓰는 브라우저. 처음 한 번과 Playwright 버전을 올린 뒤에 받는다
+- `make check-violations`: 규칙마다 일부러 어긴 예(`packages/ui/fixtures/`)를 넣어, 검사가 맞는 이유로 잡는지 본다. 규칙을 더하면 어긴 예도 더한다
+- `pnpm --filter @pace/ui exec playwright install --only-shell chromium webkit`: 위의 검사들이 쓰는 브라우저. 처음 한 번과 Playwright 버전을 올린 뒤에 받는다
 - `pnpm --filter @pace/ui test`: 스토리를 Chromium과 WebKit에서 돌린다
 - `pnpm --filter @pace/ui test:behavior`: Storybook을 빌드해, 유리를 꺼야 할 때 꺼지는지 두 브라우저에서 본다
 - `pnpm --filter @pace/ui storybook`: 스토리를 http://localhost:6006 에 띄운다. 창은 열지 않는다
@@ -26,6 +27,25 @@
 - 한글이 들어가는 글자는 12px 이상. 굵기는 400, 500, 600만. 줄바꿈은 `keep-all`
 - 브라우저 하한은 Safari 16.4, Chrome 111, Firefox 128. 데스크톱 앱은 macOS 13.3 이상
 - `apps/web`의 화면 코드와 의존성 버전은 고치지 않는다. 앱 셸 설계에서 새로 만든다
+
+## 컴포넌트를 더할 때
+
+1. 스토리를 먼저 쓴다. `parameters.pace`에 문서를, `play`에 키보드 흐름을 적는다. 본보기는 `packages/ui/src/menu/`
+2. 컴포넌트를 만들고 `packages/ui/package.json`의 `exports`에 더한 뒤 `make check-ui`를 돌린다
+3. `make screenshots`로 기준 이미지를 찍어 함께 커밋한다
+
+## 컴포넌트를 폐기할 때
+
+- 컴포넌트에 `@deprecated` 주석을 달고, 스토리의 `status`를 `deprecated`로 바꾼다
+- `.oxlintrc.json`의 `apps/**` `patterns`에 한 줄을 더한다: `{ "group": ["@pace/ui/이름"], "message": "대신 쓸 것" }`
+
+## 기계가 잡지 않는 규칙
+
+컴포넌트를 `ready`로 올릴 때 사람이 본다.
+
+- 유리 위에서 상태가 바뀌는 행에 파란 글자나 상태 색 글자를 두지 않는다. 두려면 Menu의 `danger`처럼 불투명한 바탕을 깐다
+- 동시에 흐리는 면은 셋까지다
+- 색만으로 뜻을 전하지 않는다
 
 ## 버전 관리
 
