@@ -257,7 +257,7 @@ def load(src_dir, resolved_path):
     }
     sem = {th: {n: hex2rgb(v['hex']) for n, v in resolved[th].items() if not n.startswith(('base.', 'glass.'))} for th in themes}
     # 분류 색은 유리에 쓰지 않는다. 넣으면 팔레트 밖 색을 놓친다.
-    palette = {v['hex'].lower() for th in themes for n, v in resolved[th].items() if not n.startswith(('base.category.', 'glass.'))}
+    palette = {v['hex'].lower() for th in themes for n, v in resolved[th].items() if not n.startswith(('base.category.', 'category.', 'glass.'))}
     return tok, sem, palette | {h.lower() for h in rules['shadowPalette']}
 
 

@@ -206,6 +206,120 @@
       }
     }
   },
+  "category": {
+    "1": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.category.1.3}"
+      },
+      "solid": {
+        "$type": "color",
+        "$value": "{base.category.1.9}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.category.1.11}"
+      }
+    },
+    "2": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.category.2.3}"
+      },
+      "solid": {
+        "$type": "color",
+        "$value": "{base.category.2.9}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.category.2.11}"
+      }
+    },
+    "3": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.category.3.3}"
+      },
+      "solid": {
+        "$type": "color",
+        "$value": "{base.category.3.9}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.category.3.11}"
+      }
+    },
+    "4": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.category.4.3}"
+      },
+      "solid": {
+        "$type": "color",
+        "$value": "{base.category.4.9}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.category.4.11}"
+      }
+    },
+    "5": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.category.5.3}"
+      },
+      "solid": {
+        "$type": "color",
+        "$value": "{base.category.5.9}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.category.5.11}"
+      }
+    },
+    "6": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.category.6.3}"
+      },
+      "solid": {
+        "$type": "color",
+        "$value": "{base.category.6.9}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.category.6.11}"
+      }
+    },
+    "7": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.category.7.3}"
+      },
+      "solid": {
+        "$type": "color",
+        "$value": "{base.category.7.9}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.category.7.11}"
+      }
+    },
+    "8": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{base.category.8.3}"
+      },
+      "solid": {
+        "$type": "color",
+        "$value": "{base.category.8.9}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{base.category.8.11}"
+      }
+    }
+  },
   "glass": {
     "thin": {
       "tint": {

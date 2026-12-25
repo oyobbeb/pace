@@ -31,8 +31,13 @@ test('역할 색의 별칭을 값으로 푼다', () => {
   const { resolved } = build(SRC)
   assert.equal(resolved.light['bg.canvas'].hex, '#ffffff')
   assert.equal(resolved.light['accent.solid'].hex, '#196ee0')
+  assert.equal(resolved.light['category.1.solid'].hex, '#6e66c3')
   assert.equal(resolved.dark['bg.sidebar'].hex, '#0e0e0e')
   assert.equal(resolved.light['overlay'].alpha, 0.36)
+})
+test('분류 색 여덟 개의 대비를 쌍 80개로 본다', () => {
+  const { pairs } = JSON.parse(readFileSync(join(SRC, 'rules.json'), 'utf8'))
+  assert.equal(pairs.filter(pair => pair.join().includes('category.')).length, 80)
 })
 test('CSS에 base 색이 나가지 않는다', () => assert.doesNotMatch(build(SRC).tokensCss, /--base-/))
 test('테마 블록 두 개가 나온다', () => {
@@ -67,6 +72,9 @@ test('토큰 종류마다 정한 Tailwind 이름으로 잇는다', () => {
     '--background-color-danger-subtle: var(--status-danger-subtle);',
     '--text-color-danger: var(--status-danger-text);',
     '--border-color-danger: var(--status-danger-border);',
+    '--background-color-category-1: var(--category-1-solid);',
+    '--background-color-category-1-subtle: var(--category-1-subtle);',
+    '--text-color-category-8: var(--category-8-text);',
     '--background-color-checked: var(--control-checked);',
     '--text-color-on-checked: var(--control-on-checked);',
     '--outline-color-focus: var(--focus-ring);',
