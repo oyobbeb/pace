@@ -1,6 +1,6 @@
 // 규칙마다 일부러 어긴 예를 진짜 검사에 넣고, 그 규칙 때문에 떨어지는지 본다. 지나가거나 다른 이유로 떨어지면 놓침이다.
 import { spawn } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
@@ -56,7 +56,9 @@ async function stopGroup({ pid }) {
 }
 
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
-  process.once(signal, async () => {
+  // once로 들으면 두 번째 Ctrl-C가 치우는 중에 우리를 끝낸다.
+  process.on(signal, async () => {
+    if (stopped) return
     stopped = true
     await Promise.all(Array.from(running, stopGroup))
     process.exit(1)
@@ -100,17 +102,28 @@ async function expectStoryFails(id, reason, correct) {
   }
 }
 
+/** 화면 구석에 회색 네모를 그린다. 값을 두 단계만 바꾸면 playwright.config.ts가 잡는다고 적은 가장 작은 차이가 된다. */
+function markCorner(built, grey) {
+  appendFileSync(join(built, 'iframe.html'), `<style>
+    body::after { content: ""; position: fixed; top: 0; right: 0; width: 20px; height: 20px; background: rgb(${grey} ${grey} ${grey}) }
+  </style>`)
+}
+
 async function expectScreenshotsDiffer() {
   const stories = ['button--variants', 'foundations-colors--roles']
   const built = join(temp, 'storybook')
+  const nudged = join(temp, 'storybook-nudged')
   const { code, output } = await run(bin('storybook'), ['build', '--quiet', '--disable-telemetry', '-o', built], { cwd: ui, env: storybookCache })
   if (code !== 0) missed('Storybook을 빌드하지 못했다', output)
+  cpSync(built, nudged, { recursive: true })
+  markCorner(built, 100)
+  markCorner(nudged, 102)
 
-  const compare = async (baselines, ...args) => {
+  const compare = async (name, { storybook = built, baselines = name, args = [] } = {}) => {
     const result = await run(
       bin('playwright'),
-      ['test', 'screenshots', '-g', stories.join('|'), '--reporter=json', '--output', `${baselines}-results`, ...args],
-      { cwd: ui, env: { PACE_STORYBOOK_DIR: built, PACE_SCREENSHOTS_DIR: baselines } },
+      ['test', 'screenshots', '-g', stories.join('|'), '--reporter=json', '--output', join(temp, 'results', name), ...args],
+      { cwd: ui, env: { PACE_STORYBOOK_DIR: storybook, PACE_SCREENSHOTS_DIR: join(temp, baselines) } },
     )
     const specsIn = ({ specs = [], suites = [] }) => [...specs, ...suites.flatMap(specsIn)]
     const errors = specsIn(parse(result)).map(({ tests }) =>
@@ -119,24 +132,32 @@ async function expectScreenshotsDiffer() {
     return errors
   }
 
-  const right = join(temp, 'right')
-  const swapped = join(temp, 'swapped')
-  const taken = await compare(right, '--update-snapshots')
+  const taken = await compare('right', { args: ['--update-snapshots'] })
   if (taken.some(Boolean)) missed('기준 이미지를 찍지 못했다', taken.join('\n'))
   for (const story of stories) {
-    cpSync(join(right, `${story}-light.png`), join(swapped, `${story}-dark.png`))
-    cpSync(join(right, `${story}-dark.png`), join(swapped, `${story}-light.png`))
+    cpSync(join(temp, 'right', `${story}-light.png`), join(temp, 'swapped', `${story}-dark.png`))
+    cpSync(join(temp, 'right', `${story}-dark.png`), join(temp, 'swapped', `${story}-light.png`))
   }
-  const [same, different] = await Promise.all([compare(right), compare(swapped)])
-  if (same.some(Boolean)) missed('바꾸지 않은 기준 이미지와도 다르다', same.join('\n'))
+  const mustFail = async (change, reason, comparison) => {
+    const errors = await comparison
+    if (!errors.every(error => reason.test(error))) missed(`${change}: 지나갔거나 다른 이유로 떨어졌다`, errors.join('\n'))
+  }
   // toHaveScreenshot이라는 말만 찾으면 안 된다. 기준 이미지가 없을 때의 오류에도 나온다.
-  if (!different.every(error => /toHaveScreenshot\(expected\) failed\s+\d+ pixels/.test(error))) missed('라이트와 다크를 바꿔도 지나갔다', different.join('\n'))
+  const differs = /toHaveScreenshot\(expected\) failed\s+\d+ pixels/
+  const same = await compare('same', { baselines: 'right' })
+  if (same.some(Boolean)) missed('바꾸지 않은 기준 이미지와도 다르다', same.join('\n'))
+  await Promise.all([
+    mustFail('라이트와 다크를 바꾼 기준 이미지', differs, compare('swapped')),
+    mustFail('회색 두 단계 달라진 네모', differs, compare('nudged', { baselines: 'right', storybook: nudged })),
+    mustFail('없는 기준 이미지', /A snapshot doesn't exist/, compare('absent')),
+  ])
+  if (existsSync(join(temp, 'absent'))) missed('없는 기준 이미지를 그 자리에서 만들었다')
 }
 
 async function expectRawValues() {
   const cwd = join(temp, 'raw')
-  const files = ['apps', 'packages/ui/src', 'packages/ui/.storybook'].map(dir => `${dir}/raw.tsx`)
-  for (const file of files) cpSync(join(sources, 'raw.tsx'), join(cwd, file))
+  const files = ['apps', 'packages/ui/src', 'packages/ui/.storybook'].flatMap(dir => ['raw.ts', 'raw.tsx', 'raw.css'].map(name => `${dir}/${name}`))
+  for (const file of files) cpSync(join(sources, file.endsWith('.css') ? 'raw.css' : 'raw.tsx'), join(cwd, file))
   const { code, output } = await run(process.execPath, [join(repo, 'scripts/check-raw-values.mjs')], { cwd })
   if (code === 0) missed('지나갔다')
   for (const file of files) {
@@ -154,19 +175,23 @@ async function runLint() {
   // 진짜로 폐기한 컴포넌트가 아직 없다. AGENTS.md의 폐기하는 방법대로 한 줄을 더한다.
   config.overrides.find(({ files, rules }) => files.includes('apps/**') && rules['no-restricted-imports'])
     ?.rules['no-restricted-imports'][1]?.patterns?.push({ group: ['@pace/ui/old-button'], message: '폐기했다. @pace/ui/button을 쓴다' })
-  cpSync(sources, join(cwd, 'apps'), { recursive: true })
-  for (const name of ['node_modules', 'packages']) symlinkSync(join(repo, name), join(cwd, name))
+  const dirs = ['apps', 'packages/ui/src', 'packages/tokens']
+  for (const dir of dirs) cpSync(sources, join(cwd, dir), { recursive: true })
+  cpSync(join(ui, 'src/styles.css'), join(cwd, 'packages/ui/src/styles.css'))
+  for (const dir of ['node_modules', 'packages/ui/node_modules']) symlinkSync(join(repo, dir), join(cwd, dir))
   writeFileSync(join(cwd, '.oxlintrc.json'), JSON.stringify(config))
-  return run(join(repo, 'node_modules/.bin/oxlint'), ['--format=json', 'apps'], { cwd })
+  return run(join(repo, 'node_modules/.bin/oxlint'), ['--format=json', ...dirs], { cwd })
 }
 
+/** @param {Record<string, string[]>} violations 파일마다 나와야 하는 오류 */
 async function expectLintErrors(rule, violations) {
   const result = await lintRun
   const { diagnostics } = parse(result)
-  for (const [file, message] of violations) {
-    const found = diagnostics.some(error =>
-      error.filename === `apps/${file}` && error.code.endsWith(`(${rule})`) && error.severity === 'error' && error.message.startsWith(message))
-    if (!found) missed(`${file}에서 잡지 못했다: ${message}`, result.output)
+  for (const [file, messages] of Object.entries(violations)) {
+    const errors = diagnostics.filter(({ filename, code, severity }) => filename === file && code.endsWith(`(${rule})`) && severity === 'error')
+    for (const message of messages) {
+      if (!errors.some(error => error.message.startsWith(message))) missed(`${file}에서 잡지 못했다: ${message}`, result.output)
+    }
   }
 }
 
@@ -187,6 +212,9 @@ async function expectCategoryOffGlass() {
   if (!output.includes(`✗ ${hex}: C 팔레트에 없는 색인데 cDeviations에 없다(glass.light.ink.borderOnFill`)) missed('다른 이유로 떨어졌다', output)
 }
 
+const unknownClasses = ['bg-primary', 'bg-secondary', 'bg-tertiary'].map(name => `Unknown class detected: ${name}`)
+const restricted = (...paths) => paths.map(path => `'${path}' import is restricted`)
+
 const storyRun = runStories()
 const lintRun = runLint()
 const rows = [
@@ -194,16 +222,24 @@ const rows = [
   ['접근성', expectStoryFails('nameless-button', '(button-name)')],
   ['키보드', expectStoryFails('mouse-only-button', 'expected "onClick" to be called at least once')],
   ['고른 행의 색', expectStoryFails('row-without-class', '--text-secondary', 'row-with-class')],
-  ['유리 안의 유리', expectStoryFails('nested-glass', '겹친 유리')],
+  ['유리 안의 유리', Promise.all([
+    expectStoryFails('thin-in-regular', '겹친 유리: "glass-regular" 안에 "glass-thin"'),
+    expectStoryFails('regular-in-pane', '겹친 유리: "glass-pane" 안에 "glass-regular"'),
+    expectStoryFails('pane-in-thin', '겹친 유리: "glass-thin" 안에 "glass-pane"'),
+  ])],
   ['스토리 문서', expectStoryFails('undocumented', '빈 항목: summary')],
   ['모습', expectScreenshotsDiffer()],
   ['원시 값', expectRawValues()],
-  ['없는 클래스', expectLintErrors('no-unknown-classes', [['unknown-class.tsx', 'Unknown class detected: bg-primary']])],
-  ['import 경계와 폐기', expectLintErrors('no-restricted-imports', [
-    ['boundary.tsx', "'@base-ui/react/menu' import is restricted"],
-    ['boundary.tsx', "'lucide-react' import is restricted"],
-    ['deprecated.tsx', "'@pace/ui/old-button' import is restricted"],
-  ])],
+  ['없는 클래스', expectLintErrors('no-unknown-classes', {
+    'apps/unknown-class.tsx': unknownClasses,
+    'packages/ui/src/unknown-class.tsx': unknownClasses,
+  })],
+  ['import 경계와 폐기', expectLintErrors('no-restricted-imports', {
+    'apps/boundary.tsx': restricted('@base-ui/react/menu', 'lucide-react'),
+    'apps/deprecated.tsx': restricted('@pace/ui/old-button'),
+    'packages/ui/src/boundary.tsx': restricted('pace-web/src/App', '../../apps/web/src/App'),
+    'packages/tokens/boundary.tsx': restricted('pace-web/src/App', '../../apps/web/src/App', '@pace/ui/button', '../ui/src/button/Button'),
+  })],
   ['유리 위의 분류 색', expectCategoryOffGlass()],
 ]
 

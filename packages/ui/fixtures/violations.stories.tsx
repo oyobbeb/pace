@@ -59,9 +59,22 @@ export const RowWithClass: Story = {
   render: () => highlighted('row'),
 }
 
-export const NestedGlass: Story = {
+// 세 재질이 저마다 한 번씩 바깥과 안쪽에 온다. 검사가 하나라도 잊으면 두 스토리가 지나간다.
+const nested = (outer: string, inner: string) => <div className={outer}><div className={inner}>저장</div></div>
+
+export const ThinInRegular: Story = {
   parameters: documented,
-  render: () => <div className="glass-regular"><div className="glass-thin">저장</div></div>,
+  render: () => nested('glass-regular', 'glass-thin'),
+}
+
+export const RegularInPane: Story = {
+  parameters: documented,
+  render: () => nested('glass-pane', 'glass-regular'),
+}
+
+export const PaneInThin: Story = {
+  parameters: documented,
+  render: () => nested('glass-thin', 'glass-pane'),
 }
 
 export const Undocumented: Story = {
