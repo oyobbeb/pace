@@ -143,6 +143,32 @@ export const FirstItemDisabled: Story = {
   play: ({ canvas }) => openWithKeyboard(canvas, '복제'),
 }
 
+/** 여러 줄이 되어도 글자가 행의 위아래에 붙지 않는다. 한 줄짜리 행의 높이는 그대로다. */
+export const LongLabel: Story = {
+  args: {
+    children: (
+      <>
+        <MenuItem icon={Pencil} shortcut="F2" onSelect={onSelect}>이름 바꾸기</MenuItem>
+        <MenuItem icon={Copy} shortcut="⌘D" onSelect={onSelect}>
+          <span style={{ width: 160 }}>지난 분기에 만든 휴가 신청서를 모두 새 양식으로 옮겨서 복제</span>
+        </MenuItem>
+        <MenuItem onSelect={onSelect}>보관</MenuItem>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await openWithKeyboard(canvas, /이름 바꾸기/)
+    for (const name of [/이름 바꾸기/, '보관']) {
+      await expect(item(name).getBoundingClientRect().height).toBe(32)
+    }
+    const label = screen.getByText(/지난 분기/).getBoundingClientRect()
+    const row = item(/지난 분기/).getBoundingClientRect()
+    await expect(label.height).toBe(60)
+    await expect(label.top - row.top).toBeGreaterThanOrEqual(4)
+    await expect(row.bottom - label.bottom).toBeGreaterThanOrEqual(4)
+  },
+}
+
 export const LongList: Story = {
   args: {
     children: Array.from({ length: 60 }, (_, i) => <MenuItem key={i} onSelect={onSelect}>항목 {i + 1}</MenuItem>),

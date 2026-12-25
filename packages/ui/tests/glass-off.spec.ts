@@ -5,9 +5,17 @@ const themes = ['light', 'dark'] as const
 
 const forceColors = (page: Page) => page.emulateMedia({ forcedColors: 'active' })
 const raiseContrast = (page: Page) => page.emulateMedia({ contrast: 'more' })
-const webkitKeepsColors = 'Playwright의 WebKit은 강제 색 미디어 쿼리만 켜고 색은 바꾸지 않는다'
+/** Playwright의 emulateMedia에는 이 항목이 없다. */
+async function reduceTransparency(page: Page) {
+  const devtools = await page.context().newCDPSession(page)
+  await devtools.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] })
+}
 
-const switches: [name: string, turnOff: (page: Page) => Promise<unknown>][] = [
+const webkitKeepsColors = 'Playwright의 WebKit은 강제 색 미디어 쿼리만 켜고 색은 바꾸지 않는다'
+const webkitLacksQuery = 'WebKit은 prefers-reduced-transparency를 모른다'
+
+const switches: [name: string, turnOff: (page: Page) => Promise<unknown>, skipInWebkit?: string][] = [
+  ['투명도 줄이기', reduceTransparency, webkitLacksQuery],
   ['대비 증가', raiseContrast],
   ['강제 색', forceColors],
   ['앱 설정', page => page.evaluate(() => (document.documentElement.dataset.glass = 'off'))],
@@ -20,8 +28,8 @@ async function openMenu(page: Page, theme: 'light' | 'dark') {
   return page.locator('.glass-regular')
 }
 
-async function expectVisibleEdge(element: Locator, property: 'outline' | 'border') {
-  await expect(element).toHaveCSS(property, /^1px solid rgb\(/)
+async function expectVisibleEdge(element: Locator, property: 'outline' | 'border', width = '1px') {
+  await expect(element).toHaveCSS(property, new RegExp(`^${width} solid rgb\\(`))
   const canvas = await element.page().locator('body').evaluate(body => getComputedStyle(body).backgroundColor)
   await expect(element).not.toHaveCSS(`${property}-color`, canvas)
 }
@@ -33,8 +41,9 @@ for (const theme of themes) {
     await expect(popup).toHaveCSS('background-color', /^rgba\(/)
   })
 
-  for (const [name, turnOff] of switches) {
-    test(`${name}이면 메뉴가 단단한 면이다 (${theme})`, async ({ page }) => {
+  for (const [name, turnOff, skipInWebkit] of switches) {
+    test(`${name}이면 메뉴가 단단한 면이다 (${theme})`, async ({ page, browserName }) => {
+      test.skip(browserName === 'webkit' && skipInWebkit !== undefined, skipInWebkit)
       const popup = await openMenu(page, theme)
       await turnOff(page)
       await expect(popup).toHaveCSS('backdrop-filter', 'none')
@@ -69,4 +78,22 @@ test('강제 색이면 테두리가 투명한 버튼에도 보이는 테두리�
   for (const name of ['저장', '더 보기']) {
     await expectVisibleEdge(page.getByRole('button', { name }).first(), 'border')
   }
+})
+
+test('강제 색이면 마우스로 고른 행에도 보이는 표시가 있다', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', webkitKeepsColors)
+  await openStory(page, 'menu--escape', 'light')
+  await forceColors(page)
+  // play가 버튼에 남긴 초점을 뺀다. 남아 있으면 마우스로 열어도 키보드 초점으로 친다.
+  await page.mouse.click(400, 400)
+  await page.getByRole('button', { name: '더 보기' }).click()
+  for (const name of ['복제', '삭제']) {
+    const row = page.getByRole('menuitem', { name })
+    await row.hover()
+    await expect(row).toHaveAttribute('data-highlighted')
+    await expect(page.locator(':focus-visible')).toHaveCount(0)
+    await expectVisibleEdge(row, 'outline', '2px')
+  }
+  await expect(page.getByRole('menuitem', { name: '이름 바꾸기' })).toHaveCSS('outline-style', 'none')
+  await expectVisibleEdge(page.getByRole('menu'), 'outline')
 })
