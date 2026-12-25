@@ -1,4 +1,4 @@
-const STATUSES = ['experimental', 'ready', 'deprecated'] as const
+const statuses = ['experimental', 'ready', 'deprecated'] as const
 
 export type PaceDoc = {
   summary: string
@@ -6,7 +6,7 @@ export type PaceDoc = {
   avoidWhen: string
   /** 키보드로 하는 일이 없는 컴포넌트는 빈 배열로 그렇다고 적는다. */
   keyboard: [keys: string, action: string][]
-  status: (typeof STATUSES)[number]
+  status: (typeof statuses)[number]
   /** 사람이 접근성을 확인한 날. YYYY-MM-DD. ready에만 필수다. */
   a11yReviewed?: string
 }
@@ -23,7 +23,7 @@ export function assertDoc(title: string, doc: unknown): asserts doc is PaceDoc {
 
   const isRow = (row: unknown) => Array.isArray(row) && row.length === 2 && row.every(isFilled)
   if (!Array.isArray(keyboard) || !keyboard.every(isRow)) problems.push('keyboard는 [키, 하는 일]의 배열이어야 한다')
-  if (!STATUSES.some(known => known === status)) problems.push(`status는 ${STATUSES.join(', ')} 가운데 하나여야 한다`)
+  if (!statuses.some(known => known === status)) problems.push(`status는 ${statuses.join(', ')} 가운데 하나여야 한다`)
   if (a11yReviewed === undefined) {
     if (status === 'ready') problems.push('ready에는 a11yReviewed가 있어야 한다')
   } else if (typeof a11yReviewed !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a11yReviewed)) {

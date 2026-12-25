@@ -8,10 +8,8 @@ export type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'className' | 's
   size?: 'sm' | 'md' | 'lg'
 }
 
-const BASE = [
-  'inline-flex items-center justify-center rounded-button text-ui font-medium whitespace-nowrap',
-  'outline-offset-2 outline-focus focus-visible:outline-2 data-disabled:text-disabled',
-].join(' ')
+const BASE =
+  'inline-flex items-center justify-center rounded-button text-ui font-medium whitespace-nowrap outline-offset-2 outline-focus focus-visible:outline-2 data-disabled:text-disabled'
 
 // 투명한 테두리는 강제 색 모드에서 보인다. 없으면 버튼이 그냥 글자처럼 보인다.
 const VARIANTS = {

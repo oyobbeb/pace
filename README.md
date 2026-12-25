@@ -76,8 +76,13 @@ packages/
 
 desktop/    Swift AppKit + WKWebView, 앱 번들·DMG 패키징
 
+scripts/
+  check-raw-values.mjs  원시 색, 임의 값, 직접 쓴 backdrop-filter 를 막는다
+
 package.json, pnpm-workspace.yaml, pnpm-lock.yaml
             pnpm workspace. apps/ 와 packages/ 아래 패키지를 묶는다
+.oxlintrc.json
+            패키지 사이의 import 방향과 Tailwind 에 없는 클래스를 검사한다
 ```
 
 Rust 협업 엔진은 필요할 때 별도 디렉터리에 추가한다.

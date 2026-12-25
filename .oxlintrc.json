@@ -1,0 +1,58 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error" },
+  "jsPlugins": ["eslint-plugin-better-tailwindcss"],
+  "settings": { "better-tailwindcss": { "entryPoint": "packages/ui/src/styles.css" } },
+  "overrides": [
+    {
+      "files": ["apps/**", "packages/ui/**"],
+      // 옛 화면이다. scripts/check-raw-values.mjs의 LEGACY와 같은 파일이다.
+      "excludeFiles": [
+        "apps/web/src/App.tsx",
+        "apps/web/src/Editor.tsx",
+        "apps/web/src/Workspace.tsx",
+        "apps/web/src/main.tsx",
+        "apps/web/src/handoff.ts"
+      ],
+      "rules": {
+        "better-tailwindcss/no-unknown-classes": ["error", {
+          // 대문자 상수의 문자열도 클래스로 본다. 플러그인은 원래 className 속성과 몇몇 이름만 본다.
+          "selectors": {
+            "extends": [
+              { "kind": "variable", "name": "[A-Z][A-Z0-9_]*", "match": [{ "type": "strings" }, { "type": "objectValues" }] }
+            ]
+          },
+          "ignore": [
+            "^(row|fill-capsule|wall-surface|glass-thin|glass-regular|glass-pane)$",
+            // 영문 소문자가 없는 말은 클래스일 수 없다. 이름표와 클래스를 함께 담은 상수가 지나간다.
+            "^[^a-z]+$"
+          ]
+        }]
+      }
+    },
+    {
+      "files": ["apps/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@base-ui/**", "lucide-react", "lucide-react/**"], "message": "@pace/ui를 쓴다" }]
+        }]
+      }
+    },
+    {
+      "files": ["packages/ui/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["**/apps/**", "pace-web", "pace-web/**"], "message": "UI는 앱을 모른다" }]
+        }]
+      }
+    },
+    {
+      "files": ["packages/tokens/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@pace/ui", "@pace/ui/**", "**/ui/**", "**/apps/**", "pace-web", "pace-web/**"], "message": "토큰은 UI와 앱을 모른다" }]
+        }]
+      }
+    }
+  ]
+}

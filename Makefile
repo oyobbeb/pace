@@ -47,10 +47,13 @@ check-server:
 	@cd server && go vet ./...
 	@$(MAKE) --no-print-directory test
 
-## check-ui: 토큰 테스트, 대비 검사, 컴포넌트 테스트, 웹 타입 검사
+## check-ui: 토큰 테스트, 대비 검사, 코드 규칙, 컴포넌트 테스트, 웹 타입 검사
 check-ui:
 	@pnpm --filter @pace/tokens test
 	@pnpm --filter @pace/tokens check
+	@pnpm exec oxlint
+	@node scripts/check-raw-values.mjs
+	@node --test scripts/*.test.mjs
 	@pnpm --filter @pace/ui typecheck
 	@pnpm --filter @pace/ui test
 	@pnpm --filter pace-web typecheck

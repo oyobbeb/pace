@@ -23,7 +23,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const SAMPLES = [
+const samples = [
   ['primary', '저장'],
   ['secondary', '취소'],
   ['ghost', '더 보기'],
@@ -58,7 +58,7 @@ export const Default: Story = {
 export const Variants: Story = {
   render: () => (
     <div className="grid justify-items-start gap-4">
-      {SAMPLES.map(([variant, label]) => (
+      {samples.map(([variant, label]) => (
         <div key={variant} className="flex items-center gap-3">
           <Button variant={variant} size="sm">{label}</Button>
           <Button variant={variant} size="md">{label}</Button>
@@ -68,7 +68,7 @@ export const Variants: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    for (const [, name] of SAMPLES) {
+    for (const [, name] of samples) {
       await expect(canvas.getAllByRole('button', { name }).map(heightOf)).toEqual(Object.values(HEIGHTS))
     }
   },
@@ -78,7 +78,7 @@ export const Disabled: Story = {
   args: { disabled: true },
   render: args => (
     <div className="flex items-center gap-3">
-      {SAMPLES.map(([variant, label]) => (
+      {samples.map(([variant, label]) => (
         <Button key={variant} {...args} variant={variant}>{label}</Button>
       ))}
     </div>
@@ -140,8 +140,9 @@ export const SpreadStyle: Story = {
   },
 }
 
-// 직접 적으면 타입이 막는다. 아래 두 줄이 통과하기 시작하면 타입 검사가 실패한다.
+// 직접 적으면 타입이 막는다. 아래 둘이 통과하기 시작하면 타입 검사가 실패한다.
 // @ts-expect-error className은 받지 않는다
+// oxlint-disable-next-line better-tailwindcss/no-unknown-classes -- 타입이 막는지만 본다. 진짜 클래스가 아니다
 void (<Button className="x">저장</Button>)
 // @ts-expect-error style은 받지 않는다
 void (<Button style={{ width: 120 }}>저장</Button>)
