@@ -22,9 +22,11 @@ const switches: [name: string, turnOff: (page: Page) => Promise<unknown>, skipIn
   ['macOS 14 이하 셸', page => page.evaluate(() => (document.documentElement.dataset.backdrop = 'unverified'))],
 ]
 
-/** 메뉴가 열린 채 끝나는 스토리다. */
-async function openMenu(page: Page, theme: 'light' | 'dark') {
-  await openStory(page, 'menu--pointer', theme)
+/** 유리 하나가 열린 채 끝나는 스토리들이다. */
+const surfaces = [['메뉴', 'menu--pointer'], ['팝오버', 'popover--keyboard'], ['대화상자', 'dialog--confirm']] as const
+
+async function openGlass(page: Page, story: string, theme: 'light' | 'dark') {
+  await openStory(page, story, theme)
   return page.locator('.glass-regular')
 }
 
@@ -34,52 +36,61 @@ async function expectVisibleEdge(element: Locator, property: 'outline' | 'border
   await expect(element).not.toHaveCSS(`${property}-color`, canvas)
 }
 
-for (const theme of themes) {
-  test(`기본은 유리다 (${theme})`, async ({ page }) => {
-    const popup = await openMenu(page, theme)
-    await expect(popup).toHaveCSS('backdrop-filter', /blur\(24px\)/)
-    await expect(popup).toHaveCSS('background-color', /^rgba\(/)
-  })
+const motions: [name: string, reduce: (page: Page) => Promise<unknown>, moving: string[]][] = [
+  ['기본', async () => {}, ['opacity', 'scale']],
+  ['동작 줄이기', page => page.emulateMedia({ reducedMotion: 'reduce' }), ['opacity']],
+  ['macOS 셸의 동작 줄이기', page => page.evaluate(() => (document.documentElement.dataset.osMotion = 'reduce')), ['opacity']],
+]
 
-  for (const [name, turnOff, skipInWebkit] of switches) {
-    test(`${name}이면 메뉴가 단단한 면이다 (${theme})`, async ({ page, browserName }) => {
-      test.skip(browserName === 'webkit' && skipInWebkit !== undefined, skipInWebkit)
-      const popup = await openMenu(page, theme)
-      await turnOff(page)
-      await expect(popup).toHaveCSS('backdrop-filter', 'none')
-      // 알파가 1이면 rgba가 아니라 rgb로 나온다.
-      await expect(popup).toHaveCSS('background-color', /^rgb\(/)
+for (const [surface, story] of surfaces) {
+  for (const theme of themes) {
+    test(`${surface}의 기본은 유리다 (${theme})`, async ({ page }) => {
+      const popup = await openGlass(page, story, theme)
+      await expect(popup).toHaveCSS('backdrop-filter', /blur\(24px\)/)
+      await expect(popup).toHaveCSS('background-color', /^rgba\(/)
+    })
+
+    for (const [name, turnOff, skipInWebkit] of switches) {
+      test(`${name}: ${surface}의 면이 단단하다 (${theme})`, async ({ page, browserName }) => {
+        test.skip(browserName === 'webkit' && skipInWebkit !== undefined, skipInWebkit)
+        const popup = await openGlass(page, story, theme)
+        await turnOff(page)
+        await expect(popup).toHaveCSS('backdrop-filter', 'none')
+        // 알파가 1이면 rgba가 아니라 rgb로 나온다.
+        await expect(popup).toHaveCSS('background-color', /^rgb\(/)
+      })
+    }
+
+    test(`대비 증가: ${surface}에 진한 테두리가 있다 (${theme})`, async ({ page }) => {
+      const popup = await openGlass(page, story, theme)
+      await raiseContrast(page)
+      const borderStrong = await page.evaluate(() => {
+        const probe = document.body.appendChild(document.createElement('span'))
+        probe.style.color = 'var(--border-strong)'
+        return getComputedStyle(probe).color
+      })
+      await expect(popup).toHaveCSS('outline', `1px solid ${borderStrong}`)
     })
   }
 
-  test(`대비 증가면 메뉴에 진한 테두리가 있다 (${theme})`, async ({ page }) => {
-    const popup = await openMenu(page, theme)
-    await raiseContrast(page)
-    const borderStrong = await page.evaluate(() => {
-      const probe = document.body.appendChild(document.createElement('span'))
-      probe.style.color = 'var(--border-strong)'
-      return getComputedStyle(probe).color
-    })
-    await expect(popup).toHaveCSS('outline', `1px solid ${borderStrong}`)
+  test(`강제 색: ${surface}에 보이는 테두리가 있다`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', webkitKeepsColors)
+    const popup = await openGlass(page, story, 'light')
+    await forceColors(page)
+    await expectVisibleEdge(popup, 'outline')
   })
-}
 
-const motions: [name: string, reduce: (page: Page) => Promise<unknown>, moving: string[]][] = [
-  ['기본은 메뉴가 커지면서 나타난다', async () => {}, ['opacity', 'scale']],
-  ['동작 줄이기면 메뉴의 투명도만 바뀐다', page => page.emulateMedia({ reducedMotion: 'reduce' }), ['opacity']],
-  ['macOS 셸이 동작 줄이기를 알리면 메뉴의 투명도만 바뀐다', page => page.evaluate(() => (document.documentElement.dataset.osMotion = 'reduce')), ['opacity']],
-]
-
-for (const [name, reduce, moving] of motions) {
-  test(name, async ({ page }) => {
-    const popup = await openMenu(page, 'light')
-    await reduce(page)
-    const started = await popup.evaluate(menu => {
-      menu.setAttribute('data-ending-style', '')
-      return menu.getAnimations().map(animation => (animation as CSSTransition).transitionProperty)
+  for (const [name, reduce, moving] of motions) {
+    test(`${name}: ${surface}의 ${moving.join('와 ')}만 바뀐다`, async ({ page }) => {
+      const popup = await openGlass(page, story, 'light')
+      await reduce(page)
+      const started = await popup.evaluate(element => {
+        element.setAttribute('data-ending-style', '')
+        return element.getAnimations().map(animation => (animation as CSSTransition).transitionProperty)
+      })
+      expect(started.sort()).toEqual(moving)
     })
-    expect(started.sort()).toEqual(moving)
-  })
+  }
 }
 
 test('스위치의 손잡이는 동작 줄이기면 움직이지 않고 바로 옮겨 간다', async ({ page }) => {
@@ -96,13 +107,6 @@ test('스위치의 손잡이는 동작 줄이기면 움직이지 않고 바로 �
   expect(await press()).toEqual(['translate'])
   await page.evaluate(() => (document.documentElement.dataset.osMotion = 'reduce'))
   expect(await press()).toEqual([])
-})
-
-test('강제 색이면 메뉴에 보이는 테두리가 있다', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', webkitKeepsColors)
-  const popup = await openMenu(page, 'light')
-  await forceColors(page)
-  await expectVisibleEdge(popup, 'outline')
 })
 
 test('강제 색이면 테두리가 투명한 버튼에도 보이는 테두리가 있다', async ({ page, browserName }) => {

@@ -1,5 +1,5 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
-import type { ReactElement } from 'react'
+import { type ReactElement, useCallback, useRef } from 'react'
 
 export type TooltipProps = {
   /** 화면 낭독기는 이 글을 읽지 않는다. children에 이름이 따로 있어야 한다. */
@@ -20,12 +20,23 @@ const PAPER =
   'appear flex max-w-60 items-baseline gap-2 rounded-tooltip border border-transparent bg-raised px-2 py-1 text-meta text-primary shadow-plate'
 
 export function Tooltip({ label, shortcut, side = 'top', children }: TooltipProps): ReactElement {
+  const actions = useRef<BaseTooltip.Root.Actions>(null)
+  // Base UI의 Dialog와 Popover는 안에서 마우스로 띄운 툴팁이 있는 줄 몰라, Esc에 저부터 닫는다. 그래서 여기서 먼저 받는다.
+  const closeFirst = useCallback((popup: HTMLElement | null) => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !popup?.hasAttribute('data-open')) return
+      event.stopPropagation()
+      actions.current?.close()
+    }
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => document.removeEventListener('keydown', onKeyDown, true)
+  }, [])
   return (
-    <BaseTooltip.Root>
+    <BaseTooltip.Root actionsRef={actions}>
       <BaseTooltip.Trigger render={children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={8}>
-          <BaseTooltip.Popup className={PAPER}>
+          <BaseTooltip.Popup ref={closeFirst} className={PAPER}>
             <span className="min-w-0">{label}</span>
             {shortcut && <span className="shrink-0 text-caption text-tertiary">{shortcut}</span>}
           </BaseTooltip.Popup>

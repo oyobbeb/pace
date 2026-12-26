@@ -22,6 +22,13 @@
   }
 }
 
+/* 대화상자의 본문. 내용만큼 크고 창이 낮으면 줄어들되, 몇 줄(6rem)은 남긴다. 그래도 모자라면 대화상자가 통째로 스크롤된다.
+   내용이 그보다 짧으면 내용만큼만 남긴다. min-height로 적으면 짧은 본문까지 6rem으로 늘어난다. */
+@utility dialog-body {
+  flex: 0 1 content;
+  height: 6rem;
+}
+
 @font-face {
   font-family: "Pretendard Variable";
   src: url("./fonts/PretendardVariable.woff2") format("woff2");
