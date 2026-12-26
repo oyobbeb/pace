@@ -1,133 +1,133 @@
-# PACE 디자인 시스템 설계
+# PACE design system design
 
-- 작성: 2026-12-25
-- 상태: 승인됨(2026-12-25)
-- 범위: 토큰, UI 패키지, 검사 장치, Figma 동기화 플러그인. 앱 셸과 제품 화면은 다음 설계에서 다룬다.
-- 표시: **[정함]** 은 사용자가 정한 것이다. **[제안]** 은 이 문서를 쓰면서 정한 것이다. 읽다가 다르면 바꾼다.
+- Written: 2026-12-25
+- Status: approved (2026-12-25)
+- Scope: tokens, the UI package, the checks, and the Figma sync plugin. The app shell and product screens come in the next design.
+- Tags: **[decided]** marks what the project owner decided. **[proposed]** marks what was settled while writing this document. If you disagree with a proposal as you read, it gets changed.
 
-## 1. 무엇을, 왜
+## 1. What and why
 
-PACE는 직접 설치해 쓰는 업무 도구다. 일감, 채팅, 문서, 캘린더, 휴가가 한 화면 구조 안에 있다. 다섯 기능이 같은 부품을 쓰지 않으면 따로 만든 앱 다섯 개처럼 보인다. 그래서 화면보다 디자인 시스템을 먼저 만든다.
+PACE is a self-hosted work tool. Tasks, chat, documents, calendar and time off live inside one screen structure. If the five features do not share the same parts, they look like five separately built apps. So the design system comes before the screens.
 
-두 가지를 얻으려고 한다.
+It has two aims.
 
-1. **눈에 띄게 다른 모습.** 흰 종이와 파랑(C) 위에 떠 있는 판과 유리(G2)를 얹는다. Linear처럼 보이지 않아야 한다. [정함]
-2. **사람이 기억하지 않아도 지켜지는 규칙.** 1~3명과 코딩 에이전트가 함께 만든다. 규칙에는 기계 검사를 묶고, 묶지 못한 규칙은 9장에 따로 적는다.
+1. **A look that is clearly different.** Floating plates and glass (G2) sit on top of white paper and blue (direction C). It must not look like Linear. [decided]
+2. **Rules that hold without anyone remembering them.** 1 to 3 people build this together with coding agents. Rules are tied to automated checks, and rules that could not be tied to one are listed separately in section 9.
 
-제약은 부품을 쓰는 곳이 하나도 없는 지금 거는 것이 가장 싸다. Linear는 나중에 스타일 방식을 바꾸느라 PR 1,000건과 다섯 달을 썼다.
+Constraints are cheapest to add now, while nothing uses the parts yet. Linear changed its styling approach later and spent 1,000 PRs and five months on it.
 
-## 2. 목표, 하지 않는 것, 실패로 보는 것
+## 2. Goals, non-goals, and what counts as failure
 
-**목표**
-- 앱 코드가 색, 크기, 글자 값을 직접 쓰지 않고도 라이트와 다크 화면을 만든다.
-- 첫 화면에 필요한 컴포넌트 20개가 WCAG 2.2 AA와 키보드 조작을 지킨다. [제안: 2.2로 확정]
-- 디자이너가 Figma에서 고친 색이 GitHub PR로 들어오고, 코드에서 고친 색이 Figma로 들어간다. [정함]
-- 위반을 일부러 넣으면 CI가 잡는다.
+**Goals**
+- App code produces light and dark screens without writing color, size or text values directly.
+- The 20 components needed for the first screens meet WCAG 2.2 AA and work with the keyboard. [proposed: settled on 2.2]
+- A color a designer changes in Figma arrives as a GitHub PR, and a color changed in code goes into Figma. [decided]
+- When a violation is put in on purpose, CI catches it.
 
-**하지 않는 것**
-- 문서 사이트, 패키지 배포와 버전 관리, MCP 서버. Storybook이 문서 역할을 한다. [제안]
-- 밀도 모드, 고대비 전용 테마, 다국어 문구.
-- Figma에서 화면을 만들고 이슈까지 잇는 흐름. [정함]
-- 차트 색, 날짜 컴포넌트, Combobox, 명령 팔레트, 표, 가상 목록. 앱 셸 설계에서 다룬다.
-- WebGL 굴절 시제품. [정함]
+**Non-goals**
+- A documentation site, package publishing and versioning, an MCP server. Storybook serves as the documentation. [proposed]
+- Density modes, a dedicated high-contrast theme, multilingual copy.
+- A flow that creates screens in Figma and carries them through to issues. [decided]
+- Chart colors, date components, Combobox, command palette, tables, virtual lists. The app shell design covers these.
+- A WebGL refraction prototype. [decided]
 
-**실패로 보는 것**
-- 유리 때문에 글자가 읽히지 않는다.
-- 앱이 컴포넌트를 밖에서 다시 칠한다.
-- 목록, 문서, 채팅 본문까지 유리가 번진다.
-- 토큰이 Figma와 코드에서 서로 다른 값을 갖고, 아무도 모른다.
+**What counts as failure**
+- Text cannot be read because of glass.
+- The app restyles components from outside.
+- Glass spreads into lists, documents and chat content.
+- Tokens hold different values in Figma and in code, and nobody knows.
 
-## 3. 제약
+## 3. Constraints
 
-| 제약 | 값 |
+| Constraint | Value |
 |---|---|
-| 브라우저 하한 | Safari 16.4(macOS 13.3 WKWebView), Chrome 111, Firefox 128. Tailwind v4의 하한과 같다 |
-| 데스크톱 | Swift 셸 안의 WKWebView. Mac App Store에 내지 않는다 [정함] |
-| 저장소 | GitHub 공개 저장소, Apache-2.0, pnpm workspace, GitHub Actions [정함] |
-| 언어 | 화면 문구는 한국어 하나. 글꼴은 Pretendard 가변 [정함] |
-| 옛 화면 | `web/`의 프로토타입은 앱 셸 설계에서 새로 만든다. 이 설계에서는 위치만 옮기고 고치지 않는다. 9장의 검사에서 경로로 뺀다 [제안] |
+| Browser floor | Safari 16.4 (WKWebView on macOS 13.3), Chrome 111, Firefox 128. Same as the Tailwind v4 floor |
+| Desktop | WKWebView inside a Swift shell. Not published on the Mac App Store [decided] |
+| Repository | Public GitHub repository, Apache-2.0, pnpm workspace, GitHub Actions [decided] |
+| Language | UI copy is in Korean only. The font is Pretendard variable [decided] |
+| Old screens | The prototype in `web/` is rebuilt in the app shell design. This design only moves it and does not change it. The checks in section 9 exclude it by path [proposed] |
 
-## 4. 접근
+## 4. Approach
 
-### 4.1 만드는 방식
+### 4.1 How to build
 
-| 방식 | 얻는 것 | 잃는 것 | 판단 |
+| Approach | Gains | Costs | Decision |
 |---|---|---|---|
-| **헤드리스(Base UI) 위에 직접 만든다** | 모습과 API를 우리가 정한다. 키보드와 초점 동작은 라이브러리가 맡는다 | 컴포넌트마다 스타일을 직접 쓴다 | **고름** [정함] |
-| shadcn/ui를 복사해 고친다 | 시작이 빠르다 | 생김새가 익숙한 shadcn에서 출발한다. 원본이 바뀌어도 따라가기 어렵다 | 버림 |
-| 완제품(Mantine 등)을 테마만 바꿔 쓴다 | 가장 빠르다 | 떠 있는 판과 유리 규칙을 라이브러리 구조에 맞춰야 한다 | 버림 |
+| **Build our own on top of a headless library (Base UI)** | We decide the look and the API. The library handles keyboard and focus behavior | We write the styles for every component | **Chosen** [decided] |
+| Copy shadcn/ui and modify it | A fast start | The look starts from the familiar shadcn. Hard to follow when the original changes | Rejected |
+| Use a finished library (such as Mantine) and change only the theme | The fastest | The floating plate and glass rules have to fit the library's structure | Rejected |
 
-### 4.2 순서
+### 4.2 Order
 
-| 순서 | 얻는 것 | 잃는 것 | 판단 |
+| Order | Gains | Costs | Decision |
 |---|---|---|---|
-| **검사 장치를 컴포넌트 두 개로 먼저 완성하고 수를 늘린다** | 스무 개를 만들 때 규칙이 이미 돈다 | 첫 화면이 조금 늦다 | **고름** [제안] |
-| 컴포넌트 스무 개를 먼저 만든다 | 보이는 것이 빨리 는다 | 검사를 나중에 걸면 스무 개를 다시 연다 | 버림 |
-| 제품 화면부터 만들고 뽑아낸다 | 안 쓰는 것을 만들지 않는다 | 다섯 기능이 각자 다른 버튼을 갖게 된다 | 버림 |
+| **Finish the checks first with two components, then add more components** | The rules are already running while we build the twenty | The first screen comes a little later | **Chosen** [proposed] |
+| Build the twenty components first | Visible results grow quickly | Adding checks later means reopening all twenty | Rejected |
+| Build product screens first and extract components from them | Nothing unused gets built | Each of the five features ends up with its own button | Rejected |
 
-### 4.3 유리
+### 4.3 Glass
 
-웹은 CSS 유리, macOS 셸은 창 바탕에 시스템 재질을 깐다. [정함] 버린 방법은 넷이다. CSS 유리만 쓰면 macOS 앱에서 진짜 바탕화면이 비치지 않는다. 창 바탕의 그라데이션을 WebGL로 굴절시켜도 눈에 보이지 않는다. 떠 있는 판만 WebGL 라이브러리로 굴절시키는 방법은 라이브러리가 아직 베타고 대비를 다시 증명해야 한다. GPUI로 다시 만들면 UI가 두 벌이 되고 브라우저 접근성을 잃는다.
+The web uses CSS glass, and the macOS shell uses a system material for the wall (the window background). [decided] Four options were rejected. With CSS glass alone, the real desktop does not show through in the macOS app. Refracting the wall gradient with WebGL makes no visible difference. Refracting only the floating surfaces with a WebGL library depends on a library that is still in beta, and contrast would have to be proven again. Rebuilding in GPUI means two UIs and loses browser accessibility.
 
-### 4.4 토큰 파이프라인
+### 4.4 Token pipeline
 
-| 방식 | 판단 |
+| Approach | Decision |
 |---|---|
-| **DTCG JSON 원본 + 직접 만든 CSS 빌드와 Figma 플러그인** | **고름** [정함]. Figma와 주고받는 것이 색과 치수뿐이라 직접 만드는 비용이 작다. 글자 스타일, 그림자, 그라데이션은 CSS로만 낸다 |
-| Terrazzo + TokensBruecke | 버림. 플러그인을 사실상 한 사람이 유지한다. 파일이 표준 DTCG라 나중에 돌아갈 수 있다 |
+| **DTCG JSON source + our own CSS build and Figma plugin** | **Chosen** [decided]. Only colors and dimensions are exchanged with Figma, so building it ourselves costs little. Text styles, shadows and gradients are output only as CSS |
+| Terrazzo + TokensBruecke | Rejected. One person effectively maintains the plugin. The files are standard DTCG, so we can go back to this later |
 
-## 5. 구조
+## 5. Structure
 
 ```
-package.json, pnpm-workspace.yaml   루트. apps/*, packages/*
-apps/web/                           지금의 web/을 옮긴다
+package.json, pnpm-workspace.yaml   Root. apps/*, packages/*
+apps/web/                           The current web/, moved here
 packages/tokens/
-  src/*.json                        원본. 사람과 Figma 플러그인만 고친다
-  build.mjs                         원본 → generated/
-  check/                            대비 검사
-  generated/tokens.css              CSS 변수, 유리 클래스
-  generated/tailwind.css            Tailwind 연결
-  generated/resolved.json           별칭을 푼 값. 대비 검사가 읽는다
+  src/*.json                        Source. Only people and the Figma plugin edit it
+  build.mjs                         Source → generated/
+  check/                            Contrast checks
+  generated/tokens.css              CSS variables, glass classes
+  generated/tailwind.css            Tailwind mapping
+  generated/resolved.json           Values with aliases resolved. The contrast checks read it
 packages/ui/
   src/button/Button.tsx, Button.stories.tsx
   .storybook/
-packages/figma-plugin/              4단계에서 만든다
-server/, desktop/                   자리는 그대로
+packages/figma-plugin/              Built in stage 4
+server/, desktop/                   Stay where they are
 ```
 
-- `web/`을 옮기면 그 경로를 적어 둔 곳도 함께 고친다. `server/cmd/pace/main.go`, `desktop/build.sh`, `vite.config.ts`, `Makefile`, `.gitignore`, `README.md`다.
-- 토큰의 생성 파일은 커밋하지 않는다. `pnpm install`과 개발·빌드 명령이 만든다. 저장소의 다른 codegen은 커밋하지만, 토큰은 예외로 한다. 커밋하면 디자이너가 원본만 고친 PR이 늘 CI에서 떨어지기 때문이다. `.gitignore`에 이유를 적는다. [제안]
-- 의존 방향은 한쪽이다. 토큰 ← UI ← 앱. 반대로 import하면 lint가 막는다.
-- `packages/ui`는 빌드하지 않고 TypeScript 원본을 그대로 쓴다. [정함] `@pace/ui/button`처럼 컴포넌트마다 경로를 하나씩 열고, 모두 모은 루트 경로는 두지 않는다.
-- 도메인 조각(상태 점, 부재 배지, 리소스 미리보기 카드)은 두 번 이상 반복될 때 앱 셸 단계에서 만든다. 데이터는 props로만 받는다.
+- Moving `web/` also means fixing every place that names that path: `server/cmd/pace/main.go`, `desktop/build.sh`, `vite.config.ts`, `Makefile`, `.gitignore`, `README.md`.
+- Generated token files are not committed. `pnpm install` and the dev and build commands create them. Other codegen in the repository is committed, but tokens are an exception. If they were committed, a PR where a designer edited only the source would always fail CI. The reason is written in `.gitignore`. [proposed]
+- Dependencies go one way: tokens ← UI ← app. Lint blocks an import in the other direction.
+- `packages/ui` is not built. Its TypeScript source is used as is. [decided] Each component gets its own path, such as `@pace/ui/button`, and there is no root path that collects them all.
+- Domain pieces (status dot, absence badge, resource preview card) are built in the app shell stage, once they repeat two or more times. They receive data only through props.
 
-## 6. 토큰
+## 6. Tokens
 
-### 6.1 파일
+### 6.1 Files
 
-모드마다 파일 하나다. Figma가 컬렉션과 모드 단위로 가져오고 내보내기 때문이다.
+There is one file per mode, because Figma imports and exports by collection and mode.
 
-| 파일 | 내용 | Figma와 |
+| File | Contents | With Figma |
 |---|---|---|
-| `base.light.json`, `base.dark.json` | 중립 12단계, 파랑, 상태 색 네 가지, 분류 색 여덟 가지 | 양방향 |
-| `color.light.json`, `color.dark.json` | 역할 색(`bg.canvas`, `text.primary`, `category.1.subtle` 등). `base`를 가리킨다. 유리 채움은 알파가 있어 값으로 적는다 | 양방향 |
-| `size.json` | 간격, 컨트롤 높이, 행 높이, 반경, 배치 | 양방향 |
-| `text.json` | 글꼴, 글자 스타일 11개 | 코드가 원본 |
-| `effect.light.json`, `effect.dark.json` | 그림자, 창 바탕 그라데이션, backdrop-filter 숫자 | 코드가 원본 |
-| `rules.json` | 대비 쌍 목록, 유리 면마다 허용한 글자, 상태 행에서 덮어쓸 변수 | 코드에만 있다 |
+| `base.light.json`, `base.dark.json` | 12 neutral steps, blue, four status colors, eight category colors | Two-way |
+| `color.light.json`, `color.dark.json` | Role colors (`bg.canvas`, `text.primary`, `category.1.subtle` and so on). They point to `base`. Glass tints and fills have alpha, so they are written as values | Two-way |
+| `size.json` | Spacing, control heights, row heights, radii, layout | Two-way |
+| `text.json` | Fonts, 11 text styles | Code is the source |
+| `effect.light.json`, `effect.dark.json` | Shadows, wall gradient, backdrop-filter numbers | Code is the source |
+| `rules.json` | List of contrast pairs, text allowed on each glass surface, variables to override in state rows | Code only |
 
-- 색은 sRGB 성분과 hex로 저장한다. Figma 변수가 RGBA라서 OKLCH로 두면 왕복할 때 값이 흔들린다. [제안]
-- 치수는 px로 저장한다. 글자 크기만 빌드에서 rem으로 바꾼다. 사용자가 브라우저 글자 크기를 키울 수 있어야 하기 때문이다.
-- 값의 출발점은 `research_notes/디자인 토큰 초기값/candidates.json`의 C와 `research_notes/글래스 재질/glass_tokens.json`이다. 반경은 C의 6·8·12 대신 `size.json`의 값(버튼 캡슐, 입력란 8, 메뉴 12, 대화상자 20)을 쓴다. `candidates.json`과 `glass_tokens.json`은 커밋하지 않은 조사 기록이다.
+- Colors are stored as sRGB components and hex. Figma variables are RGBA, so values stored as OKLCH would drift on a round trip. [proposed]
+- Dimensions are stored in px. Only font sizes are converted to rem in the build, because users must be able to increase the browser's font size.
+- The starting values are C in `research_notes/디자인 토큰 초기값/candidates.json` and `research_notes/글래스 재질/glass_tokens.json`. For radii, the values in `size.json` (button capsule, field 8, menu 12, dialog 20) replace C's 6, 8 and 12. `candidates.json` and `glass_tokens.json` are research records that are not committed.
 
-### 6.2 이름과 CSS
+### 6.2 Names and CSS
 
-- JSON 이름은 `대상.역할[.상태]`다. 예: `bg.hover`, `status.danger.text`.
-- CSS 변수는 점을 하이픈으로 바꾼다. 예: `--bg-hover`, `--status-danger-text`.
-- `:root`에 라이트, `[data-theme="dark"]`에 다크를 둔다. `data-theme`은 늘 있다. `<head>`의 짧은 스크립트가 사용자 설정과 시스템 설정을 보고 첫 화면 전에 넣는다. CSS로 시스템 다크를 따로 받지 않는다. 그러면 유리를 끄는 규칙이 그 경우에만 듣지 않는다. [제안]
-- `base` 색은 CSS로 내보내지 않는다. 빌드가 역할 색에 값을 풀어 넣는다. 그래서 앱이 팔레트를 직접 쓸 방법이 없다. [제안]
+- JSON names follow `target.role[.state]`. Examples: `bg.hover`, `status.danger.text`.
+- CSS variables replace the dots with hyphens. Examples: `--bg-hover`, `--status-danger-text`.
+- Light goes in `:root` and dark in `[data-theme="dark"]`. `data-theme` is always present. A short script in `<head>` reads the user setting and the system setting and sets it before the first paint. CSS does not handle system dark mode separately. If it did, the rules that turn glass off would fail in that one case. [proposed]
+- `base` colors are not output to CSS. The build resolves their values into the role colors. So the app has no way to use the palette directly. [proposed]
 
-Tailwind는 기본 색, 글자 크기, 반경, 그림자를 지우고 우리 것만 잇는다. 색은 쓰임별 이름공간에 넣는다.
+For Tailwind, we clear the default colors, font sizes, radii and shadows and connect only ours. Colors go into a namespace for each use.
 
 ```css
 @theme inline {
@@ -140,231 +140,231 @@ Tailwind는 기본 색, 글자 크기, 반경, 그림자를 지우고 우리 것
 }
 ```
 
-글자 색을 배경에 쓰는 실수(`bg-primary`)는 클래스가 생기지 않아 9장의 검사에 걸린다. `inline`이어야 유리 위 상태 행에서 `--text-tertiary`를 덮어쓴 값이 전달된다.
+Using a text color as a background by mistake (`bg-primary`) generates no class, so the checks in section 9 catch it. It has to be `inline` so that the overridden value of `--text-tertiary` gets through in state rows on glass.
 
-### 6.3 분류 색
+### 6.3 Category colors
 
-레이블, 캘린더, 아바타에 쓸 색 여덟 가지가 C에 없다. 1단계에서 만든다. [제안]
+C has no set of eight colors for labels, calendars and avatars. We make them in stage 1. [proposed]
 
-- 색상각 여덟 개, 색마다 옅은 바탕, 글자, 진한 채움 세 단계. 역할 이름은 `category.1`~`category.8`의 `subtle`, `text`, `solid`다.
-- 기준: 옅은 바탕 위 글자 4.5:1, 진한 채움 위 흰 글자 4.5:1, 모든 `bg.*` 위 글자 4.5:1.
-- 상태 색과 헷갈리지 않게 빨강과 초록은 상태 색보다 채도를 낮춘다. 색만으로 뜻을 전하지 않고 이름을 늘 함께 쓴다.
-- 화면으로 보고 고친다. Storybook 색 페이지에 상태 색과 나란히 둔다.
+- Eight hues, and three levels for each color: a subtle background, text, and a solid background. The role names are `subtle`, `text` and `solid` under `category.1` to `category.8`.
+- Criteria: text on the subtle background 4.5:1, white text on the solid background 4.5:1, text on every `bg.*` 4.5:1.
+- Red and green have lower chroma than the status colors, so they are not confused with them. Color alone never carries meaning. The name always appears with it.
+- We adjust them by looking at them on screen. The Storybook color page shows them side by side with the status colors.
 
-### 6.4 검사
+### 6.4 Checks
 
-| 규칙 | 검사 |
+| Rule | Check |
 |---|---|
-| 원본이 DTCG 형식이고, 가리키는 이름이 있고, 라이트와 다크의 이름이 같다 | `build.mjs`가 실패한다 |
-| 글자 4.5:1, 아이콘·테두리·초점 링 3:1 | `check/contrast.mjs`. 쌍 목록은 `후보.md` 2절 표를 옮긴다 |
-| 유리 위 글자가 어떤 배경에서도 4.5:1 | `check/glass_contrast.py`, `check/shell_wall.py`. 계산은 그대로 두고 읽는 부분만 `resolved.json`과 `rules.json`에 맞게 바꾼다. 옮기기 전과 출력 숫자가 모두 같아야 한다 |
-| `backdrop-filter`에 `var()`와 `url()`이 없고 `-webkit-` 줄이 있다. 유리 클래스에 `corner-shape`가 없다 | `build.mjs`가 출력 문자열을 본다 |
+| The source is in DTCG format, every referenced name exists, and light and dark have the same names | `build.mjs` fails |
+| Text 4.5:1; icons, borders and focus rings 3:1 | `check/contrast.mjs`. The pair list is carried over from the table in section 2 of `후보.md` ("Candidates", an uncommitted research note) |
+| Text on glass is 4.5:1 over any background | `check/glass_contrast.py`, `check/shell_wall.py`. The calculation stays the same, and only the reading part changes to fit `resolved.json` and `rules.json`. Every output number must match the output from before the move |
+| `backdrop-filter` has no `var()` or `url()` and has a `-webkit-` line. Glass classes have no `corner-shape` | `build.mjs` checks the output string |
 
-유리 검사만 Python이다. 256³개 배경을 빠짐없이 보는 계산이라 다시 쓰면 다시 검증해야 한다. 표준 라이브러리만 쓰므로 설치할 것은 없다. [제안]
+Only the glass checks are in Python. They go through all 256³ backgrounds without skipping any, so rewriting them would mean verifying them again. They use only the standard library, so there is nothing to install. [proposed]
 
-## 7. 유리와 판
+## 7. Glass and plates
 
-2026-12-25에 확정했다. [정함] 유리 명세 파일을 따로 두지 않는다. 정한 것은 세 곳에 나눠 있다. 숫자가 서로 다르면 토큰 파일과 `rules.json`이 맞다.
+Settled on 2026-12-25. [decided] There is no separate glass spec file. The decisions are split across three places. If numbers differ, the token files and `rules.json` are right.
 
-| 무엇 | 어디 |
+| What | Where |
 |---|---|
-| 값: 색, 알파, 흐림, 그림자, 반경 | `packages/tokens/src/`의 `effect.*.json`, `color.*.json`, `size.json` |
-| 규칙: 면마다 쓸 수 있는 글자와 테두리, 상태 행의 색 덮어쓰기, 흐리는 면의 한도, 움직임, Figma로 옮기는 법, C에서 벗어난 값 여섯 가지와 이유, 고르지 않은 창 바탕 색 | 같은 폴더의 `rules.json`에서 `glass`. 대비는 `check/glass_contrast.py`가 검사한다 |
-| 어디에 쓰는지, 왜 이런지, 셸과의 약속, 아직 모르는 것 | 이 절 |
+| Values: colors, alpha, blur, shadows, radii | `effect.*.json`, `color.*.json` and `size.json` in `packages/tokens/src/` |
+| Rules: text and borders allowed on each surface, color overrides in state rows, the limit on blurred surfaces, motion, how to carry this over to Figma, the six values that depart from C and why, the wall colors that were not chosen | `glass` in `rules.json` in the same folder. `check/glass_contrast.py` checks the contrast |
+| Where it is used, why it is this way, the agreement with the shell, what we do not know yet | This section |
 
-### 7.1 어디에 쓰나
+### 7.1 Where it is used
 
-| PACE 요소 | 면 | 흐림 |
+| PACE element | Surface | Blur |
 |---|---|---|
-| 앱 바탕, 사이드바 뒤 | 창 바탕(wall). 브라우저는 C 파랑 그라데이션, macOS 앱은 시스템 재질 + 틴트 | 없음 |
-| 본문 판(목록, 표, 보드, 문서, 채팅, 캘린더, 휴가) | 종이 | 없음 |
-| 본문 헤더와 표의 고정된 열 머리 | 맨 위에서는 종이. 스크롤하면 둘을 얇은 유리(thin) 한 면으로 합친다 | 스크롤했을 때만 |
-| 일괄 작업 바, 문서 서식 바 | 얇은 유리(thin), 캡슐 | 있음 |
-| 오른쪽 패널 | 판(pane). 좁은 창에서 본문을 덮을 때는 보통 유리 | 덮을 때만 |
-| 메뉴, 팝오버, 토스트, 명령 팔레트, 떠 있는 채팅 입력창 | 보통 유리(regular) | 있음 |
-| 대화상자 | 보통 유리 + 뒤를 어둡게 하는 층 | 있음 |
-| 이미지와 영상 위의 컨트롤 | 보통 유리 + 35% 어두운 층 | 있음 |
-| 툴팁 | 종이 | 없음 |
-| 유리 안의 행과 버튼 묶음 | 유리가 아니라 상태 색(fill) | 없음 |
+| App background, behind the sidebar | The wall (window background). In the browser it is a gradient of C blue. In the macOS app it is a system material + tint | None |
+| Content plate (list, table, board, document, chat, calendar, time off) | Paper | None |
+| Content header and sticky table column headers | Paper at the very top. After scrolling, the two merge into one thin glass surface | Only when scrolled |
+| Bulk action bar, document formatting bar | Thin glass, capsule | Yes |
+| Right panel | Pane. Regular glass when it covers the content in a narrow window | Only when covering |
+| Menu, popover, toast, command palette, floating chat composer | Regular glass | Yes |
+| Dialog | Regular glass + a layer that darkens what is behind it | Yes |
+| Controls over images and video | Regular glass + a 35% dark layer | Yes |
+| Tooltip | Paper | None |
+| Rows and button groups inside glass | Not glass but a fill | None |
 
-창 바탕은 스크롤하지 않는 뿌리 요소에 칠한다. 판 둘레와 판 사이는 8px씩 띄우고, 사이드바는 왼쪽 가장자리까지 닿는다. 화면 폭이 768px보다 좁으면 여백, 간격, 판 반경을 0으로 한다. macOS 앱에서는 사이드바 첫 행이 신호등 단추를 피한다.
+The wall is painted on a root element that does not scroll. There is an 8px gap around the plates and between them, and the sidebar reaches the left edge. When the viewport is narrower than 768px, the inset, the gap and the plate radius become 0. In the macOS app, the first sidebar row stays clear of the traffic light buttons.
 
-### 7.2 규칙
+### 7.2 Rules
 
-- 유리는 `glass-thin`, `glass-regular`, `glass-pane` 클래스로만 쓴다. Tailwind의 `backdrop-blur-*`는 막는다.
-- 유리 안에 유리를 넣지 않는다. 목록 행, 카드, 표 칸처럼 되풀이되는 요소도 유리로 만들지 않는다. 동시에 흐리는 면은 셋까지고, 하위 메뉴가 열리면 넷이다.
-- 유리 위에서 고른 행은 흐린 글자와 테두리를 한 단계 진하게 바꾼다. 마우스를 올린 행과 화살표 키로 고른 행(`data-highlighted`)이 똑같이 바뀌어야 한다.
-- 상태 색(fill)은 한 겹만 쓴다. 겹치면 대비가 깨진다. fill 캡슐 안 버튼의 상태는 불투명한 `bg.hover`, `bg.active`, `bg.selected`로 칠한다. 탭의 선택 손잡이는 `bg.raised`에 판 그림자를 쓴다. 상태 행 위의 개수 배지는 바탕 없이 글자만 쓴다.
-- 유리 위 입력란은 불투명한 `bg.raised`에 `border.strong` 테두리다. 떠 있는 채팅 입력창은 면 자체가 입력란이라 바깥 선을 `border.strong` 1px로 한다.
-- 얇은 유리 위에는 `text.tertiary`와 파랑 글자를 쓰지 않는다. 헤더에 입력란이 필요하면 그 헤더는 보통 유리로 한다.
-- 메뉴의 "삭제"처럼 위험한 항목은 hover에서 반투명 상태 색 대신 불투명 `status.danger.subtle`을 깐다. 그 위 `status.danger.text`는 C의 대비 검사가 이미 보증한다. [제안]
-- 유리의 조상에 `opacity`, `filter`, `mask`, `clip-path`, `mix-blend-mode`, `backdrop-filter`를 걸지 않는다. 걸면 유리가 그 조상 안쪽만 비춘다. 나타나는 움직임은 유리 요소 자신에 걸고, 떠 있는 면은 포털로 문서 끝에 붙인다. 흐림 값은 움직이지 않는다.
-- 헤더가 스크롤됐는지는 IntersectionObserver로 본다. 스크롤 연동 애니메이션은 Safari 16.4에 없다. 일감 표처럼 컨트롤이 많은 화면은 헤더 아래에 선을 긋고, 문서와 채팅은 긋지 않는다.
+- Use glass only through the `glass-thin`, `glass-regular` and `glass-pane` classes. Tailwind's `backdrop-blur-*` is blocked.
+- Do not put glass inside glass. Do not make repeated elements such as list rows, cards or table cells out of glass either. At most three surfaces blur at the same time, or four when a submenu is open.
+- A highlighted row on glass makes its dim text and borders one step stronger. A row under the mouse and a row reached with the arrow keys (`data-highlighted`) must change in exactly the same way.
+- Use only one layer of fill. Stacked fills break contrast. Buttons inside a fill capsule paint their states with the opaque `bg.hover`, `bg.active` and `bg.selected`. The selection thumb of the tabs uses `bg.raised` with the plate shadow. A count badge on a state row is text only, with no background.
+- A text field on glass is an opaque `bg.raised` with a `border.strong` border. The floating chat composer is itself the input, so its outer line is `border.strong` at 1px.
+- Do not use `text.tertiary` or blue text on thin glass. If a header needs a text field, make that header regular glass.
+- A dangerous item, such as "삭제" (Delete) in a menu, gets an opaque `status.danger.subtle` on hover instead of a translucent fill. C's contrast check already guarantees `status.danger.text` on top of it. [proposed]
+- Do not put `opacity`, `filter`, `mask`, `clip-path`, `mix-blend-mode` or `backdrop-filter` on an ancestor of glass. If you do, the glass shows only what is inside that ancestor. Put appear motion on the glass element itself, and attach floating surfaces to the end of the document through a portal. The blur value is never animated.
+- Use IntersectionObserver to tell whether the header has scrolled. Safari 16.4 has no scroll-driven animations. Screens with many controls, such as the task table, draw a line under the header. Documents and chat do not.
 
-### 7.3 왜 이 값인가
+### 7.3 Why these values
 
-- 얇은 유리와 보통 유리는 뒤에 어떤 색이 와도 허용한 글자는 4.5:1, 아이콘과 테두리는 3:1을 넘는다. RGB 256³개를 빠짐없이 계산했다. 판은 창 바탕 위에서만 보증하므로 본문 위에 올리지 않는다. 처음 목업의 메뉴는 가장 나쁜 배경에서 `text.secondary`가 3.36:1이라 쓰지 않았다.
-- `contrast(0.5)`와 `brightness()`는 뒤 배경의 밝기 폭을 줄이는 필터다. 이 필터가 없으면 같은 대비를 지키는 데 알파가 라이트 0.80과 0.88, 다크 0.90과 0.94 이상이어야 해서(얇은 유리와 보통 유리 순서) 거의 불투명해진다. 그래서 이 필터가 그려지지 않는 곳에서는 유리를 끈다.
-- 콘텐츠를 유리에 올리지 않는 이유도 같다. 흐린 글자의 대비를 지키려면 면이 거의 불투명해져서 GPU 비용만 남는다.
+- On thin and regular glass, whatever color is behind, allowed text clears 4.5:1 and icons and borders clear 3:1. All 256³ RGB values were calculated without skipping any. The pane is guaranteed only on the wall, so it is never placed over content. The menu in the first mockup was not used because its `text.secondary` was 3.36:1 on the worst background.
+- `contrast(0.5)` and `brightness()` are filters that narrow the brightness range of the background behind. Without them, keeping the same contrast takes an alpha of at least 0.80 and 0.88 in light and 0.90 and 0.94 in dark (thin glass, then regular glass), which is nearly opaque. So glass is turned off wherever these filters are not drawn.
+- Content is not placed on glass for the same reason. Keeping the contrast of dim text would make the surface nearly opaque, and only the GPU cost would remain.
 
-### 7.4 유리를 끄는 조건
+### 7.4 When glass is turned off
 
-하나라도 참이면 유리를 단단한 면으로 바꾼다. 배치와 반경은 그대로다.
+If any one of these is true, glass changes to a solid surface. Layout and radii stay the same.
 
-| 조건 | 어디서 오나 | 무엇이 바뀌나 |
+| Condition | Where it comes from | What changes |
 |---|---|---|
-| `data-glass="off"` | 앱 안 설정 "유리 효과: 끄기". 사용자별로 저장하고 서버가 첫 HTML에 넣는다. 브라우저 Safari에서는 투명도를 줄이는 유일한 방법이다 | 전부 |
-| `data-os-transparency="reduce"`, `prefers-reduced-transparency` | 투명도 줄이기. WebKit은 이 미디어 쿼리를 모른다. macOS 앱에서는 셸이 속성을 넣는다 | 전부 |
-| `data-os-contrast="more"`, `prefers-contrast: more` | 대비 증가 | 전부. 테두리도 `border.strong`으로 |
-| `forced-colors: active` | Windows 고대비 | 전부 |
-| `data-backdrop="unverified"` | 셸이 macOS 14 이하에서 넣는다(7.6) | 떠 있는 유리만 |
-| `backdrop-filter`를 모르는 브라우저 | `@supports not` | 떠 있는 유리만 |
+| `data-glass="off"` | The in-app setting "유리 효과: 끄기" (Glass effects: Off). It is saved per user, and the server puts it in the first HTML. In the Safari browser it is the only way to reduce transparency | Everything |
+| `data-os-transparency="reduce"`, `prefers-reduced-transparency` | Reduce transparency. WebKit does not know this media query. In the macOS app, the shell sets the attribute | Everything |
+| `data-os-contrast="more"`, `prefers-contrast: more` | Increase contrast | Everything. Borders also change to `border.strong` |
+| `forced-colors: active` | Windows high contrast | Everything |
+| `data-backdrop="unverified"` | The shell sets it on macOS 14 and earlier (7.6) | Floating glass only |
+| A browser that does not know `backdrop-filter` | `@supports not` | Floating glass only |
 
-앱 셸에서 만들 것이 둘 있다. 토큰 CSS에는 없다. 단단한 면일 때 스크롤된 헤더는 `bg.canvas`에 아래 1px `border.subtle` 선을 쓴다. 대비 증가에서는 종이인 본문 판에도 `border.strong` 1px을 두른다.
+Two things are left for the app shell to build. They are not in the token CSS. On solid surfaces, a scrolled header uses `bg.canvas` with a 1px `border.subtle` line at the bottom. Under Increase contrast, the content plate, which is paper, also gets a 1px `border.strong` around it.
 
-### 7.5 macOS 앱의 창 바탕
+### 7.5 The wall in the macOS app
 
-셸이 `html[data-shell="macos"]`를 넣으면 웹은 그라데이션을 빼고 틴트 한 겹만 깐다. 시스템 재질이 무슨 색을 그릴지 아직 재지 못했다. 재기 전의 틴트는 라이트 0.94, 다크 0.90이다. 이 값에서는 바탕화면이 6~10%만 비쳐 거의 보이지 않는다. 재질을 재서 가장 어두운 픽셀이 라이트에서 `#c4` 이상, 가장 밝은 픽셀이 다크에서 `#5a` 이하이고, 사이드바 위 메뉴에 뒤 글자가 또렷하게 비치지 않으면 0.60으로 내린다. 토큰과 CSS는 이 설계에서 만들고, Swift 쪽 작업과 측정은 앱 셸 설계에서 한다.
+When the shell sets `html[data-shell="macos"]`, the web drops the gradient and lays down a single layer of tint. We have not yet measured what color the system material draws. Until we do, the tint is 0.94 in light and 0.90 in dark. At these values only 6 to 10% of the desktop shows through, so it is barely visible. We will measure the material. If the darkest pixel is `#c4` or higher in light, the brightest pixel is `#5a` or lower in dark, and text behind a menu over the sidebar does not show through clearly, we lower the tint to 0.60. This design makes the tokens and CSS. The Swift work and the measuring happen in the app shell design.
 
-셸이 지킬 것은 이렇다. [정함]
+The shell must keep to the following. [decided]
 
-- 재질은 `NSVisualEffectView`의 `.underWindowBackground`다. 창의 외관을 웹 테마와 맞춘다. 어긋나면 라이트 글자가 어두운 재질 위에 놓인다.
-- 투명 웹뷰에는 비공개 `drawsBackground`를 쓴다. 호출은 Swift 파일 하나에만 두고, 부르기 전에 `responds(to:)`로 확인한다. 없으면 불투명 웹뷰와 웹의 그라데이션으로 돌아가고 `data-shell`을 넣지 않는다. macOS 메이저 버전이 나올 때마다 손으로 확인한다.
-- 모든 macOS 버전에서 WKWebView 하나만 쓴다. Apple이 `drawsBackground`를 막으면 macOS 26 이상만 공개 API로 옮긴다.
-- 그래서 Mac App Store에 내지 않는다. Developer ID로 서명하고 공증해 직접 배포한다.
-- 투명도, 대비, 움직임(`data-os-motion="reduce"`) 설정과 `data-backdrop`은 문서가 시작될 때 넣고, macOS 설정이 바뀌면 다시 넣는다. 그때 `html` 요소가 있는지 확인하지 못했으므로 웹의 `<head>`에서도 같은 값을 한 번 더 넣는다. 범위는 PACE 서버 주소의 메인 프레임이다.
-- 2단계는 macOS 26 이상에서 사이드바 자리에 `NSGlassEffectView`를 두는 것이다. 플래그 뒤에 둔다.
+- The material is `.underWindowBackground` of `NSVisualEffectView`. The window appearance matches the web theme. If they differ, light theme text ends up on a dark material.
+- The transparent web view uses the private `drawsBackground`. The call lives in one Swift file only, and `responds(to:)` checks for it before the call. If it is missing, the app goes back to an opaque web view and the web gradient, and does not set `data-shell`. We check this by hand at every major macOS release.
+- Every macOS version uses WKWebView and nothing else. If Apple blocks `drawsBackground`, only macOS 26 and later move to a public API.
+- `drawsBackground` is private, so we do not publish on the Mac App Store. We sign with a Developer ID, notarize, and distribute the app ourselves.
+- The transparency, contrast and motion (`data-os-motion="reduce"`) settings and `data-backdrop` are set at document start, and set again when the macOS settings change. We could not confirm that the `html` element exists at that point, so the web's `<head>` also sets the same values once more. This applies to the main frame at the PACE server's address.
+- Stage 2 of the shell is to put an `NSGlassEffectView` in the sidebar's place on macOS 26 and later. It stays behind a flag.
 
-### 7.6 아직 확인하지 못한 것
+### 7.6 Not confirmed yet
 
-| 무엇 | 왜 중요한가 | 확인하기 전까지 |
+| What | Why it matters | Until confirmed |
 |---|---|---|
-| macOS 13·14의 WebKit이 `-webkit-backdrop-filter`를 그리는지 | 안 그리면 압축 필터가 빠져 대비가 떨어진다. macOS 14의 Safari 18.6에서 `var()`가 든 값과 접두사 없는 줄이 그려지지 않는다는 보고가 있다(WebKit 297620). 접두사가 붙은 리터럴은 그 보고에서 시험하지 않았다 | macOS 14 이하 앱은 떠 있는 유리를 끈다. 브라우저 Safari는 가려낼 방법을 아직 모른다 |
-| WKWebView가 macOS의 대비 증가를 `prefers-contrast`로 알리는지 | 셸이 넣는 속성과 겹칠 수 있다 | 둘 다 듣는다 |
-| 저사양 기기의 프레임 시간 | 흐리는 면의 한도가 맞는지 | 16.7ms를 넘으면 헤더부터, 다음은 메뉴 순서로 끈다 |
-| 시스템 재질의 색, 틴트를 낮췄을 때 메뉴에 뒤 글자가 비치는지 | 틴트를 0.60으로 내릴 수 있는지 | 0.94와 0.90을 쓴다 |
-| Firefox에서의 모습, Figma 흐림을 CSS의 두 배로 두면 같은지 | 브라우저 하한과 디자인 파일 | 코드의 모습을 기준으로 본다 |
+| Whether WebKit on macOS 13 and 14 draws `-webkit-backdrop-filter` | If it does not, the compression filter is lost and contrast drops. There is a report that Safari 18.6 on macOS 14 does not draw values containing `var()` or lines without the prefix (WebKit 297620). That report did not test prefixed literals | The app turns floating glass off on macOS 14 and earlier. For the Safari browser, we do not yet know a way to tell |
+| Whether WKWebView reports macOS Increase contrast through `prefers-contrast` | It may overlap with the attribute the shell sets | Respond to both |
+| Frame time on low-end devices | Whether the limit on blurred surfaces is right | If it goes over 16.7ms, turn glass off in the header first, then in menus |
+| The color of the system material, and whether text behind a menu shows through when the tint is lowered | Whether the tint can go down to 0.60 | Use 0.94 and 0.90 |
+| The look in Firefox, and whether Figma blur matches when set to twice the CSS value | The browser floor and the design files | The look in code is the reference |
 
-## 8. 컴포넌트
+## 8. Components
 
-### 8.1 규칙
+### 8.1 Rules
 
-- **밖에서 다시 칠하지 못한다.** props에 `className`과 `style`이 없다. 배치는 앱이 감싸는 요소로 한다. 모양이 더 필요하면 `variant`를 추가한다.
-- **동작은 Base UI에 맡긴다.** 초점 이동, 바깥 클릭, 포털을 직접 만들지 않는다.
-- **색은 역할 변수로만 칠한다.** 유리 위에서 변수를 덮어쓰는 규칙이 그래야 먹는다.
-- **상태는 `data-*`와 ARIA 속성으로 드러낸다.** 테스트와 스타일이 같은 것을 본다.
-- **글자가 없는 버튼은 `label`이 필수다.** TypeScript가 막는다.
-- 누를 수 있는 것은 24×24px 이상이다.
-- 앱은 `@base-ui/react`, `lucide-react`를 직접 import하지 못한다.
+- **No restyling from outside.** Props have no `className` or `style`. The app handles layout with a wrapping element. If another look is needed, add a `variant`.
+- **Leave behavior to Base UI.** Do not build focus movement, outside clicks or portals ourselves.
+- **Paint only with role variables.** Otherwise the rules that override variables on glass do not work.
+- **Expose state through `data-*` and ARIA attributes.** Tests and styles look at the same thing.
+- **A button without text must have a `label`.** TypeScript enforces it.
+- Anything that can be pressed is at least 24×24px.
+- The app cannot import `@base-ui/react` or `lucide-react` directly.
 
-### 8.2 1차 목록 20개
+### 8.2 The first 20 components
 
 Button, IconButton, Icon, TextField, Textarea, Field, Checkbox, Switch, Select, Menu, Popover, Tooltip, Dialog, Toast, Tabs, Avatar, Badge, Kbd, Spinner, Skeleton.
 
-조사 때 목록에 있던 Stack은 뺐다. 앱이 자기 요소에 Tailwind `flex`와 `gap`을 쓰면 된다. [제안]
+Stack was on the list during research and has been removed. The app can use Tailwind `flex` and `gap` on its own elements. [proposed]
 
-### 8.3 생김새의 기준값
+### 8.3 Reference values for the look
 
-| 항목 | 값 |
+| Item | Value |
 |---|---|
-| 컨트롤 높이 | 28, 36(기본), 40(로그인에만). 아이콘 버튼과 토스트 안 버튼, 탭 트랙은 32 |
-| 버튼, 탭, 검색 칸 | 캡슐. 가로 패딩 12, 14, 16 |
-| 입력란, 선택 상자 | 반경 8 |
-| 메뉴와 팝오버 / 대화상자 / 본문 판 | 반경 12 / 20 / 12 |
-| 안쪽 여백 | 메뉴 4, 팝오버 12, 대화상자 24, 명령 팔레트 8, 탭 트랙 2(손잡이 28) |
-| 안쪽 반경 | 바깥 반경에서 여백을 뺀 값. 4보다 작으면 4 |
-| 토스트, 떠 있는 바, 채팅 입력창 | 높이 44(입력창은 최소), 안쪽 여백 6 |
-| 목록 행 / 메뉴 행 / 헤더 | 40 / 32 / 56 |
-| 초점 링 | 2px, 바깥 간격 2px |
-| UI 글자 / 채팅 / 문서 | 14/20, 16/26, 17/30 |
+| Control height | 28, 36 (default), 40 (sign-in only). Icon buttons, buttons inside a toast, and the tab track are 32 |
+| Button, tab, search box | Capsule. Horizontal padding 12, 14, 16 |
+| Text field, select box | Radius 8 |
+| Menu and popover / dialog / content plate | Radius 12 / 20 / 12 |
+| Inner padding | Menu 4, popover 12, dialog 24, command palette 8, tab track 2 (thumb 28) |
+| Inner radius | Outer radius minus the padding. If that is less than 4, use 4 |
+| Toast, floating bar, chat composer | Height 44 (a minimum for the composer), inner padding 6 |
+| List row / menu row / header | 40 / 32 / 56 |
+| Focus ring | 2px, 2px outer offset |
+| UI text / chat / document | 14/20, 16/26, 17/30 |
 
-### 8.4 한국어
+### 8.4 Korean
 
-- 한글이 들어가는 글자는 12px 이상이다. 11px은 단축키와 숫자에만 쓴다.
-- 18px 이하에는 자간을 주지 않는다. 굵기는 400, 500, 600만 쓴다.
-- 줄바꿈은 `keep-all`이다. 채팅, 댓글, 표 칸에는 `overflow-wrap: anywhere`를 더해 긴 주소가 넘치지 않게 한다.
-- 입력 컴포넌트는 한글 조합 중 Enter를 제출로 받지 않는다. 테스트로 확인한다.
+- Text that contains Hangul is at least 12px. 11px is only for shortcuts and numbers.
+- No letter spacing at 18px and below. Only weights 400, 500 and 600 are used.
+- Line breaking is `keep-all`. Chat, comments and table cells add `overflow-wrap: anywhere` so long URLs do not overflow.
+- Input components do not treat Enter as submit while Hangul is being composed. A test confirms this.
 
-### 8.5 문서
+### 8.5 Documentation
 
-컴포넌트의 스토리 파일이 문서다. 다음을 스토리에 적고, 빠지면 검사가 실패한다. [제안]
+A component's story file is its documentation. The story contains the following, and a check fails if anything is missing. [proposed]
 
-- 한 문단 설명, 쓸 때와 쓰지 않을 때
-- 키보드 표
-- 상태: `experimental`, `ready`, `deprecated` 가운데 하나
-- 접근성을 사람이 확인한 날짜. `ready`에만 필요하다
+- A one-paragraph description, when to use it and when not to
+- A keyboard table
+- Status: one of `experimental`, `ready`, `deprecated`
+- The date a person checked accessibility. Required only for `ready`
 
-폐기한 컴포넌트는 `@deprecated` 주석을 달고, 새로 쓰는 곳을 lint로 막는다. 에이전트용 안내는 루트 `AGENTS.md` 하나에 명령, 규칙, 읽을 곳만 짧게 적는다.
+A deprecated component gets a `@deprecated` comment, and lint blocks new uses of it. Guidance for agents lives in the single root `AGENTS.md`, which briefly lists only commands, rules and what to read.
 
-## 9. 검사 장치
+## 9. Checks
 
-| 규칙 | 검사 | 도는 곳 |
+| Rule | Check | Where it runs |
 |---|---|---|
-| 스토리가 뜨고 오류가 없다 | Storybook 11 Vitest 애드온 | Chromium, WebKit |
-| 접근성. 글자 대비와 24×24px도 본다 | axe, 위반이면 실패 | Chromium, WebKit, 라이트와 다크 |
-| 한글 12px 이상, 굵기 400·500·600 | 스토리마다 끝난 뒤 화면에 나온 글자를 `getComputedStyle`로 읽는다 | 〃 |
-| 키보드 흐름 | 스토리의 `play` 함수 | Chromium, WebKit |
-| 모습 | 스크린샷 비교, 라이트와 다크 | CI의 고정 Linux 컨테이너, Chromium |
-| 원시 색과 임의 값(`#fff`, `bg-[…]`), `backdrop-filter`와 `backdrop-blur-*` 금지 | 정규식 스크립트 하나 | `apps/`, `packages/ui` |
-| 반투명한 색(`bg-accent/50`, `opacity-50`)과 스타일 객체의 글자 크기·굵기·투명도 숫자 금지 | 〃 | 〃 |
-| 없는 클래스(`bg-primary`) 금지 | 소스의 클래스를 Tailwind가 만든 CSS와 맞춰 본다 | 〃 |
-| import 경계, 폐기한 컴포넌트를 새로 쓰기 | oxlint `no-restricted-imports` | 〃 |
-| 컴포넌트 props에 `className`과 `style`이 없다 | 내놓은 컴포넌트를 모두 보는 타입 시험 하나 | `packages/ui` |
-| 내놓은 컴포넌트가 위의 타입 시험에 있고 스토리가 있다 | `package.json`의 `exports`를 읽는 시험 | 〃 |
-| 유리 위에서 고른 행의 글자색과 테두리색 | Menu 스토리에서 마우스와 키보드로 각각 고르고 `getComputedStyle`로 읽는다 | Chromium, WebKit |
-| 유리 안에 유리 금지 | 스토리마다 끝난 뒤 DOM에서 겹친 `glass-*`를 찾는다 | Chromium |
-| 유리에 윤곽선이 남아 있다(대비 증가와 강제 색에서 테두리가 된다) | 스토리마다 끝난 뒤 `glass-*`의 윤곽선을 `getComputedStyle`로 읽는다 | Chromium, WebKit |
-| 스토리에 8.5의 항목이 있다 | 스토리를 그리기 전에 미리보기(`.storybook/preview.tsx`)가 본다 | `packages/ui` |
+| Stories render without errors | Storybook 11 Vitest addon | Chromium, WebKit |
+| Accessibility, including text contrast and 24×24px | axe, fails on any violation | Chromium, WebKit, light and dark |
+| Hangul at least 12px, weights 400, 500, 600 | After each story ends, read the text on screen with `getComputedStyle` | Same as above |
+| Keyboard flow | The story's `play` function | Chromium, WebKit |
+| Appearance | Screenshot comparison, light and dark | A pinned Linux container in CI, Chromium |
+| No raw colors or arbitrary values (`#fff`, `bg-[…]`), no `backdrop-filter` or `backdrop-blur-*` | One regex script | `apps/`, `packages/ui` |
+| No translucent colors (`bg-accent/50`, `opacity-50`), and no numbers for font size, weight or opacity in style objects | Same as above | Same as above |
+| No classes that do not exist (`bg-primary`) | Compare the classes in the source with the CSS Tailwind generated | Same as above |
+| Import boundaries, new uses of deprecated components | oxlint `no-restricted-imports` | Same as above |
+| Component props have no `className` or `style` | One type test that covers every exported component | `packages/ui` |
+| Every exported component is in the type test above and has a story | A test that reads `exports` in `package.json` | Same as above |
+| Text color and border color of a highlighted row on glass | In the Menu story, highlight with the mouse and with the keyboard, and read each with `getComputedStyle` | Chromium, WebKit |
+| No glass inside glass | After each story ends, look for nested `glass-*` in the DOM | Chromium |
+| Glass keeps its outline (it becomes the border under Increase contrast and forced colors) | After each story ends, read the outline of `glass-*` with `getComputedStyle` | Chromium, WebKit |
+| The story has the items in 8.5 | The preview (`.storybook/preview.tsx`) checks before the story renders | `packages/ui` |
 
-- WebKit을 함께 돌리는 이유는 데스크톱 앱이 WebKit이기 때문이다. Playwright의 WebKit은 macOS 13.3의 WebKit과 버전이 다르다. 실제 하한 확인은 11장에 따로 둔다. [제안]
-- 스크린샷 기준 이미지는 커밋한다. `make screenshots`가 CI와 같은 Linux 컨테이너(amd64)를 Docker로 돌려 갱신하고, 사람이 보고 커밋한다. 이것이 모습이 바뀐 것을 승인하는 자리다. Mac에서 바로 찍은 이미지는 글꼴 렌더링이 달라 쓰지 않는다. [제안]
-- 기계로 잡지 않는 규칙은 `AGENTS.md`에 모아 둔다. 컴포넌트를 `ready`로 올릴 때 사람이 본다.
-- **로컬 테스트는 창을 띄우지 않는다.** 브라우저는 늘 headless다. [정함]
+- We also run WebKit because the desktop app is WebKit. Playwright's WebKit is a different version from the WebKit in macOS 13.3. Checking the actual floor is listed separately in section 11. [proposed]
+- Baseline screenshots are committed. `make screenshots` updates them by running the same Linux container (amd64) as CI in Docker, and a person looks at them and commits them. This is where a change in appearance gets approved. Images taken directly on a Mac are not used, because fonts render differently. [proposed]
+- Rules that no machine catches are collected in `AGENTS.md`. A person checks them when moving a component to `ready`.
+- **Local tests do not open windows.** The browser is always headless. [decided]
 
-## 10. Figma 플러그인
+## 10. Figma plugin
 
-MVP는 변수 동기화만 한다. [정함]
+The MVP only syncs variables. [decided]
 
-**가져오기(코드 → Figma).** GitHub main의 토큰 파일을 읽어 컬렉션, 모드, 변수를 만들거나 고친다. 별칭도 유지한다. 가져온 커밋을 Figma 파일에 적어 둔다. 다음에 가져올 때는 그 커밋의 값, 지금 Figma 값, 지금 main 값을 셋이서 비교한다. Figma에서만 바뀐 값은 그대로 둔다. 양쪽이 다 바뀐 값은 목록으로 보여 주고 디자이너가 하나씩 고른다. 그래서 아직 내보내지 않은 작업이 말없이 사라지지 않는다. [제안]
+**Import (code → Figma).** It reads the token files on GitHub main and creates or updates collections, modes and variables. Aliases are kept. It records the imported commit in the Figma file. On the next import it makes a three-way comparison between the values at that commit, the current Figma values and the current main values. Values that changed only in Figma are left alone. Values that changed on both sides are shown in a list, and the designer chooses one by one. So work that has not been exported yet never disappears silently. [proposed]
 
-**내보내기(Figma → 코드).** 변수를 DTCG로 바꿔 GitHub PR을 연다. 마지막으로 가져온 뒤 main의 토큰이 바뀌었으면 내보내기를 멈추고 먼저 가져오라고 알린다. 그러지 않으면 남의 변경을 되돌리게 된다. 내보내기는 값을 바꾸고 새 변수를 더하는 것까지만 한다. 이름 바꾸기와 지우기는 코드가 그 이름을 쓰고 있어서 코드에서 한다. 플러그인은 그런 변경을 알리기만 한다. [제안]
+**Export (Figma → code).** It converts the variables to DTCG and opens a GitHub PR. If the tokens on main have changed since the last import, it stops the export and says to import first. Otherwise it would revert someone else's changes. Export only changes values and adds new variables. Renaming and deleting happen in code, because code uses those names. The plugin only reports such changes. [proposed]
 
-**PR이 병합되기까지.** 플러그인은 원본 JSON만 고친다. CI가 CSS를 새로 만들어 대비 검사를 돌리고, 바뀐 CSS 변수를 PR에 보여 준다. 대비가 떨어지면 병합하지 않는다. 모습이 바뀌면 스크린샷 검사가 멈춘다. 개발자가 `make screenshots`를 돌려 바뀐 이미지를 보고 같은 PR에 커밋한다.
+**Until the PR is merged.** The plugin edits only the source JSON. CI regenerates the CSS, runs the contrast checks, and shows the changed CSS variables in the PR. If the contrast check fails, the PR is not merged. If the appearance changes, the screenshot check stops the PR. A developer runs `make screenshots`, looks at the changed images and commits them to the same PR.
 
-- 대상은 색과 px 치수다(`base`, `color`, `size` 파일). 글꼴, 글자 스타일, 그림자, 흐림은 코드가 원본이고 MVP에 넣지 않는다.
-- GitHub 토큰은 디자이너가 직접 만든다. 이 저장소의 내용과 PR 권한만 준다. 플러그인은 토큰을 그 사람의 Figma 저장 공간에만 둔다. 이렇게 좁은 토큰(fine-grained)은 저장소 주인이거나 그 조직의 구성원일 때만 만들 수 있다. 그래서 저장소를 조직 아래 두고 디자이너를 넣는 쪽이 맞다.
-- 변환 함수는 Figma 없이 도는 순수 함수로 만들고, 갔다 오면 같은 값인지 CI에서 확인한다. 플러그인 화면은 실제 Figma 파일에서 손으로 확인한다.
+- It covers colors and px dimensions (the `base`, `color` and `size` files). For fonts, text styles, shadows and blur, code is the source, and they are not in the MVP.
+- The designer creates the GitHub token. It gets only the contents and PR permissions for this repository. The plugin keeps the token only in that person's Figma storage. Only the repository owner or a member of the organization that owns it can create a token this narrow (fine-grained). So the right setup is to put the repository under an organization and add the designer to it.
+- The conversion functions are pure functions that run without Figma, and CI confirms that a round trip gives the same values. The plugin screen is checked by hand in a real Figma file.
 
-## 11. 단계와 끝났다는 기준
+## 11. Stages and what done means
 
-| 단계 | 만드는 것 | 끝났다는 기준 |
+| Stage | What gets built | Done when |
 |---|---|---|
-| 0. 바탕 | 루트 workspace, `web/` → `apps/web/`, CI 파일, `AGENTS.md`, `.gitignore`에 `.superpowers/` 추가, 앱 최소 버전 13.0 → 13.3(`Info.plist`, `build.sh`, `README.md`) | `make demo`와 `make desktop`이 옮기기 전처럼 된다. CI와 같은 명령(`make check`)이 로컬에서 통과한다. 저장소가 생기면 CI에서도 통과한다 |
-| 1. 토큰 | 원본 JSON, 빌드, 대비 검사, 분류 색, Storybook 색·글자 페이지 | 대비를 깨는 값을 넣으면 CI가 실패한다 |
-| 2. 검사 장치 | Button과 Menu, 9장의 검사 전부 | 9장 표의 줄마다 위반을 하나씩 일부러 넣고, 모두 잡는다 |
-| 3. 컴포넌트 | 나머지 18개 | 모두 스토리, 키보드 표, 스크린샷이 있다. 접근성을 사람이 확인하면 `ready`로 올린다 |
-| 4. Figma | 플러그인 | 실제 Figma 파일에서 색 하나를 고쳐 PR로 들어오고, 다시 가져와도 바뀌는 값이 없다 |
+| 0. Foundation | Root workspace, `web/` → `apps/web/`, CI file, `AGENTS.md`, `.superpowers/` added to `.gitignore`, minimum app version 13.0 → 13.3 (`Info.plist`, `build.sh`, `README.md`) | `make demo` and `make desktop` work as they did before the move. The same command as CI (`make check`) passes locally. Once the repository exists, it passes in CI too |
+| 1. Tokens | Source JSON, build, contrast checks, category colors, Storybook color and text pages | CI fails when a value that breaks contrast is put in |
+| 2. Checks | Button and Menu, all the checks in section 9 | One violation is put in on purpose for each row of the table in section 9, and all are caught |
+| 3. Components | The other 18 | All have a story, a keyboard table and screenshots. Once a person has checked accessibility, the component moves to `ready` |
+| 4. Figma | The plugin | One color changed in a real Figma file arrives as a PR, and importing again changes no values |
 
-2단계에서 Button과 Menu를 고른 이유가 있다. Button은 가장 많이 쓰인다. Menu는 유리, 포털, 화살표 키, 상태 행의 색 덮어쓰기, 위험 항목을 한 번에 지난다. 둘이 통과하면 나머지 18개에서 새로 나올 문제가 적다.
+There is a reason for choosing Button and Menu in stage 2. Button is used the most. Menu goes through glass, portals, arrow keys, color overrides in state rows and a dangerous item all at once. If these two pass, few new problems should come up in the other 18.
 
-**이 설계 다음.** 앱 셸(패널 배치, 명령 팔레트, 단축키)과 Swift 셸 1단계(시스템 재질, 투명 웹뷰)를 한 설계로 묶는다.
+**After this design.** The app shell (panel layout, command palette, shortcuts) and stage 1 of the Swift shell (system material, transparent web view) go together into one design.
 
-**실기에서 확인할 것.** 창을 띄워야 해서 어디서 할지 먼저 묻고 한다.
-- macOS 13.3 WKWebView에서 Tailwind v4와 Base UI가 도는지
-- macOS 13·14에서 유리가 그려지는지. 되면 7장의 제한을 푼다
-- 시스템 재질이 그리는 색과, 틴트를 낮췄을 때 사이드바 위 메뉴에 뒤 글자가 비치는지
-- 60Hz 화면에서 스크롤할 때 애니메이션이 멈추는지. macOS 27.3의 WebKit 버그로 신고돼 있다(332476)
+**To check on a real device.** These need to open windows, so ask first where to do them.
+- Whether Tailwind v4 and Base UI run in WKWebView on macOS 13.3
+- Whether glass is drawn on macOS 13 and 14. If it is, lift the restriction in section 7
+- The color the system material draws, and whether text behind a menu over the sidebar shows through when the tint is lowered
+- Whether animations stop while scrolling on a 60Hz display. This has been reported as a WebKit bug in macOS 27.3 (332476)
 
-## 12. 정해 줄 것
+## 12. Decisions needed
 
-둘 다 없어도 0~3단계는 로컬에서 진행할 수 있다.
+Stages 0 to 3 can go ahead locally without either of these.
 
-1. **GitHub 저장소.** 개인 계정 `oyobbeb/pace`에 두고, CI가 통과하면 공개한다. [정함] 4단계의 디자이너 토큰에는 조직이 필요하므로 그 전에 조직으로 옮긴다.
-2. **Figma 요금제와 플러그인을 시험할 파일.** 4단계 전에 필요하다. 라이트와 다크 모드에 Professional 이상이 필요하다.
+1. **GitHub repository.** It lives under a personal account as `oyobbeb/pace` and goes public once CI passes. [decided] The designer token in stage 4 needs an organization, so the repository moves to one before then.
+2. **The Figma plan and a file for testing the plugin.** Needed before stage 4. Light and dark modes need the Professional plan or higher.
 
-## 13. 만드는 사람에게 맡기는 것
+## 13. Left to whoever builds it
 
-- 패키지의 정확한 버전. 단계를 시작할 때 최신 안정판을 확인하고 서로 맞는지 본다.
-- 스크린샷을 Vitest 안에서 찍을지 Playwright로 따로 찍을지. 하나를 시험해 보고 고른다.
-- 컴포넌트의 세부 props와 파일 나누기.
-- 분류 색의 색상각.
+- Exact package versions. At the start of each stage, look up the latest stable versions and check that they work together.
+- Whether to take screenshots inside Vitest or separately with Playwright. Try one, then choose.
+- The detailed props of each component and how files are split.
+- The hues of the category colors.

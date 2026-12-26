@@ -1,68 +1,70 @@
-# PACE 작업 규칙
+# PACE working rules
 
-**화면에 창을 띄우지 않는다.** 앱을 실행하거나 `open`을 쓰지 않는다. 브라우저는 `playwright install --only-shell`로 받은 것만 쓰고 늘 headless다.
+**Never open a window on the screen.** Do not launch the app or use `open`. Use only the browsers installed with `playwright install --only-shell`, always headless.
 
-## 명령
+## Commands
 
-- `make check`: 서버와 웹 검사 전부. 서버 테스트에 Docker가 필요하다. DB 볼륨을 새로 만들었으면 `make migrate`를 먼저 돌린다. 웹만 볼 때는 `make check-ui`
-- `make check-violations`: 규칙마다 일부러 어긴 예(`packages/ui/fixtures/`)를 넣어, 검사가 맞는 이유로 잡는지 본다. 규칙을 더하면 어긴 예도 더한다
-- `pnpm --filter @pace/ui exec playwright install --only-shell chromium webkit`: 위의 검사들이 쓰는 브라우저. 처음 한 번과 Playwright 버전을 올린 뒤에 받는다
-- `pnpm --filter @pace/ui test`: 스토리를 라이트와 다크로, Chromium과 WebKit에서 돌린다
-- `pnpm --filter @pace/ui test:behavior`: Storybook을 빌드해, 유리를 꺼야 할 때 꺼지는지 두 브라우저에서 본다
-- `pnpm --filter @pace/ui storybook`: 스토리를 http://localhost:6006 에 띄운다. 창은 열지 않는다
-- `make screenshots-check`: 모든 스토리의 라이트와 다크를 기준 이미지와 비교한다. Docker가 필요하다. 꺼져 있으면 스스로 켜지 말고 사용자에게 알린다
-- `make screenshots`: 기준 이미지를 다시 찍는다. 바뀐 이미지를 눈으로 보고 같은 커밋에 넣는다. Mac에서 바로 찍은 이미지는 글자 모양이 달라 커밋하지 않는다
-- `make demo`: 데모 서버를 http://127.0.0.1:8080 에 띄운다. Docker가 필요하다
+- `make check`: all server and web checks. The server tests need Docker. If you created a new DB volume, run `make migrate` first. For the web only, use `make check-ui`
+- `make check-violations`: feeds in a violation fixture for each rule (`packages/ui/fixtures/`) and confirms that the check catches it for the right reason. When you add a rule, add a violation fixture too
+- `pnpm --filter @pace/ui exec playwright install --only-shell chromium webkit`: the browsers that the checks above use. Install them once at the start and again after a Playwright version bump
+- `pnpm --filter @pace/ui test`: runs the stories in light and dark, in Chromium and WebKit
+- `pnpm --filter @pace/ui test:behavior`: builds Storybook and checks in both browsers that glass turns off when it should
+- `pnpm --filter @pace/ui storybook`: serves the stories at http://localhost:6006. It does not open a window
+- `make screenshots-check`: compares every story in light and dark with its baseline image. Needs Docker. If Docker is off, do not start it yourself. Tell the user
+- `make screenshots`: retakes the baseline images. Look at the changed images and put them in the same commit. Do not commit images taken directly on a Mac, because the text renders differently
+- `make demo`: serves the demo at http://127.0.0.1:8080. Needs Docker
 
-## 디자인 시스템 규칙
+## Design system rules
 
-- 의존 방향은 토큰 ← UI ← 앱이다
-- 앱과 UI는 원시 색과 임의 값을 쓰지 않는다. 색이 아닌 글자가 걸리면 `raw-value-ok -- 이유` 주석을 단다
-- 반투명한 색(`bg-accent/50`)과 `opacity-50`을 쓰지 않는다. 스타일 객체에 글자 크기, 굵기, 투명도를 숫자로 적지 않는다. 투명도 0과 1은 된다
-- 클래스를 담는 상수는 대문자 이름에 문자열 그대로 적는다(`BASE`). oxlint는 소문자 이름과 `.join()` 안을 보지 못한다. 클래스가 아닌 문자열은 소문자 이름에 담는다
-- `backdrop-filter`에는 `var()`와 `url()`을 넣지 않는다. 유리 클래스에 `corner-shape`를 쓰지 않는다
-- 유리 요소에 `outline-*` 클래스를 쓰지 않는다. 유리의 투명한 윤곽선이 대비 증가와 강제 색에서 테두리가 된다
-- 유리 위에서 고를 수 있는 행에는 `row` 클래스를 단다. 그래야 고른 행의 흐린 글자가 진해진다. 스토리에서 `expectRowInk`로 확인한다
-- 컴포넌트 props에 `className`과 `style`이 없다
-- 앱은 `@pace/ui/이름`으로만 가져온다. `packages/ui`의 파일 경로로 가져오지 않는다
-- 대비는 글자 4.5:1, 아이콘·컨트롤 테두리·초점 링 3:1. 누를 수 있는 것은 24×24px 이상
-- 테두리만으로 알아보는 컨트롤(TextField, Checkbox, Select)은 `border-strong`을 쓴다. secondary 버튼은 글자로 알아보므로 `border-default`(약 1.7:1)여도 된다
-- 한글이 들어가는 글자는 12px 이상. 굵기는 400, 500, 600만. 줄바꿈은 `keep-all`
-- 브라우저 하한은 Safari 16.4, Chrome 111, Firefox 128. 데스크톱 앱은 macOS 13.3 이상
-- `apps/web`의 화면 코드와 의존성 버전은 고치지 않는다. 앱 셸 설계에서 새로 만든다
+- The dependency direction is tokens ← UI ← apps
+- Apps and UI do not use raw colors or arbitrary values. If text that is not a color gets flagged, add a `raw-value-ok -- reason` comment
+- Do not use translucent colors (`bg-accent/50`) or `opacity-50`. Do not write font size, font weight or opacity as numbers in style objects. Opacity 0 and 1 are fine
+- Constants that hold classes have uppercase names and hold plain string literals (`BASE`). oxlint cannot see into lowercase names or `.join()`. Put strings that are not classes in lowercase names
+- Do not put `var()` or `url()` in `backdrop-filter`. Do not use `corner-shape` on glass classes
+- Do not use `outline-*` classes on glass elements. The transparent outline of the glass becomes its border in Increase contrast and forced colors
+- Give selectable rows on glass the `row` class. Without it, the faint text of the highlighted row does not get darker. Check it in the story with `expectRowInk`
+- Component props have no `className` or `style`
+- Apps import only from `@pace/ui/name`. Do not import by file path from `packages/ui`
+- Contrast is 4.5:1 for text and 3:1 for icons, control borders and focus rings. Anything you can press is at least 24×24px
+- Controls that are recognized only by their border (TextField, Checkbox, Select) use `border-strong`. A secondary button is recognized by its text, so `border-default` (about 1.7:1) is fine
+- Text that contains Hangul is at least 12px. Font weights are 400, 500 and 600 only. Line breaking is `keep-all`
+- The oldest supported browsers are Safari 16.4, Chrome 111 and Firefox 128. The desktop app needs macOS 13.3 or later
+- Do not change the screen code or dependency versions in `apps/web`. The app shell design will rebuild it
 
-## 컴포넌트를 더할 때
+## Adding a component
 
-1. 스토리를 먼저 쓴다. `parameters.pace`에 문서를, `play`에 키보드 흐름을 적는다. 본보기는 `packages/ui/src/menu/`
-2. 컴포넌트를 만들고 `packages/ui/package.json`의 `exports`와 `src/exports.test-d.ts`의 목록에 더한 뒤 `make check-ui`를 돌린다
-3. `make screenshots`로 기준 이미지를 찍어 함께 커밋한다
+1. Write the story first. Put the documentation in `parameters.pace` and the keyboard flow in `play`. Use `packages/ui/src/menu/` as the model
+2. Build the component, add it to `exports` in `packages/ui/package.json` and to the list in `src/exports.test-d.ts`, then run `make check-ui`
+3. Take the baseline images with `make screenshots` and commit them together
 
-## 컴포넌트를 폐기할 때
+## Retiring a component
 
-- 컴포넌트에 `@deprecated` 주석을 달고, 스토리의 `status`를 `deprecated`로 바꾼다
-- `.oxlintrc.json`의 `apps/**` `patterns`에 한 줄을 더한다: `{ "group": ["@pace/ui/이름"], "message": "대신 쓸 것" }`
+- Add a `@deprecated` comment to the component and change `status` in its story to `deprecated`
+- Add one line to the `apps/**` `patterns` in `.oxlintrc.json`: `{ "group": ["@pace/ui/name"], "message": "what to use instead" }`
 
-## 기계가 잡지 않는 규칙
+## Rules that no machine checks
 
-컴포넌트를 `ready`로 올릴 때 사람이 본다.
+A person checks these before a component moves to `ready`.
 
-- 유리 위에서 상태가 바뀌는 행에 파란 글자나 상태 색 글자를 두지 않는다. 두려면 Menu의 `danger`처럼 불투명한 바탕을 깐다
-- 동시에 흐리는 면은 셋까지다
-- 색만으로 뜻을 전하지 않는다
-- 컨트롤 테두리나 아이콘처럼 글자가 아닌 것의 대비. 토큰 검사는 `rules.json`의 `pairs`에 적은 쌍만 본다
-- 홀로 떨어진 24px보다 작은 버튼. axe는 다른 누를 것이 가까이 있을 때만 잡는다
-- 입력란에 적힌 글자와 placeholder의 크기와 굵기
-- `row` 클래스를 빠뜨린 행. 스토리가 `expectRowInk`를 부를 때만 잡힌다
-- 유리의 윤곽선 색을 바꾸는 클래스(`outline-focus`). 검사는 윤곽선이 실선인지만 본다
-- 소문자 상수에 담은 클래스, `keep-all`을 푸는 클래스(`break-all`), 브라우저 하한에서의 모습
-- 스토리에 나오지 않는 앱 화면. 접근성, 크기, 굵기는 스토리에서만 잰다
+- On glass, do not put blue text or status-colored text on rows whose state changes. If you need to, put an opaque background under it, as `danger` in Menu does
+- At most three surfaces blur at the same time
+- Do not convey meaning by color alone
+- Contrast of things that are not text, such as control borders and icons. The token check looks only at the pairs listed in `pairs` in `rules.json`
+- A button smaller than 24px that stands alone. axe catches it only when something else you can press is nearby
+- The size and weight of text typed into an input, and of its placeholder
+- A row that is missing the `row` class. It is caught only when the story calls `expectRowInk`
+- A class that changes the outline color of glass (`outline-focus`). The check only looks at whether the outline is solid
+- Classes held in lowercase constants, classes that undo `keep-all` (`break-all`), and how things look in the oldest supported browsers
+- App screens that do not appear in a story. Accessibility, size and weight are measured only in stories
 
-## 버전 관리
+## Version control
 
-- GitButler(`but`)로 한다. 메시지는 `type(scope): 한글 요약`. 푸시와 PR은 요청받았을 때만 한다
-- 커밋하지 않는 것: `packages/tokens/generated/`, `.superpowers/`, `research_notes/`, `reports/`
+- Use GitButler (`but`). Push and open pull requests only when asked
+- Write commit messages in English: `type(scope): summary`, with a body that explains in detail what changed and why
+- Write docs in English. The product UI and its sample text stay Korean. Korean code comments may stay until the file is next touched
+- Do not commit `packages/tokens/generated/`, `.superpowers/`, `research_notes/` or `reports/`
 
-## 읽을 곳
+## Where to read
 
-- 설계: `docs/superpowers/specs/2026-12-25-design-system-design.md`
-- 유리: 쓰는 자리와 이유는 같은 문서의 7절, 값과 규칙은 `packages/tokens/src/`의 `effect.*.json`과 `rules.json`
+- Design: `docs/superpowers/specs/2026-12-25-design-system-design.md`
+- Glass: where it is used and why is in section 7 of the same document. The values and rules are in `effect.*.json` and `rules.json` in `packages/tokens/src/`

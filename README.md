@@ -1,148 +1,245 @@
 # PACE
 
-**People · Availability · Conversations · Execution** — 대화·문서·결정·일감·일정·사람의 상태가
-하나의 워크스페이스 위에서 연결되는 셀프호스트 협업 제품.
+**People · Availability · Conversations · Execution**
 
-> 내부 작업 코드네임이다. 공개 제품명은 아직 정하지 않았다.
-> 라이선스는 [Apache-2.0](LICENSE)이다. 함께 담은 글꼴 Pretendard는 [SIL OFL 1.1](apps/web/public/licenses/Pretendard.txt)을 따른다.
+PACE is a self-hosted collaboration tool for teams. It is meant to connect conversations, documents, decisions, tasks, schedules and people's availability in one workspace. A task keeps its link to the message it came from, and you can see who is away before you assign it.
 
-로컬 데모에서 대화의 메시지를 일감으로 만들고, 담당자의 휴가와 마감일을 확인해 인계할 수 있다.
-일감을 열면 원문과 연결 문서를 다시 볼 수 있다. 시연용 팀과 실제 변경 사항은 PostgreSQL에 저장된다.
+- **Status:** early. A handoff demo runs on your own machine. Team sign-in and production deployment do not exist yet.
+- **Language:** the product UI and its sample data are in Korean. This README adds English glosses. Many code comments and command messages are still in Korean too.
+- **Name:** PACE is a working name. The public product name is not decided.
 
-## macOS 앱
+## What works today
 
-PACE 데스크톱은 macOS 13.3 이상의 시스템 웹뷰(WKWebView)에서 동작한다.
-`make desktop`은 현재 Mac의 CPU용 앱과 DMG를 `desktop/dist/`에 만든다. 빌드에는 Swift 6를 포함한 Xcode Command Line Tools, Node.js 24 이상, pnpm이 필요하다.
-DMG를 열어 Pace를 Applications로 드래그한 뒤 실행한다. 이 로컬 빌드에는 ad-hoc 서명이 적용된다.
+| Area | Works | Not there yet |
+|---|---|---|
+| Handoff demo | Turn a message into a task, check the assignee's time off against the due date, reassign it. Changes are stored in PostgreSQL | One sample user in one sample workspace. No way to complete or delete a task, or to edit a document |
+| macOS app | A native window around the same UI, connected to the local demo server | Signing for distribution, connecting to any other server |
+| Server | The database schema, its constraint tests, and the single write path every change goes through | Sign-in, permissions, GraphQL, live sync, the background worker |
+| Design system | Design tokens, automated checks, `Button` and `Menu` | 18 more components, the Figma plugin, and an app that uses it. The demo UI is an older prototype with its own styles |
 
-앱은 대화 화면을 번들에서 열고 아래의 로컬 데모 서버(127.0.0.1:8080)에 연결한다. 한글 서체 Pretendard를 앱에 함께 담아 오프라인에서도 같은 글꼴로 표시한다.
-팀 대화에서 메시지의 **업무로 만들기**를 선택하면 같은 창에서 원문을 보면서 담당자와 마감일을 지정할 수 있다.
+## Quick start
 
-## 로컬 데모 서버
+### Requirements
 
-Go 1.25 이상, Node.js 24 이상, pnpm, Docker Compose가 필요하다. 처음 실행할 때 저장소 루트에서
-`.env.example`을 `.env`로 복사한 다음 실행한다.
+| To do this | You need |
+|---|---|
+| Run the demo | Go 1.25 or later, Node.js 24 or later, pnpm (the repo pins 11.4.0), Docker with Compose, `make` |
+| Run all checks | The above, plus Python 3 (standard library only) and the Playwright browsers. See [Checks](#checks) |
+| Build the macOS app | A Mac with Xcode Command Line Tools that include Swift 6, Node.js 24 or later, pnpm |
+
+### Run the demo
 
 ```sh
+git clone https://github.com/oyobbeb/pace.git
+cd pace
+cp .env.example .env
 make demo
 ```
 
-서버가 준비되면 Pace 앱을 연다. 웹 개발 중에는 http://127.0.0.1:8080 에서도 동작을 확인할 수 있다.
-팀원에게 휴가를 등록하고, 메시지에서 일감을 만들어 마감일과 휴가를 겹치게 지정해 본다.
-일감 상세에서 담당자를 바꾼 뒤 페이지를 새로 열어 원문, 문서, 담당자가 유지되는지 확인할 수 있다.
+`make demo` starts PostgreSQL 17 in Docker, builds the web UI, applies the migrations, adds the sample team and serves everything at http://127.0.0.1:8080. Open that address in a browser, or use the [macOS app](#macos-app).
 
-이 실행 모드는 하나의 시연용 사용자로 동작하며 루프백 주소에서만 열린다.
-`pace serve`와 `pace migrate`는 데모 데이터를 만들지 않는다.
-팀 로그인과 권한이 필요한 운영 배포는 아래 M0 단계에 남아 있다.
+The demo acts as a single sample user and has no sign-in. It listens on the loopback address only, and rejects requests with any other host name or from another origin.
 
-## 서버·웹 개별 개발
+### Things to try
 
-```bash
-cp .env.example .env
-docker compose up -d          # Postgres 17
-make migrate                  # 스키마 적용 + 제약 테스트 17건
-make test                     # Go 테스트 (멱등성·잠금 순서)
-make dev-server               # :8080/healthz
-make dev-web                  # :5173, 인계 API는 pace demo에서 제공
+The sample channel is about improving a sign-up screen. You are 서윤. Your teammate 지우 is on time off from the day you first start the demo until five days later.
+
+1. Under a message, click **업무로 만들기** ("Make a task"). A side panel opens next to the conversation, with the title filled in from the message.
+2. Choose 지우 as the assignee and keep today as the due date. PACE warns that the due date overlaps their time off. It is a warning, so you can still save.
+3. Click **업무 만들기** ("Create task"). The task detail shows the original message and the linked document.
+4. Change the assignee or the due date and click **변경 저장** ("Save changes").
+5. Reload the page. Open the task again from **업무** ("Tasks") in the sidebar, or from the message. The source, document and assignee are still there.
+
+You can also send messages, and click a person in the sidebar to add, change or delete their time off. To start over with fresh sample data, run `make db-reset` and then `make demo`. This deletes everything in the local database.
+
+### macOS app
+
+```sh
+make desktop
 ```
 
-## 저장소 배치
+This builds `desktop/dist/Pace.app` and a disk image, `desktop/dist/Pace-macOS-<arch>.dmg`, for the CPU of the Mac you build on. Open the DMG, drag Pace to Applications, and run it while `make demo` is running.
+
+- The app is Swift (AppKit) around the system web view, WKWebView. It runs on macOS 13.3 or later.
+- The UI and the Pretendard font are bundled, so the app loads no web page or font from the network. Data comes from the demo server, always at `127.0.0.1:8080`.
+- The build is ad-hoc signed and not notarized.
+
+## How it is built
 
 ```
-server/     Go. go.mod 가 여기 산다
-  cmd/pace/           단일 바이너리 — serve | worker | migrate
+server/     Go
+  cmd/pace/             one binary, several modes: demo | serve | migrate | worker
   internal/
-    command/          ★ 모든 쓰기의 유일한 통로
-    store/            트랜잭션 핸들. 스스로 커넥션을 열지 않는다
-    api/rest/         인증 콜백 · 헬스체크
-    config/
-  graphql/            schema.graphql — web 이 상대경로로 읽는 계약
-  sync/               WS 메시지 스키마
-  db/migrations/      순서 있는 SQL. 바이너리에 go:embed 로 들어간다
+    command/            the only path for product writes (command.Run)
+    handoff/            the demo's four commands and its read query
+    store/              PostgreSQL access and the migration runner
+    api/                HTTP server. api/rest/ has the health check and the demo API
+    arch/               a test that keeps writes inside command.Run
+    config/             environment variables
+  db/migrations/        ordered SQL files, embedded in the binary
+  graphql/              draft of the GraphQL schema. Nothing serves or reads it yet
+  sync/                 draft of the WebSocket message schema. Not implemented yet
 
 apps/
-  web/                React + TypeScript + Vite. 데스크톱과 웹 개발 화면
+  web/                  React + TypeScript + Vite. The demo UI, in the browser and in the macOS app
 
 packages/
-  tokens/             디자인 토큰. src/ 의 DTCG JSON 이 원본이다
-    build.mjs           원본 → generated/ 의 CSS 변수·유리 클래스와 Tailwind 연결
-    generated/          커밋하지 않는다. pnpm install 이 만들고, 원본을 고친 뒤에는
-                        pnpm --filter @pace/tokens build 로 다시 만든다
-  ui/                 React 컴포넌트. 빌드하지 않고 TypeScript 원본을 그대로 쓴다
-    src/                @pace/ui/button 처럼 컴포넌트마다 경로가 하나다. 스토리가 문서이자 테스트다
-      styles.css          앱이 한 번 import 한다. Tailwind, 토큰, 글꼴이 들어 있다
-      foundations/        색과 글자 페이지
-    .storybook/         Storybook 설정과 문서 틀. assertions.ts 는 스토리가 함께 쓰는 검사다
-    tests/              빌드한 Storybook 을 Playwright 로 연다. 서버를 띄우지 않는다
-      screenshots.spec.ts 모든 스토리의 모습을 기준 이미지와 비교한다. make screenshots-check 로
-                        돌리고, 일부러 바꿨으면 make screenshots 로 기준을 다시 찍는다
+  tokens/               design tokens (@pace/tokens). JSON in src/ is the source
+  ui/                   React components (@pace/ui), Storybook and browser tests
 
-desktop/    Swift AppKit + WKWebView, 앱 번들·DMG 패키징
-
-scripts/
-  check-raw-values.mjs  원시 색, 임의 값, 직접 쓴 backdrop-filter 를 막는다
-
-package.json, pnpm-workspace.yaml, pnpm-lock.yaml
-            pnpm workspace. apps/ 와 packages/ 아래 패키지를 묶는다
-.oxlintrc.json
-            패키지 사이의 import 방향과 Tailwind 에 없는 클래스를 검사한다
+desktop/                Swift app, icon and DMG packaging
+scripts/                check-raw-values.mjs blocks raw colors, arbitrary values and hand-written backdrop-filter
+docs/superpowers/       design doc and implementation plan
 ```
 
-Rust 협업 엔진은 필요할 때 별도 디렉터리에 추가한다.
+`apps/` and `packages/` form one pnpm workspace. A Rust collaboration engine may be added later under `crates/`, with its `Cargo.toml` inside that folder.
+
+The API contracts belong to the server, in `server/graphql/`, and not to a neutral top-level folder.
+
+### One path for every write
+
+Every product write goes through `command.Run` in [`server/internal/command/runner.go`](server/internal/command/runner.go). Today that means the four demo commands. GraphQL mutations, the worker and AI tools are meant to use the same path. The runner owns locking, idempotency, sync order and the outbox. A command supplies only its handler.
 
 ```
-crates/     Rust CRDT — Cargo.toml 도 crates/ 안에 둔다 (루트를 안 건드린다)
+begin transaction
+1. workspace_acl_state      FOR SHARE
+2. workspace_sync_heads     FOR UPDATE   ties sequence numbers to commit order
+3. command_receipts         same command ID? return the stored result
+4. expected versions        reject the write if someone else changed the target
+5. handler                  domain rules and typed writes
+6. sync_changes, activities, outbox_events, command_receipts
+commit
 ```
 
-이 결정의 근거는 참고 오픈소스 12개의 실제 배치를 떠서 비교한 결과다.
-최상위 중립 `contracts/` 를 둔 저장소가 0개였기 때문에 계약은 `server/graphql/` 에 두었다.
+- Retrying a command with the same ID returns the same result. The same ID with different content is an error.
+- Query functions exist only on an open transaction (`store.Tx`). A test in `server/internal/arch/` fails if code outside `command` and `store` begins one.
+- The outbox is written but nothing consumes it yet. `pace worker` exits with an error.
 
-## 쓰기는 통로 하나
+## Developing
 
-GraphQL 뮤테이션, 메시지 액션, AI 도구, 워커, CLI 가 전부 `command.Run` 을 지난다.
-잠금 순서·멱등성·Outbox·sync 순번을 이 함수가 소유하고, 명령마다 다른 것은 핸들러 한 조각뿐이다.
+### Server and web
 
-```
-① command_receipts 조회 — 같은 command_id 면 저장된 결과 반환
-② workspace_acl_state       FOR SHARE
-③ workspace_sync_heads      FOR UPDATE      ← 순번을 커밋 순서에 묶는다
-④ 핸들러                    도메인 규칙 + typed 쓰기
-⑤ receipt · activity · outbox · sync_changes 일괄 기록
-   커밋
+```sh
+cp .env.example .env      # once
+make demo                 # server, API and built UI on http://127.0.0.1:8080
+make dev-web              # in another terminal: Vite with hot reload on http://localhost:5173
 ```
 
-`store` 는 트랜잭션 핸들만 받는다. 스스로 커넥션을 열지 않으므로 `command.Run` 밖에서는 쓸 수 없다.
+The Vite server forwards `/api` to port 8080, so it needs `make demo`. `make dev-server` runs `pace serve` instead, which uses the same port and currently answers only `GET /healthz`. That endpoint checks the database connection too. `pace serve` and `pace migrate` never create demo data.
 
-## 스키마
+`make build` builds the web UI and then `server/bin/pace`. The UI is not embedded in the binary: `pace demo` reads `../apps/web/dist`, so run it from `server/`.
 
-`server/db/migrations/001_m0.sql` 은 Postgres 17 에서 실행 검증했다.
-`make migrate` 가 적용 후 제약 테스트 17건을 돌린다. 이 중 하나라도 깨지면 마이그레이션이 실패한다.
+If the project gets a new name, `make rename MODULE=github.com/<org>/<name>` rewrites the Go module path. It uses the macOS version of `sed`.
 
-| 묶음 | 검사하는 것 |
+### Configuration
+
+`make` reads `.env`. The program itself reads only environment variables.
+
+| Variable | Value in `.env.example` | Used for |
+|---|---|---|
+| `DATABASE_URL` | `postgres://pace:pace@localhost:5433/pace?sslmode=disable` | Required in every mode |
+| `POSTGRES_PORT`, `POSTGRES_PASSWORD` | `5433`, `pace` | The Docker database. Keep them in step with `DATABASE_URL` |
+| `HTTP_ADDR` | `:8080` | `pace serve`. The demo ignores it |
+| `SECRET_KEY` | a development value | Meant for signing sessions. Nothing uses it yet |
+| `PACE_DEMO_PORT` | not set | Moves the demo to another port. The macOS app and the Vite proxy still expect 8080 |
+
+### Database and migrations
+
+| Command | What it does |
 |---|---|
-| 워크스페이스 격리 4건 | 타 워크스페이스의 Resource·멤버·상태값·대화를 연결할 수 없다 |
-| Resource 정체성 4건 | Task 가 Document 정체성을 쓸 수 없고, subtype 없는 Resource 는 커밋되지 않는다 |
-| 멱등성 4건 | 같은 command_id 재시도는 같은 결과, 다른 payload 는 오류 |
-| 관계·근거 4건 | 링크가 공개 범위를 넓히지 않는다. 중복 간선·자기 참조 불가 |
-| 삭제 정책 1건 | 근거로 쓰인 원본은 물리 삭제되지 않는다 |
+| `make db-up` | Starts PostgreSQL 17 and waits until it is ready |
+| `make migrate` | Starts the database, applies new migrations, then runs the 17 constraint tests |
+| `make db-down` | Stops the database. The data stays in its Docker volume |
+| `make db-reset` | Deletes the volume and starts an empty database |
 
-## 이름 바꾸기
+Migrations are the SQL files in `server/db/migrations/`, applied once each in file name order, each in its own transaction. Applied files are recorded in `schema_migrations`.
 
-Go 모듈 경로에 임시 이름이 들어 있다. 공개 이름이 정해지면 한 번에 바꾼다.
+The constraint tests ([`server/db/constraints_test.sh`](server/db/constraints_test.sh)) check that the schema itself refuses bad data. They run `001_m0.sql` in a throwaway database, so they leave your data alone. If one fails, `make migrate` fails, but the migrations are already applied by then.
 
-```bash
-make rename MODULE=github.com/<org>/<name>
+| Group | Tests | What they check |
+|---|---|---|
+| Workspace isolation | 4 | You cannot link a resource, member, task state or conversation from where it does not belong, such as another workspace |
+| Resource identity | 4 | A task cannot take over the identity of another kind of resource, and a resource without its subtype row cannot be committed |
+| Idempotency | 4 | Retrying the same command ID adds nothing, a different payload is an error, and message IDs and sequence numbers cannot repeat |
+| Relations and sources | 4 | A task made from a message keeps the message's access scope. No duplicate links and no links to itself. A deleted link can be made again |
+| Deletion | 1 | A message used as the source of a task cannot be physically deleted |
+
+## Design system
+
+The dependency direction is tokens ← UI ← apps, and lint enforces it. The [design doc](docs/superpowers/specs/2026-12-25-design-system-design.md) explains the decisions. [AGENTS.md](AGENTS.md) has the short list of rules.
+
+**Tokens.** The source is JSON in the DTCG (Design Tokens Community Group) format, in `packages/tokens/src/`, with light and dark files for color and effects. `build.mjs` turns it into CSS variables, glass classes and a Tailwind theme that removes Tailwind's default colors, text sizes, radii and shadows. The output in `packages/tokens/generated/` is not committed. `pnpm install` creates it. After you edit a source file, rebuild with `pnpm --filter @pace/tokens build`.
+
+**Components.** `packages/ui` builds on Base UI for behavior and Tailwind for styling. Each component has its own import path, such as `@pace/ui/button`, and is used as TypeScript source with no build step. Components take no `className` or `style`, so apps cannot repaint them. `Button` and `Menu` exist so far, both marked `experimental`.
+
+**Storybook.** A component's story file is its documentation, its test and its screenshot. It must say what the component is for, when not to use it and which keys work, or the tests fail.
+
+```sh
+pnpm install
+pnpm --filter @pace/ui storybook    # http://localhost:6006
 ```
 
-## 정식 다중 사용자 모드에서 다음에 할 일
+**Contrast.** Text needs 4.5:1. Icons, control borders and focus rings need 3:1. `pnpm --filter @pace/tokens check` tests every color pair listed in `packages/tokens/src/rules.json` in both themes. For floating glass, it checks the allowed text and icon colors against all 256³ possible colors behind the surface.
 
-M0 를 닫으려면 순서대로 여덟 단계다. 지금은 1~2번까지 와 있다.
+**Glass.** Floating surfaces such as menus are translucent. Content such as lists, documents and chat stays on opaque surfaces. Glass turns solid when the user asks for less transparency or more contrast, in forced-colors mode, when the app turns it off, and where the browser cannot blur the background. There is also a switch for the macOS app on macOS 14 and earlier, where we have not confirmed that glass renders correctly.
 
-1. ~~마이그레이션과 제약 테스트~~
-2. ~~`command.Run` 과 receipt~~
-3. 계약 왕복 — GraphQL·WS codegen. 여기서 Ent 가 3열 복합 FK 를 표현하는지 확인한다
-4. 인증과 공간 — C-01~03
-5. 메시지 — C-04 · C-15
-6. 일감 — C-05 · C-06
-7. 권한 회수 — C-14
-8. 복구 — 단절 · 워커 lease 만료 · 오래된 cursor
+**Screenshots.** Every story has a baseline image in light and dark, in `packages/ui/tests/__screenshots__/`. They are taken in Chromium in a pinned Linux container, so a Mac and CI draw the same picture. If you change how something looks on purpose, run `make screenshots`, look at the changed images and commit them with the change.
+
+The target browsers are Safari 16.4, Chrome 111 and Firefox 128 or later. The tests run in current Chromium and WebKit builds, not in those oldest versions.
+
+## Checks
+
+Set up once:
+
+```sh
+cp .env.example .env
+pnpm install
+pnpm --filter @pace/ui exec playwright install --only-shell chromium webkit
+make migrate              # again after you recreate the database
+```
+
+Then run `make check`. All browsers run headless, so no window opens.
+
+| Command | What it checks | Docker | In CI |
+|---|---|---|---|
+| `make check` | `check-server`, `check-ui` and `check-violations` together | yes | as separate jobs |
+| `make check-server` | Go formatting, `go vet` and Go tests against a real database: retries, locking and sequence order, the demo API | yes | yes |
+| `make check-ui` | Token tests and contrast, lint, raw values, types, all stories in Chromium and WebKit in light and dark (accessibility, keyboard, text size), and glass turning solid | no | yes |
+| `make check-violations` | Breaks each design system rule on purpose and confirms that the right check catches it | no | yes |
+| `make screenshots-check` | Compares every story with its baseline image | yes | yes |
+| `make migrate` | The 17 constraint tests, after applying migrations | yes | yes |
+
+`make check` does not include the screenshots. `make test` runs only the Go tests. The Go tests use the database in `DATABASE_URL` and leave test workspaces in it. Without a database URL, a plain `go test` skips the database tests instead of failing.
+
+[CI](.github/workflows/check.yml) runs on every push and pull request, in three jobs:
+
+- **server:** `make migrate`, then `make check-server`
+- **ui:** `make check-ui`, then `make check-violations`
+- **screenshots:** `make screenshots-check`. If it fails, the image differences are uploaded as an artifact
+
+`make help` lists every command.
+
+## Roadmap
+
+**Multi-user mode.** The first milestone, M0, has eight steps in this order. The first two are done.
+
+1. ~~Migrations and constraint tests~~
+2. ~~`command.Run` and command receipts~~
+3. Contract round trip: generate code from the GraphQL and WebSocket schemas, and find out whether Ent can express three-column composite foreign keys
+4. Sign-in and spaces: create workspaces, projects and channels
+5. Messages: send and edit
+6. Tasks: create from a message, update
+7. Revoking access
+8. Recovery: lost connections, expired worker leases, stale sync cursors
+
+**Design system.** Next are the remaining 18 components and a Figma plugin that syncs color and size tokens both ways. After that comes a new app shell, which replaces the prototype in `apps/web`.
+
+## Read more
+
+- [Design system design](docs/superpowers/specs/2026-12-25-design-system-design.md): goals, token structure, glass, component rules, checks and open questions
+- [Implementation plan](docs/superpowers/plans/2026-12-25-design-system-foundation.md) for the tokens, the checks, `Button` and `Menu`
+- [AGENTS.md](AGENTS.md): working rules for people and coding agents, including how to add or retire a component
+
+## License
+
+PACE is licensed under [Apache-2.0](LICENSE). The bundled font, Pretendard, is licensed under the [SIL Open Font License 1.1](packages/ui/src/fonts/Pretendard.txt).
