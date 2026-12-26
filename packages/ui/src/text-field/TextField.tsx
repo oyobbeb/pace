@@ -1,6 +1,6 @@
 import { Input } from '@base-ui/react/input'
 import type { ComponentPropsWithRef, ReactElement } from 'react'
-import { CONTROL, PLACEHOLDER } from '../internal/control'
+import { CONTROL, CONTROL_SIZES, PLACEHOLDER } from '../internal/control'
 
 export type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'className' | 'style' | 'size'> & {
   /** @default 'md' */
@@ -8,13 +8,6 @@ export type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'className' | 
   onValueChange?: (value: string) => void
   /** Enter를 눌렀을 때. 한글을 조합하는 중에는 부르지 않는다. 있으면 Enter가 폼을 보내지 않는다. */
   onEnter?: () => void
-}
-
-// 높이를 고정하지 않는다. 브라우저 글자 크기를 키우면 입력란도 함께 커져야 한다.
-const SIZES = {
-  sm: 'min-h-control-sm px-2',
-  md: 'min-h-control-md px-3',
-  lg: 'min-h-control-lg px-3',
 }
 
 export function TextField({ size = 'md', onValueChange, onEnter, onKeyDown, ...props }: TextFieldProps): ReactElement {
@@ -33,7 +26,7 @@ export function TextField({ size = 'md', onValueChange, onEnter, onKeyDown, ...p
         onEnter()
       }}
       style={undefined}
-      className={`${CONTROL} ${PLACEHOLDER} ${SIZES[size]}`}
+      className={`${CONTROL} ${PLACEHOLDER} ${CONTROL_SIZES[size]}`}
     />
   )
 }

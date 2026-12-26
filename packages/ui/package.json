@@ -13,6 +13,7 @@
     "./icon-button": "./src/icon-button/IconButton.tsx",
     "./kbd": "./src/kbd/Kbd.tsx",
     "./menu": "./src/menu/Menu.tsx",
+    "./select": "./src/select/Select.tsx",
     "./skeleton": "./src/skeleton/Skeleton.tsx",
     "./spinner": "./src/spinner/Spinner.tsx",
     "./switch": "./src/switch/Switch.tsx",
@@ -24,7 +25,7 @@
     "storybook": "pnpm --filter @pace/tokens build && storybook dev --port 6006",
     "test": "pnpm --filter @pace/tokens build && vitest run",
     "build": "pnpm --filter @pace/tokens build && storybook build --quiet --disable-telemetry",
-    "test:behavior": "pnpm build && playwright test glass-off docs composition",
+    "test:behavior": "pnpm build && playwright test glass-off docs composition select",
     "typecheck": "tsc"
   },
   "dependencies": {

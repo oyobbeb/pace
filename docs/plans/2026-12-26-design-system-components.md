@@ -149,7 +149,7 @@ A Hangul name shows its last two syllables, or only the last one when it has two
 
 **Produces:** `Select<Value extends string>({ items: { value: Value, label: string, icon?: IconName, disabled?: boolean }[], value?, defaultValue?, onValueChange?: (value: Value) => void, placeholder?: string, size?, disabled?, name?, 'aria-label'?: string })`
 
-- [ ] **Step 1: Write the stories.** Enter, Space and ↓ open the list, and the current value is highlighted. The arrow keys, Home and End move. Typing `박` jumps to `박지훈`. Enter picks and closes, Esc closes without changing anything, and both return the focus. Inside a `Field`, `getByRole('combobox', { name: '담당자' })` finds it.
+- [ ] **Step 1: Write the stories.** Enter, Space and ↓ open the list, and the current value is highlighted. The arrow keys, Home and End move. Typing `ㅂ`, `ㅏ`, `ㄱ` one key at a time jumps to `박지훈`, because a Hangul keyboard sends one letter per key where nothing can be typed into. Enter picks and closes, Esc closes without changing anything, and both return the focus. Inside a `Field`, `getByRole('combobox', { name: '담당자' })` finds it.
 - [ ] **Step 2: Write the size stories.** A 300-letter option leaves the box as wide as its container, and the arrow stays inside. 60 options scroll inside the window. The list is at least as wide as the box.
 - [ ] **Step 3: Build.** The box uses `CONTROL`. The list uses `POPUP` and `ROW`, opens below the box and never on top of it. The chosen row has a `check` icon in `text-tertiary`. Assert it with `expectRowInk`.
 - [ ] **Step 4: Commit** `feat(ui): add Select`

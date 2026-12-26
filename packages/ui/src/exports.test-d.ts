@@ -11,6 +11,7 @@ type Modules = {
   './icon-button': typeof import('./icon-button/IconButton')
   './kbd': typeof import('./kbd/Kbd')
   './menu': typeof import('./menu/Menu')
+  './select': typeof import('./select/Select')
   './skeleton': typeof import('./skeleton/Skeleton')
   './spinner': typeof import('./spinner/Spinner')
   './switch': typeof import('./switch/Switch')

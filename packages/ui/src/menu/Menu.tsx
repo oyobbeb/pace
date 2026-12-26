@@ -2,6 +2,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu'
 import type { ReactElement, ReactNode } from 'react'
 import { Icon, type IconName } from '../icon/Icon'
 import { POPUP, ROW } from '../internal/popup'
+import { typedKeys } from '../internal/typed-keys'
 
 export type MenuProps = {
   /** 메뉴를 여는 버튼 */
@@ -46,7 +47,12 @@ export function Menu({ trigger, children, align = 'start' }: MenuProps): ReactEl
 
 export function MenuItem({ children, onSelect, icon, shortcut, tone = 'default', disabled }: MenuItemProps): ReactElement {
   return (
-    <BaseMenu.Item disabled={disabled} onClick={() => onSelect()} className={`${ROW} ${TONES[tone]}`}>
+    <BaseMenu.Item
+      label={typeof children === 'string' ? typedKeys(children) : undefined}
+      disabled={disabled}
+      onClick={() => onSelect()}
+      className={`${ROW} ${TONES[tone]}`}
+    >
       {icon && <Icon name={icon} />}
       <span className="min-w-0">{children}</span>
       {shortcut && <span className="ml-auto shrink-0 pl-4 text-caption text-tertiary in-data-disabled:text-disabled">{shortcut}</span>}

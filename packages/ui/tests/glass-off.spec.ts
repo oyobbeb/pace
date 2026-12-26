@@ -144,6 +144,19 @@ for (const [role, story, states] of [['checkbox', 'checkbox--states', 6], ['swit
   })
 }
 
+test('강제 색이면 비활성인 입력란과 Select, 항목은 테두리가 점선이다', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', webkitKeepsColors)
+  await openStory(page, 'select--ink', 'light')
+  await forceColors(page)
+  await expectVisibleEdge(page.getByRole('combobox', { name: '고른 담당자' }), 'border')
+  await expectVisibleEdge(page.getByRole('combobox', { name: '고른 비활성' }), 'border', '1px', 'dashed')
+  await openStory(page, 'textfield--disabled', 'light')
+  await expectVisibleEdge(page.getByRole('textbox').first(), 'border', '1px', 'dashed')
+  await openStory(page, 'select--icons-and-disabled-option', 'light')
+  await expectVisibleEdge(page.getByRole('option', { name: '막힘' }), 'border', '1px', 'dashed')
+  await expect(page.getByRole('option', { name: '끝남' })).toHaveCSS('border-width', '0px')
+})
+
 test('강제 색이면 마우스로 고른 행에도 보이는 표시가 있다', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', webkitKeepsColors)
   await openStory(page, 'menu--escape', 'light')

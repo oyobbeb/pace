@@ -18,6 +18,7 @@ const meta = {
         ['Enter, Space, ↓', '메뉴를 열고 첫 항목으로 간다'],
         ['↑, ↓', '앞뒤 항목으로 옮긴다. 끝에서는 반대쪽으로 돈다'],
         ['Home, End', '첫 항목, 마지막 항목으로 간다'],
+        ['글자', '그 글자로 시작하는 항목으로 간다'],
         ['Enter, Space', '고른 항목을 실행하고 닫는다. 꺼진 항목에서는 아무 일도 없다'],
         ['Esc', '실행하지 않고 닫는다. 초점은 버튼으로 돌아간다'],
       ],
@@ -94,6 +95,17 @@ export const Escape: Story = {
     await openWithKeyboard(canvas, /이름 바꾸기/)
     await userEvent.keyboard('{Escape}')
     await expectClosed(canvas)
+    await expect(onSelect).not.toHaveBeenCalled()
+  },
+}
+
+/** 한글 자판은 낱자를 키마다 따로 보낸다. */
+export const Typing: Story = {
+  tags: ['no-screenshot'],
+  play: async ({ canvas }) => {
+    await openWithKeyboard(canvas, /이름 바꾸기/)
+    await userEvent.keyboard('ㅅㅏㄱ')
+    await focused(() => item(/삭제/))
     await expect(onSelect).not.toHaveBeenCalled()
   },
 }

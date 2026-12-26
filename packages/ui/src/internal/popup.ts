@@ -4,5 +4,5 @@
  */
 export const POPUP = 'glass-regular appear max-h-(--available-height) max-w-(--available-width) overflow-y-auto text-ui text-primary'
 
-/** 떠 있는 목록의 한 행. row가 있어야 고른 행의 흐린 글자가 진해진다(tokens.css). 강제 색에서는 고른 행의 바탕색이 사라져 윤곽선으로 보여 준다. */
-export const ROW = 'row flex min-h-row-menu cursor-default items-center gap-2 rounded-menu-item px-2 py-1 select-none -outline-offset-2 outline-focus focus-visible:outline-2 data-disabled:text-disabled forced-colors:data-highlighted:outline-2'
+/** 떠 있는 목록의 한 행. row가 있어야 고른 행의 흐린 글자가 진해진다(tokens.css). 강제 색에서는 색이 모두 같아져, 고른 행은 윤곽선으로 비활성 행은 점선으로 보여 준다. */
+export const ROW = 'row flex min-h-row-menu cursor-default items-center gap-2 rounded-menu-item px-2 py-1 select-none -outline-offset-2 outline-focus focus-visible:outline-2 data-disabled:text-disabled forced-colors:data-highlighted:outline-2 forced-colors:data-disabled:border forced-colors:data-disabled:border-dashed'
