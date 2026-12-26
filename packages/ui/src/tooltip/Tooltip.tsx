@@ -35,7 +35,8 @@ export function Tooltip({ label, shortcut, side = 'top', children }: TooltipProp
     <BaseTooltip.Root actionsRef={actions}>
       <BaseTooltip.Trigger render={children} />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={side} sideOffset={8}>
+        {/* 토스트와 같은 z다. 문서에서 더 뒤에 있어, 토스트의 닫기 버튼에 뜬 툴팁이 위의 토스트에 가리지 않는다. */}
+        <BaseTooltip.Positioner side={side} sideOffset={8} className="z-1">
           <BaseTooltip.Popup ref={closeFirst} className={PAPER}>
             <span className="min-w-0">{label}</span>
             {shortcut && <span className="shrink-0 text-caption text-tertiary">{shortcut}</span>}

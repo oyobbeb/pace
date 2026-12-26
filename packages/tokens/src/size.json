@@ -313,7 +313,7 @@
     "toast": {
       "$type": "dimension",
       "$value": {
-        "value": 9999,
+        "value": 22,
         "unit": "px"
       }
     },

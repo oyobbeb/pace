@@ -19,6 +19,7 @@ type Modules = {
   './switch': typeof import('./switch/Switch')
   './text-field': typeof import('./text-field/TextField')
   './textarea': typeof import('./textarea/Textarea')
+  './toast': typeof import('./toast/Toast')
   './tooltip': typeof import('./tooltip/Tooltip')
 }
 

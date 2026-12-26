@@ -23,7 +23,7 @@ const switches: [name: string, turnOff: (page: Page) => Promise<unknown>, skipIn
 ]
 
 /** 유리 하나가 열린 채 끝나는 스토리들이다. */
-const surfaces = [['메뉴', 'menu--pointer'], ['팝오버', 'popover--keyboard'], ['대화상자', 'dialog--confirm']] as const
+const surfaces = [['메뉴', 'menu--pointer'], ['팝오버', 'popover--keyboard'], ['대화상자', 'dialog--confirm'], ['토스트', 'toast--danger']] as const
 
 async function openGlass(page: Page, story: string, theme: 'light' | 'dark') {
   await openStory(page, story, theme)
