@@ -79,10 +79,10 @@ export const Pointer: Story = {
     await userEvent.click(canvas.getByRole('button', { name: '더 보기' }))
     // 마우스로 열면 초점이 popup에 온다. 그때 보이는 윤곽선은 브라우저 기본 링(auto)이 아니라 유리의 것이어야 한다.
     await focused(() => screen.getByRole('menu'))
-    const { outlineStyle, transitionProperty } = getComputedStyle(screen.getByRole('menu'))
-    await expect(outlineStyle).toBe('solid')
-    // 유리의 blur까지 움직이면 프레임마다 뒤를 다시 흐려야 한다.
-    await expect(transitionProperty).toBe('opacity, scale')
+    const style = getComputedStyle(screen.getByRole('menu'))
+    await expect(style.outlineStyle).toBe('solid')
+    // 유리의 blur까지 움직이면 프레임마다 뒤를 다시 흐려야 한다. Base UI가 첫 프레임에는 움직임을 끄므로 기다린다.
+    await waitFor(() => expect(style.transitionProperty).toBe('opacity, scale'))
     // WebKit에서 Base UI는 움직인 거리가 0인 이벤트를 무시한다. userEvent.hover가 만드는 이벤트가 그렇다.
     await fireEvent.mouseMove(item(/복제/), { movementY: 1 })
     await waitFor(() => expect(item(/복제/)).toHaveAttribute('data-highlighted'))

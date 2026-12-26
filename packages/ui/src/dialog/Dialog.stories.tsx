@@ -117,10 +117,10 @@ export const PressOutside: Story = {
     await open(canvas, '휴가 지우기', dialog)
     await userEvent.click(screen.getByText(/되돌릴 수 없어요/))
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(true)
-    // 어두운 층은 대화상자와 같은 시간 동안 나타나고, 투명도만 바뀐다.
+    // 어두운 층은 대화상자와 같은 시간 동안 나타나고, 투명도만 바뀐다. Base UI가 첫 프레임에는 움직임을 끄므로 기다린다.
     const motion = (element: Element) => { const { transitionProperty, transitionDuration } = getComputedStyle(element); return [transitionProperty, transitionDuration] }
-    await expect(motion(dialog())).toEqual(['opacity, scale', '0.12s, 0.12s'])
-    await expect(motion(document.querySelector('.bg-overlay')!)).toEqual(['opacity', '0.12s'])
+    await waitFor(() => expect(motion(dialog())).toEqual(['opacity, scale', '0.12s, 0.12s']))
+    await waitFor(() => expect(motion(document.querySelector('.bg-overlay')!)).toEqual(['opacity', '0.12s']))
     await userEvent.click(outside())
     await expectClosed(() => canvas.getByRole('button', { name: '휴가 지우기' }))
   },
