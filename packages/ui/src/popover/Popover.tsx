@@ -28,7 +28,14 @@ export type PopoverProps = {
 export function Popover({ trigger, title, titleHidden, children, align = 'start', side = 'bottom', open, onOpenChange }: PopoverProps): ReactElement {
   const [overflows, popup] = useOverflow()
   return (
-    <BasePopover.Root open={open} onOpenChange={next => onOpenChange?.(next)}>
+    <BasePopover.Root
+      open={open}
+      onOpenChange={(next, details) => {
+        // 토스트는 밖이 아니다. 적던 것을 두고 토스트의 버튼만 누를 수 있어야 한다.
+        if (details.reason === 'outside-press' && (details.event.target as Element).closest('[data-toasts]')) details.cancel()
+        else onOpenChange?.(next)
+      }}
+    >
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal>
         <BasePopover.Positioner align={align} side={side} sideOffset={4}>

@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Component, type ReactNode, useEffect, useState } from 'react'
+import { Component, type ReactNode, useEffect, useRef, useState } from 'react'
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from 'storybook/test'
 import { motionEnded, tokenColor } from '../../.storybook/assertions'
 import type { PaceDoc } from '../../.storybook/doc'
 import { Button } from '../button/Button'
 import { Dialog, DialogClose } from '../dialog/Dialog'
+import { Popover } from '../popover/Popover'
+import { TextField } from '../text-field/TextField'
 import { type ToastOptions, ToastProvider, useToast } from './Toast'
 
 const undo = fn()
@@ -31,13 +33,13 @@ const meta = {
   parameters: {
     pace: {
       summary: '방금 한 일이 되었는지 안 되었는지를 화면 아래에 한 문장으로 알린다. 초점은 옮기지 않고, 화면 낭독기는 그 문장만 한 번 읽는다. 5초 뒤에, 버튼이 있으면 10초 뒤에 사라지고, danger는 닫을 때까지 남는다. 마우스나 초점이 토스트에 있는 동안과 창이 초점을 잃은 동안에는 시간이 가지 않는다. 한 번에 둘까지 보인다. 셋째가 오면 가장 오래된 것이 가려졌다가, 자리가 나면 다시 보인다. 가려진 동안에도 시간은 가서, 그사이 다 되면 돌아오지 않는다. danger는 시간이 다 되는 일이 없어 반드시 돌아온다. 마우스나 초점이 가 있는 것은 오래되었어도 가리지 않는다.',
-      useWhen: '한 일의 결과가 화면에 드러나지 않거나, 바로 되돌릴 수 있게 할 때. 앱 전체를 ToastProvider로 한 번 감싸고, 알릴 곳에서 useToast의 show를 부른다. 안 되었을 때는 danger로 하고, 할 수 있는 일을 글에 적는다.',
+      useWhen: '한 일의 결과가 화면에 드러나지 않거나, 바로 되돌릴 수 있게 할 때. 앱 전체를 ToastProvider로 한 번 감싸고, 알릴 곳에서 useToast의 show를 부른다. 올리기가 끝났을 때처럼 앱이 먼저 닫을 일이 있으면 show가 돌려준 함수를 부른다. 안 되었을 때는 danger로 하고, 할 수 있는 일을 글에 적는다.',
       avoidWhen: '답을 들어야 하면 Dialog를, 입력란이 틀렸으면 Field의 error를 쓴다. danger가 아닌 토스트는 못 보고 지나갈 수 있으니, 꼭 알아야 하는 내용은 화면에도 남긴다.',
       keyboard: [
         ['F6', '토스트가 모인 곳으로 간다. 다시 누르면 있던 자리로 돌아간다'],
         ['Tab', '토스트, 그 안의 버튼, 다음 토스트로 간다'],
         ['Enter, Space', '버튼을 누른다. 토스트가 닫히고 초점은 다음 토스트로, 없으면 있던 자리로 간다'],
-        ['Esc', '초점이 있는 토스트를 닫는다. 뒤의 대화상자는 그대로 있다'],
+        ['Esc', '초점이 있는 토스트를 닫는다. 뒤의 대화상자와 팝오버는 그대로 있다'],
       ],
       status: 'experimental',
     } satisfies PaceDoc,
@@ -212,6 +214,15 @@ export const KeepsTheOneInUse: Story = {
     await focused(() => toast(deleted))
     await userEvent.keyboard('{Escape}')
     await focused(() => canvas.getByRole('button', { name: '저장' }))
+
+    // 몇 개가 더 와도 그대로다.
+    await press(canvas, '저장')
+    await userEvent.keyboard('{F6}')
+    await userEvent.tab()
+    await focused(() => toast(failed))
+    for (let i = 0; i < 4; i++) await fireEvent.click(canvas.getByRole('button', { name: '링크 복사' }))
+    await expect(screen.getAllByRole('dialog')).toEqual([toast(copied), toast(failed)])
+    await expect(toast(failed)).toHaveFocus()
   },
 }
 
@@ -250,6 +261,100 @@ export const OverDialog: Story = {
     }
     await expect(undo).toHaveBeenCalledOnce()
     await press(within(dialog()), '저장')
+  },
+}
+
+const filter = (
+  <Popover trigger={<Button>거르기</Button>} title="거르기">
+    <div className="grid gap-3">
+      <TextField aria-label="찾을 이름" />
+      <Buttons toasts={{ '거르기 지우기': { ...deleted, message: '거르기를 지웠어요' } }} />
+    </div>
+  </Popover>
+)
+
+/** 팝오버는 밖을 누르면 닫히지만, 토스트는 밖으로 치지 않는다. 적던 글이 남고, 토스트가 닫히면 초점이 팝오버 안으로 돌아온다. 마우스는 tests/toast.spec.ts가 본다. */
+export const OverPopover: Story = {
+  args: { children: filter },
+  play: async ({ canvas }) => {
+    const cleared = { message: '거르기를 지웠어요' }
+    const popover = () => screen.getByRole('dialog', { name: '거르기' })
+    const input = () => within(popover()).getByRole('textbox', { name: '찾을 이름' })
+    const opener = () => within(popover()).getByRole('button', { name: '거르기 지우기' })
+    await userEvent.click(canvas.getByRole('button', { name: '거르기' }))
+    await motionEnded()
+    await userEvent.type(input(), '김서연')
+
+    for (const key of ['{Escape}', '{Tab}{Enter}']) {
+      await press(within(popover()), '거르기 지우기')
+      await userEvent.keyboard('{F6}')
+      await userEvent.tab()
+      await focused(() => toast(cleared))
+      await userEvent.keyboard(key)
+      await focused(opener)
+      await gone(cleared)
+      await expect(input()).toHaveValue('김서연')
+    }
+    // 토스트에 다녀온 다음에도 팝오버는 늘 하던 대로 닫힌다.
+    await userEvent.keyboard('{Escape}')
+    await focused(() => canvas.getByRole('button', { name: '거르기' }))
+    await userEvent.click(canvas.getByRole('button', { name: '거르기' }))
+    await motionEnded()
+    await press(within(popover()), '거르기 지우기')
+  },
+}
+
+/** 대화상자 안의 팝오버도 같다. */
+export const OverPopoverInDialog: Story = {
+  tags: ['no-screenshot'],
+  args: { children: <Dialog trigger={<Button>휴가 보기</Button>} title="휴가 보기">{filter}</Dialog> },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '휴가 보기' }))
+    await motionEnded()
+    await OverPopover.play!({ canvas: within(screen.getByRole('dialog', { name: '휴가 보기' })) } as unknown as Parameters<NonNullable<Story['play']>>[0])
+  },
+}
+
+function Uploads() {
+  const { show } = useToast()
+  const close = useRef<Record<string, () => void>>({})
+  const names = ['계약서', '영수증']
+  return (
+    <div className="flex flex-wrap gap-2">
+      {names.map(name => <Button key={name} onClick={() => { close.current[name] = show({ message: `${name} 올리는 중`, tone: 'danger' }) }}>{name} 올리기</Button>)}
+      {names.map(name => <Button key={name} onClick={() => close.current[name]!()}>{name} 끝내기</Button>)}
+    </div>
+  )
+}
+
+/** show가 돌려준 함수는 그 토스트만 닫는다. 두 번 부르거나 이미 닫힌 다음에 부르면 아무 일도 없다. 초점은 닫히는 토스트에 있을 때만 옮긴다. */
+export const ClosedByApp: Story = {
+  tags: ['no-screenshot'],
+  args: { children: <Uploads /> },
+  play: async ({ canvas }) => {
+    const [contract, receipt] = [{ message: '계약서 올리는 중' }, { message: '영수증 올리는 중' }]
+    // 앱이 부른 것처럼 초점을 옮기지 않고 누른다.
+    const finish = (name: string) => fireEvent.click(canvas.getByRole('button', { name: `${name} 끝내기` }))
+    await press(canvas, '영수증 올리기')
+    await press(canvas, '계약서 올리기')
+    // Tab으로 온 초점은 Base UI가 돌려보내지 않는다.
+    canvas.getByRole('button', { name: '계약서 올리기' }).focus()
+    for (let stops = 0; stops < 5; stops++) await userEvent.tab()
+    await focused(() => inToast(contract, '닫기'))
+
+    await finish('영수증')
+    await expect(inToast(contract, '닫기')).toHaveFocus()
+    await finish('영수증')
+    await expect(inToast(contract, '닫기')).toHaveFocus()
+    await gone(receipt)
+    await finish('영수증')
+    await expect(inToast(contract, '닫기')).toHaveFocus()
+
+    await finish('계약서')
+    await focused(() => canvas.getByRole('button', { name: '영수증 끝내기' }))
+    await gone(contract)
+    await finish('계약서')
+    await expect(canvas.getByRole('button', { name: '영수증 끝내기' })).toHaveFocus()
   },
 }
 

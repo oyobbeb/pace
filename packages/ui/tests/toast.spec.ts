@@ -109,6 +109,20 @@ for (const [how, act] of [
   })
 }
 
+test('글을 긁어도 밀려서 닫히지 않는다', async ({ page }) => {
+  await openStory(page, 'toast--danger', 'light')
+  const { x, y } = (await toast(page, FAILED).getByText(FAILED).boundingBox())!
+  for (const [right, down] of [[120, 0], [0, 120]] as const) {
+    await page.mouse.move(x + 5, y + 15)
+    await page.mouse.down()
+    await page.mouse.move(x + 5 + right, y + 15 + down, { steps: 5 })
+    await page.mouse.up()
+  }
+  // 닫히는 움직임이 끝날 만큼 기다린 다음 본다.
+  await page.waitForTimeout(300)
+  await expect(toast(page, FAILED)).toBeVisible()
+})
+
 test.describe('대화상자가 열려 있을 때', () => {
   const MEMO = '메모를 지웠어요'
   const dialog = (page: Page) => page.getByRole('dialog', { name: '휴가 고치기' })
@@ -169,6 +183,28 @@ test.describe('대화상자가 열려 있을 때', () => {
     expect(buttons.filter(button => ancestors(button).some(isLive))).toEqual([])
   })
 })
+
+for (const story of ['toast--over-popover', 'toast--over-popover-in-dialog']) {
+  test(`${story}: 토스트를 마우스로 눌러도 팝오버는 닫히지 않고, 초점은 적던 자리로 돌아온다`, async ({ page }) => {
+    await openStory(page, story, 'light')
+    const popover = page.getByRole('dialog', { name: '거르기', exact: true })
+    const input = popover.getByRole('textbox')
+    await input.fill('박지훈')
+    const cleared = toast(page, '거르기를 지웠어요')
+    await cleared.getByText('거르기를 지웠어요').click()
+    await expect(cleared).toBeFocused()
+    // 닫히는 움직임이 끝날 만큼 기다린 다음 본다.
+    await page.waitForTimeout(300)
+    await expect(popover).toBeVisible()
+    await cleared.getByRole('button', { name: '실행 취소' }).click()
+    await expect(cleared).toHaveCount(0)
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue('박지훈')
+    // 토스트에 다녀온 다음에도 밖을 누르면 닫힌다.
+    await page.mouse.click(5, 5)
+    await expect(popover).toHaveCount(0)
+  })
+}
 
 test('닫기 버튼의 툴팁은 위에 있는 토스트에 가리지 않는다', async ({ page }) => {
   // 여기서는 위의 토스트가 더 넓어 툴팁 자리를 덮는다.

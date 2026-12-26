@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test'
+import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from 'storybook/test'
 import { motionEnded, tokenColor } from '../../.storybook/assertions'
 import type { PaceDoc } from '../../.storybook/doc'
 import { Button } from '../button/Button'
@@ -23,7 +23,7 @@ const meta = {
       useWhen: '되돌리기 어려운 일을 하기 전에 물을 때, 또는 지금 화면을 떠나지 않고 짧은 폼을 채울 때. footer에는 취소를 먼저, 하려던 일을 맨 끝에 둔다. 닫기만 하는 버튼은 DialogClose로 감싼다. 적던 것을 잃을 수 있으면 dismissible을 false로 한다.',
       avoidWhen: '버튼 옆에 잠깐 띄우고 뒤의 화면도 계속 쓸 때는 Popover를 쓴다. 답할 것이 없는 소식은 Toast로 알린다.',
       keyboard: [
-        ['Enter, Space', '여는 버튼에서 연다. 초점은 본문의 첫 입력란으로 간다. 입력란이 없으면 대화상자 자신에 있고, footer의 버튼에는 가지 않는다'],
+        ['Enter, Space', '여는 버튼에서 연다. 초점은 본문의 첫 입력란으로 간다. 입력란이 없으면 대화상자 자신에 있고, 스크롤해야 보이면 스크롤할 본문이나 대화상자에 있다. footer의 버튼에는 가지 않는다'],
         ['Tab, Shift+Tab', '대화상자 안에서만 돈다'],
         ['↑, ↓, Home, End', '본문이 길 때 본문에 초점이 있으면 본문을 움직인다'],
         ['Esc', '닫는다. 안에서 목록이나 메뉴, 툴팁이 열려 있으면 그것만 닫는다'],
@@ -172,7 +172,6 @@ export const Form: Story = {
       const frame = body.getBoundingClientRect()
       await expect(Math.min(left - frame.left, frame.right - right, top - frame.top, frame.bottom - bottom)).toBeGreaterThanOrEqual(4)
     }
-    await expect(body).not.toHaveAttribute('tabindex')
   },
 }
 
@@ -261,11 +260,68 @@ export const TallWithControlAtEnd: Story = {
   args: { ...Tall.args, children: <div className="grid gap-3">{paragraphs}<Checkbox label="규칙을 읽었습니다" /></div> },
   play: async ({ canvas }) => {
     const body = () => screen.getByRole('region', { name: '휴가 규칙' })
+    const agreed = () => screen.getByRole('checkbox')
     await open(canvas, '휴가 규칙', body)
     await expect(body().scrollTop).toBe(0)
     await userEvent.tab()
-    await focused(() => screen.getByRole('checkbox'))
+    await focused(agreed)
   },
+}
+
+/** footer가 없어도 초점은 본문에 있다. */
+export const TallWithoutFooter: Story = {
+  tags: ['no-screenshot'],
+  args: { ...Tall.args, footer: undefined },
+  play: ({ canvas }) => open(canvas, '휴가 규칙', () => screen.getByRole('region', { name: '휴가 규칙' })),
+}
+
+function Folding(args: DialogProps) {
+  const [folded, setFolded] = useState(false)
+  return (
+    <Dialog {...args} footer={<Button onClick={() => setFolded(!folded)}>{folded ? '펼치기' : '접기'}</Button>}>
+      <div className="grid gap-3">{folded ? paragraphs.slice(0, 2) : paragraphs}</div>
+    </Dialog>
+  )
+}
+
+/** 읽던 글이 짧아져도 초점은 그 자리에 남는다. 초점이 body로 떨어지면 화면 낭독기가 뒤의 화면으로 나간다. */
+export const BodyShrinks: Story = {
+  tags: ['no-screenshot'],
+  args: Tall.args,
+  render: args => <Folding {...args} />,
+  play: async ({ canvas }) => {
+    const region = () => screen.getByRole('region', { name: '휴가 규칙' })
+    await open(canvas, '휴가 규칙', region)
+    const body = region()
+    // 앱이 줄인 것처럼 초점을 옮기지 않고 누른다.
+    await fireEvent.click(button('접기'))
+    await waitFor(() => expect(screen.queryByRole('region', { name: '휴가 규칙' })).not.toBeInTheDocument())
+    await expect(body).toHaveFocus()
+    await userEvent.tab()
+    await focused(() => button('펼치기'))
+    // 넘치지 않는 본문에는 Tab이 멈추지 않는다.
+    await userEvent.tab()
+    await focused(() => button('닫기'))
+    await userEvent.tab()
+    await focused(() => button('펼치기'))
+  },
+}
+
+/** 비활성이거나 감춘 입력란은 건너뛰고, 쓸 수 있는 첫 입력란으로 간다. */
+export const SkipsUnusable: Story = {
+  tags: ['no-screenshot'],
+  args: {
+    ...Form.args,
+    children: (
+      <div className="grid gap-4">
+        <TextField aria-label="낸 사람" defaultValue="김서연" disabled />
+        <Checkbox label="팀 달력에 보이기" disabled />
+        <div hidden><TextField aria-label="까닭" /></div>
+        <TextField aria-label="휴가 이름" />
+      </div>
+    ),
+  },
+  play: ({ canvas }) => open(canvas, '휴가 내기', () => screen.getByRole('textbox', { name: '휴가 이름' })),
 }
 
 const LONG = `지난 분기에 낸 휴가를 모두 새 양식으로 옮기고 예전 것은 지울까요? https://pace.example/${'a'.repeat(60)}`

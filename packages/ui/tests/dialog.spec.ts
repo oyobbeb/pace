@@ -139,6 +139,43 @@ for (const [size, width, height, fontSize] of [['좁은 창', 320, 480, 16], ['�
   })
 }
 
+test('입력란이 footer 자리까지만 밀려나 있어도 초점은 본문에 있다', async ({ page }) => {
+  await openStory(page, 'dialog--tall-with-control-at-end', 'light')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.addStyleTag({ content: '[role=dialog] p:nth-child(n + 15) { display: none }' })
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('region', { name: '휴가 규칙' })).toBeFocused()
+  const [checkbox, footer, dialog] = await Promise.all([page.getByRole('checkbox'), page.getByRole('button', { name: '읽었어요' }), page.getByRole('dialog')].map(locator => locator.boundingBox()))
+  expect(checkbox!.y + checkbox!.height).toBeGreaterThan(footer!.y)
+  expect(checkbox!.y + checkbox!.height).toBeLessThan(dialog!.y + dialog!.height)
+})
+
+test('제목만으로 창이 차면 초점은 대화상자에 있고, 입력란까지 내려가 버리지 않는다', async ({ page }) => {
+  await openStory(page, 'dialog--form', 'light')
+  await page.keyboard.press('Escape')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toHaveCount(0)
+  await page.setViewportSize({ width: 320, height: 200 })
+  await page.evaluate(() => (document.documentElement.style.fontSize = '32px'))
+  await page.keyboard.press('Enter')
+  await expect(dialog).toBeFocused()
+  expect(await dialog.evaluate(element => element.scrollTop)).toBe(0)
+})
+
+test.describe('손가락으로 열 때', () => {
+  test.use({ hasTouch: true })
+
+  test('화면 자판이 올라오지 않게 초점은 입력란이 아니라 대화상자에 있다', async ({ page }) => {
+    await openStory(page, 'dialog--form', 'light')
+    await page.keyboard.press('Escape')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toHaveCount(0)
+    await page.getByRole('button', { name: '휴가 내기' }).tap()
+    await expect(dialog).toBeFocused()
+  })
+})
+
 test('팝오버는 뒤의 화면을 막지 않는다. 다른 버튼을 한 번 누르면 닫히면서 그 버튼도 눌린다', async ({ page }) => {
   await openStory(page, 'popover--sides', 'light')
   await expect(page.getByRole('dialog', { name: '오른쪽에 뜬다' })).toBeVisible()

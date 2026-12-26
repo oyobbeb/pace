@@ -65,7 +65,9 @@ export function Dialog({ title, description, children, footer, trigger, open, on
             <div className="dialog-body flex flex-col">
               <div
                 ref={body}
-                {...(overflows && { role: 'region', 'aria-label': title, tabIndex: 0 })}
+                {...(overflows && { role: 'region', 'aria-label': title })}
+                // -1이면 넘치다가 줄어들어도 있던 초점이 남는다.
+                tabIndex={overflows ? 0 : -1}
                 // 글이 줄과 줄 사이에서 잘리면 더 있는 줄 모른다. 선이 있으면 안다.
                 className={`${BODY} ${footer ? 'pb-2' : 'rounded-b-dialog pb-6'} ${overflows ? (footer ? 'border-y' : 'border-t') : ''}`}
               >
@@ -90,10 +92,14 @@ export function DialogClose({ children }: { children: ReactElement }): ReactElem
 
 const reachable = (element: HTMLElement) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0
 
-/** 열 때 초점이 갈 곳. 본문의 첫 입력란이고, 없거나 스크롤해야 보이면 그 글을 읽을 자리다. 입력란으로 바로 가면 앞의 글을 건너뛴다. */
+/**
+ * 열 때 초점이 갈 곳. 본문의 첫 입력란이고, 없거나 스크롤해야 보이면 그 글을 읽을 본문이다. 입력란으로 바로 가면 앞의 글을 건너뛴다.
+ * 창이 낮아 본문까지 스크롤해야 보이면 대화상자다.
+ */
 function firstStop(popup: HTMLElement, body: HTMLElement): HTMLElement {
   const bottom = (element: HTMLElement) => element.getBoundingClientRect().bottom
   const control = Array.from(body.querySelectorAll<HTMLElement>('*')).find(reachable)
-  if (control && bottom(control) <= Math.min(bottom(body), bottom(popup))) return control
-  return reachable(body) ? body : popup
+  // footer가 없으면 본문과 대화상자의 끝이 같은데, 나타나며 커지는 동안에는 소수점 아래가 어긋난다.
+  const end = Math.min(bottom(body), bottom(popup)) + 1
+  return [control, body].find(stop => stop && reachable(stop) && bottom(stop) < end) ?? popup
 }
