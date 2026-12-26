@@ -540,7 +540,11 @@ docker run --rm --platform linux/amd64 --ipc=host -v "$PWD":/work -w /work/packa
 - `check`가 첫 실패에서 멈춘다
 - 스토리가 28·36·40·32px를 숫자로 적는다. 크기 토큰을 바꾸면 스토리도 고쳐야 한다
 
-**Docker를 켠 뒤**
+**검사 장치.** 앞의 둘은 컴포넌트를 더하기 전에 정한다.
 
-- 기준 이미지와 CI `screenshots` 작업
-- 컨테이너의 차이가 허용 오차 0.007을 넘으면 0.01로 올리고, `check-violations`의 회색 네모를 3단계로 바꾼다
+- 객체로 내보낸 컴포넌트(`Tabs = { List }`)는 `className` 타입 시험을 빠져나간다
+- 스토리의 `toHaveStyle({ fontSize: '13px' })`가 막히고 뺄 길이 없다
+- 어긴 예에 포털 안의 것과 두께가 0인 윤곽선이 없다
+- `exports.test-d.ts`에서 주석 처리한 줄도 적은 것으로 친다
+- `className?: never`를 어긴 것으로 잡는다
+- `check-violations`는 `Makefile`의 줄이 빠진 것을 모른다

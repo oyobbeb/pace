@@ -1,6 +1,6 @@
 {
   "glass": {
-    "$description": "유리 재질. light·dark 두 벌. 색은 sRGB, 알파는 color 토큰의 alpha. backdrop-filter 문자열은 $extensions.app.pace.css에 리터럴로 두고, -webkit- 접두사 줄과 접두사 없는 줄을 둘 다 낸다. WebKit 297620 보고: macOS Sonoma의 Safari 18.6에서 var()가 든 backdrop-filter(접두사 유무와 관계없이)와 접두사 없는 backdrop-filter가 그려지지 않는다. macOS 14.8.2의 Safari 26.1에서는 var() 버그만 재현이 보고됐다. 접두사 리터럴은 그 보고에서 시험하지 않았고, 그곳에서 그려지는지 아직 확인하지 못했다(glass_spec.md 5.1, 8절).",
+    "$description": "유리 재질. light·dark 두 벌. 색은 sRGB, 알파는 color 토큰의 alpha. backdrop-filter 문자열은 $extensions.app.pace.css에 리터럴로 두고, -webkit- 접두사 줄과 접두사 없는 줄을 둘 다 낸다. WebKit 297620 보고: macOS Sonoma의 Safari 18.6에서 var()가 든 backdrop-filter(접두사 유무와 관계없이)와 접두사 없는 backdrop-filter가 그려지지 않는다. macOS 14.8.2의 Safari 26.1에서는 var() 버그만 재현이 보고됐다. 접두사 리터럴은 그 보고에서 시험하지 않았고, 그곳에서 그려지는지 아직 확인하지 못했다(설계 문서 7.6).",
     "thin": {
       "$description": "얇은 유리. 스크롤된 헤더·툴바, 떠 있는 일괄 작업 바, 문서 서식 바.",
       "blur": {
@@ -187,7 +187,7 @@
           "unit": "px"
         }
       },
-      "$description": "바깥 머리카락 선 1px. C에서 벗어난 값이다. C 다크 overlay는 밝은 링(#ffffff α0.10)을 쓰고 C darkNote도 \"1px 밝은 링으로 층을 보인다\"고 적는다. 여기서는 어두운 선(#000000 α0.50)으로 뒤집었다. macOS 27의 \"darkened edge\"를 따른 것이고, 밝은 가장자리는 highlight·rim이 맡는다. cDeviations의 dark-edge. 사용자 결정(glass_spec.md 9절 6번)."
+      "$description": "바깥 머리카락 선 1px. C에서 벗어난 값이다. C 다크 overlay는 밝은 링(#ffffff α0.10)을 쓰고 C darkNote도 \"1px 밝은 링으로 층을 보인다\"고 적는다. 여기서는 어두운 선(#000000 α0.50)으로 뒤집었다. macOS 27의 \"darkened edge\"를 따른 것이고, 밝은 가장자리는 highlight·rim이 맡는다. cDeviations의 dark-edge. 2026-12-25에 정했다."
     },
     "shadow": {
       "$type": "shadow",
@@ -316,7 +316,7 @@
             }
           }
         ],
-        "$description": "wall 위 본문 판·패널 판(0 1px 2px, #000000 α0.40). C에 없는 새 값이다. C는 \"기본 면, 목록, 카드. 그림자 없이\"(shadow.none)인데 판이 wall 위에 떠 보이게 하려고 넣었다. cDeviations의 plate-shadow. 사용자 결정(9절 7번). 빼면 edge만 남는다."
+        "$description": "wall 위 본문 판·패널 판(0 1px 2px, #000000 α0.40). C에 없는 새 값이다. C는 \"기본 면, 목록, 카드. 그림자 없이\"(shadow.none)인데 판이 wall 위에 떠 보이게 하려고 넣었다. cDeviations의 plate-shadow. 2026-12-25에 정했다. 빼면 edge만 남는다."
       }
     },
     "$extensions": {

@@ -65,4 +65,4 @@
 ## 읽을 곳
 
 - 설계: `docs/superpowers/specs/2026-12-25-design-system-design.md`
-- 유리 재질의 값과 쓰는 자리: `research_notes/글래스 재질/glass_spec.md`(커밋하지 않는 작업 메모라 받은 저장소에는 없을 수 있다)
+- 유리: 쓰는 자리와 이유는 같은 문서의 7절, 값과 규칙은 `packages/tokens/src/`의 `effect.*.json`과 `rules.json`

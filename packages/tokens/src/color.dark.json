@@ -424,7 +424,7 @@
           ],
           "hex": "#939393"
         },
-        "$description": "상태 면(hover·pressed·selected 행)과 fill 캡슐 안에서 border.strong 대신 쓰는 테두리. 체크되지 않은 체크박스·라디오·토글, 입력란. C neutral.10(text.tertiary와 같은 색)이다. C border.strong(neutral.9)은 유리·판·wall 위 상태 면에서 3:1이 안 된다. cDeviations의 fill-control-border. glass_spec.md 3.8",
+        "$description": "상태 면(hover·pressed·selected 행)과 fill 캡슐 안에서 border.strong 대신 쓰는 테두리. 체크되지 않은 체크박스·라디오·토글, 입력란. C neutral.10(text.tertiary와 같은 색)이다. C border.strong(neutral.9)은 유리·판·wall 위 상태 면에서 3:1이 안 된다. cDeviations의 fill-control-border",
         "$extensions": {
           "app.pace": {
             "alias": "text.tertiary",
@@ -443,7 +443,7 @@
           ],
           "hex": "#6398e6"
         },
-        "$description": "thin 안의 초점 링. thin 위 툴바 묶음·탭 트랙은 fill 캡슐이라 링이 캡슐 fill 위에 놓인다. C accent.11(accent.text)이다. 다크는 C focus.ring과 같은 색이다. cDeviations의 thin-focus-ring. glass_spec.md 3.8",
+        "$description": "thin 안의 초점 링. thin 위 툴바 묶음·탭 트랙은 fill 캡슐이라 링이 캡슐 fill 위에 놓인다. C accent.11(accent.text)이다. 다크는 C focus.ring과 같은 색이다. cDeviations의 thin-focus-ring",
         "$extensions": {
           "app.pace": {
             "alias": "accent.text",

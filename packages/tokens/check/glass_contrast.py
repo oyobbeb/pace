@@ -648,7 +648,7 @@ def run(src_dir, resolved_path):
     # 6. 참고: wall 대안 값
     alts = meta.get('wallAlternatives', {})
     if alts:
-        print('## 6. 참고: 9절 wall 대안 값의 최악 대비(쉬는 상태 wall, 판정에 넣지 않음)')
+        print('## 6. 참고: wall 대안 값의 최악 대비(쉬는 상태 wall, 판정에 넣지 않음)')
         for alt_id, alt in alts.items():
             for th in ('light', 'dark'):
                 S = sem[th]
