@@ -19,8 +19,8 @@ const meta = {
   component: Select,
   parameters: {
     pace: {
-      summary: '정해진 것 가운데 하나를 고른다. 누르면 상자 아래에 목록이 뜨고, 고르면 닫히며 상자에 고른 것이 남는다. 너비는 감싼 요소를 채운다.',
-      useWhen: '담당자나 상태처럼 고를 것이 정해져 있을 때. Field로 감싸 이름을 붙인다. Field 없이 쓰면 aria-label을 준다. 고른 것이 없으면 value에 빈 글자를 준다. value가 items에 없으면 아이디를 드러내지 않고 placeholder를 보여 준다. 값은 바꾸지 않아 폼도 그 값을 그대로 보낸다.',
+      summary: '정해진 것 가운데 하나를 고른다. 누르면 상자 아래에 목록이 뜨고, 고르면 닫히며 상자에 고른 것이 남는다. 너비는 감싼 요소를 채운다. 폼을 되돌리면 처음 값으로 돌아간다. 앱이 value를 주면 앱의 값 그대로다.',
+      useWhen: '담당자나 상태처럼 고를 것이 정해져 있을 때. Field로 감싸 이름을 붙인다. Field 없이 쓰면 aria-label이나 aria-labelledby를 준다. 고른 것이 없으면 value에 빈 글자를 준다. value가 items에 없으면 아이디를 드러내지 않고 placeholder를 보여 준다. 값은 바꾸지 않아 폼도 그 값을 그대로 보낸다.',
       avoidWhen: '누르는 즉시 일이 일어나는 목록은 Menu로 만든다. 예와 아니요는 Checkbox나 Switch로 받는다.',
       keyboard: [
         ['Tab', '상자로 초점을 옮긴다'],
@@ -141,7 +141,7 @@ const statuses = [
 
 /** 아이콘은 목록과 상자에 똑같이 붙는다. 꺼진 항목에도 멈춰서 읽어 주지만 고르지는 못한다. */
 export const IconsAndDisabledOption: Story = {
-  args: { items: [...statuses], defaultValue: 'review', 'aria-label': '상태' },
+  args: { items: statuses, defaultValue: 'review', 'aria-label': '상태' },
   play: async ({ canvas, args }) => {
     await expect(box(canvas, '상태').querySelector('.lucide-pencil')).toBeVisible()
     await open(canvas, '{Enter}', '검토 중', '상태')

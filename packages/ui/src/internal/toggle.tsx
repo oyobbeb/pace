@@ -1,4 +1,19 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react'
+
+/** Checkbox와 Switch가 함께 받는 것. 나머지는 초점을 받는 요소로 간다. id만은 숨은 input에 붙어 label의 htmlFor와 이어진다. */
+export type ToggleProps = Omit<ComponentPropsWithRef<'span'>, 'className' | 'style' | 'children' | 'role' | 'onChange' | 'defaultValue' | 'defaultChecked'> & {
+  label: string
+  checked?: boolean
+  defaultChecked?: boolean
+  onCheckedChange?: (checked: boolean) => void
+  disabled?: boolean
+  name?: string
+  /** 화면 낭독기에 꼭 답해야 한다고 알린다. 비었는지는 앱이 보고 알린다. 브라우저는 막지 않고 폼을 보낸다. */
+  required?: boolean
+  /** 이름은 label이 정한다. */
+  'aria-label'?: never
+  'aria-labelledby'?: never
+}
 
 /** 누를 수 있는 자리. 그린 모양보다 사방 3px 넓고, 음수 여백이 그만큼을 되돌려 모양이 위아래 글의 왼쪽 끝에 맞는다. */
 export const TARGET = 'group/toggle flex -m-0.75 p-0.75 outline-none'

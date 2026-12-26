@@ -8,11 +8,14 @@ export type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'className' | 
   onValueChange?: (value: string) => void
   /** Enter를 눌렀을 때. 한글을 조합하는 중에는 부르지 않는다. 있으면 Enter가 폼을 보내지 않는다. */
   onEnter?: () => void
+  /** 화면 낭독기에 꼭 적어야 한다고 알린다. 비었는지는 앱이 보고 Field의 error로 알린다. 브라우저는 막지 않고 폼을 보낸다. */
+  required?: boolean
 }
 
-export function TextField({ size = 'md', onValueChange, onEnter, onKeyDown, ...props }: TextFieldProps): ReactElement {
+export function TextField({ size = 'md', onValueChange, onEnter, onKeyDown, required, ...props }: TextFieldProps): ReactElement {
   return (
     <Input
+      aria-required={required}
       {...props}
       onValueChange={value => onValueChange?.(value)}
       onKeyDown={event => {

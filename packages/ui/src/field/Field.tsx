@@ -1,6 +1,8 @@
 import { Field as BaseField } from '@base-ui/react/field'
 import type { ReactElement } from 'react'
+import { Checkbox } from '../checkbox/Checkbox'
 import { Icon } from '../icon/Icon'
+import { Switch } from '../switch/Switch'
 
 export type FieldProps = {
   label: string
@@ -12,9 +14,9 @@ export type FieldProps = {
 }
 
 export function Field({ label, description, error, children }: FieldProps): ReactElement {
+  if (children.type === Checkbox || children.type === Switch) throw new Error('Checkbox와 Switch는 이름이 이미 있다. Field로 감싸면 Field의 이름이 그것을 덮는다')
   return (
-    // dirty를 켜 두면 Base UI가 빈 required를 스스로 틀렸다고 표시한다. 그러면 까닭 없이 테두리만 붉다.
-    <BaseField.Root invalid={Boolean(error)} dirty={false} className="flex w-full min-w-0 flex-col">
+    <BaseField.Root invalid={Boolean(error)} className="flex w-full min-w-0 flex-col">
       <BaseField.Label className="mb-1.5 text-ui font-medium">{label}</BaseField.Label>
       {children}
       {description && <BaseField.Description className="mt-1.5 text-meta text-secondary">{description}</BaseField.Description>}

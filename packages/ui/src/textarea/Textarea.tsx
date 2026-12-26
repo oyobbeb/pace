@@ -9,11 +9,14 @@ export type TextareaProps = Omit<ComponentPropsWithRef<'textarea'>, 'className' 
    */
   rows?: number
   onValueChange?: (value: string) => void
+  /** 화면 낭독기에 꼭 적어야 한다고 알린다. 비었는지는 앱이 보고 Field의 error로 알린다. 브라우저는 막지 않고 폼을 보낸다. */
+  required?: boolean
 }
 
-export function Textarea({ rows = 3, onValueChange, ...props }: TextareaProps): ReactElement {
+export function Textarea({ rows = 3, onValueChange, required, ...props }: TextareaProps): ReactElement {
   return (
     <Field.Control
+      aria-required={required}
       // Base UI에는 textarea가 따로 없고, Control의 타입은 input의 것이다.
       {...(props as Field.Control.Props)}
       render={<textarea rows={rows} />}
