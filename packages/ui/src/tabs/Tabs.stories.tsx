@@ -181,7 +181,7 @@ export const DisabledTab: Story = {
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => `${i + 1}월`)
 
-function Year({ value: initial, ...args }: Omit<TabsProps, 'children'>) {
+function Year({ value: initial, ...args }: Omit<TabsProps<string>, 'children'>) {
   const [value, setValue] = useState(initial)
   const [months, setMonths] = useState(MONTHS)
   return (
@@ -235,6 +235,33 @@ export const ManyTabs: Story = {
     await userEvent.click(back)
     await userEvent.click(tab(canvas, '6월'))
     await expectWhole(tab(canvas, '6월'))
+  },
+}
+
+/** 다른 탭에 갔다가 바로 돌아와도 내용이 한 프레임도 비지 않는다. */
+export const BackAtOnce: Story = {
+  tags: ['no-screenshot'],
+  play: async ({ canvas }) => {
+    const shown: string[] = []
+    for (const name of ['보드', '목록']) {
+      tab(canvas, name).click()
+      await Promise.resolve()
+      shown.push(canvas.getAllByRole('tabpanel').map(panel => panel.textContent).join())
+    }
+    await expect(shown).toEqual(['할 일을 상태마다 나누어 본다.', '할 일을 급한 것부터 차례로 본다.'])
+  },
+}
+
+/** 창을 좁혔다가 다시 넓혀 탭이 꼭 맞게 들어가면 화살표는 사라진다. */
+export const FitsAgain: Story = {
+  tags: ['no-screenshot'],
+  play: async ({ canvas }) => {
+    const frame = canvas.getByRole('tablist').parentElement!.parentElement!
+    const { width } = canvas.getByRole('tablist').parentElement!.getBoundingClientRect()
+    frame.style.width = `${width - 20}px`
+    await waitFor(() => expect(frame.querySelectorAll('button[aria-hidden]')).toHaveLength(2))
+    frame.style.width = `${Math.ceil(width)}px`
+    await waitFor(() => expect(frame.querySelectorAll('button[aria-hidden]')).toHaveLength(0))
   },
 }
 
@@ -393,7 +420,7 @@ export const UnknownValue: Story = {
   },
 }
 
-function Shrinking(props: Pick<TabsProps, 'value' | 'defaultValue' | 'onValueChange'>) {
+function Shrinking(props: Pick<TabsProps<string>, 'value' | 'defaultValue' | 'onValueChange'>) {
   const [board, setBoard] = useState<'on' | 'disabled' | 'gone'>('on')
   return (
     <div className="grid justify-items-start gap-2">

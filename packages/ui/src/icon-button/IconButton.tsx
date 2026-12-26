@@ -26,7 +26,7 @@ export function IconButton({ icon, label, shortcut, variant = 'ghost', size = 'm
   return (
     <Tooltip label={label} shortcut={shortcut}>
       {/* 브라우저의 disabled는 마우스와 초점도 막는다. 그러면 꺼진 버튼의 이름을 볼 길이 없다. */}
-      <BaseButton {...props} focusableWhenDisabled aria-label={label} style={undefined} className={`${BASE} ${VARIANTS[variant]} ${SIZES[size]}`}>
+      <BaseButton {...props} focusableWhenDisabled aria-label={label} aria-labelledby={undefined} style={undefined} className={`${BASE} ${VARIANTS[variant]} ${SIZES[size]}`}>
         <Icon name={icon} size={size} />
       </BaseButton>
     </Tooltip>

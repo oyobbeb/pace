@@ -60,6 +60,21 @@ export const Decorative: Story = {
   },
 }
 
+/** 맥에서 온 이름은 낱자가 풀려 있고, 옮겨 적은 이름에는 빈칸이 붙기도 한다. 그래도 같은 사람이다. */
+export const SameName: Story = {
+  tags: ['no-screenshot'],
+  render: () => (
+    <div className="flex gap-3">
+      {['김서연', '김서연'.normalize('NFD'), ' 김서연 '].map(name => <Avatar key={name} name={name} />)}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const avatars = canvas.getAllByRole('img', { name: '김서연' })
+    await expect(avatars).toHaveLength(3)
+    await expect(new Set(avatars.map(avatar => [avatar.textContent, getComputedStyle(avatar).backgroundColor].join())).size).toBe(1)
+  },
+}
+
 // 세로로 길어서, 비율이 틀어지거나 동그라미가 늘어나면 눈에 띈다.
 // raw-value-ok -- 화면을 칠하는 색이 아니라 사진에 찍힌 색이다
 const drawing = '<rect width="60" height="100" fill="slategray"/><g fill="white"><circle cx="30" cy="44" r="12"/><circle cx="30" cy="84" r="24"/></g>'

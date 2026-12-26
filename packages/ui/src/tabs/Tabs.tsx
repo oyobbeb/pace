@@ -2,13 +2,13 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs'
 import { type ReactElement, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from '../icon/Icon'
 
-export type TabsProps = {
+export type TabsProps<Value extends string> = {
   /** 맞는 탭이 없으면 아무 탭도 고르지 않는다. */
-  value?: string
+  value?: Value
   /** 없으면 비활성이 아닌 첫 탭을 고른다. */
-  defaultValue?: string
+  defaultValue?: Value
   /** 사람이 다른 탭을 골랐을 때만 부른다. */
-  onValueChange?: (value: string) => void
+  onValueChange?: (value: Value) => void
   children: ReactNode
 }
 
@@ -31,13 +31,13 @@ export type TabPanelProps = {
 }
 
 // 상자를 만들지 않는다. TabList와 TabPanel을 어디에 놓을지는 앱이 감싼 요소로 정한다.
-export function Tabs({ value, defaultValue, onValueChange, children }: TabsProps): ReactElement {
+export function Tabs<Value extends string>({ value, defaultValue, onValueChange, children }: TabsProps<Value>): ReactElement {
   return (
     <BaseTabs.Root
       value={value}
       defaultValue={defaultValue}
       // 고른 탭이 없어지거나 비활성이 되면 Base UI가 다른 탭을 고르고 이것을 부른다. 사람이 골랐으면 reason이 'none'이다.
-      onValueChange={(next: string, { reason }) => { if (reason === 'none') onValueChange?.(next) }}
+      onValueChange={(next: Value, { reason }) => { if (reason === 'none') onValueChange?.(next) }}
       className="contents"
     >
       {children}
@@ -137,7 +137,8 @@ export function Tab({ value, children, disabled }: TabProps): ReactElement {
 }
 
 // Base UI는 움직임이 끝나기를 기다리느라 앞의 내용을 한 프레임 늦게 감춘다. 그동안 두 내용이 위아래로 함께 보인다.
-const PANEL = 'rounded-sm outline-offset-2 outline-focus focus-visible:outline-2 data-ending-style:hidden'
+// 바로 돌아온 내용에는 그 표시가 한 프레임 더 남는다. 닫힌 것만 inert다.
+const PANEL = 'rounded-sm outline-offset-2 outline-focus focus-visible:outline-2 data-ending-style:inert:hidden'
 
 /** 감춘 내용도 지우지 않는다. 적던 글이 탭을 오가도 남는다. */
 export function TabPanel({ value, children }: TabPanelProps): ReactElement {

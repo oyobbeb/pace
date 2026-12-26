@@ -28,13 +28,15 @@ function categoryOf(name: string) {
 }
 
 export function Avatar({ name, src, size = 'md', decorative }: AvatarProps): ReactElement {
+  // 맥에서 온 한글은 낱자가 풀려 있기도 하다. 눈에는 같은데 코드가 달라 색이 달라진다.
+  const person = name.normalize('NFC').trim()
   return (
     <BaseAvatar.Root
-      {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name.trim() || '이름 없음' })}
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-capsule align-middle font-medium select-none ${SIZES[size]} ${CATEGORIES[categoryOf(name)]}`}
+      {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': person || '이름 없음' })}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-capsule align-middle font-medium select-none ${SIZES[size]} ${CATEGORIES[categoryOf(person)]}`}
     >
       <BaseAvatar.Image src={src} alt="" className="size-full object-cover" />
-      <BaseAvatar.Fallback>{initials(name, size) || <Icon name="user" size={size === 'sm' ? 'sm' : 'md'} />}</BaseAvatar.Fallback>
+      <BaseAvatar.Fallback>{initials(person, size) || <Icon name="user" size={size === 'sm' ? 'sm' : 'md'} />}</BaseAvatar.Fallback>
     </BaseAvatar.Root>
   )
 }

@@ -131,8 +131,8 @@ export const DisabledMenuTrigger: Story = {
 export const SpreadProps: Story = {
   tags: ['no-screenshot'],
   render: args => {
-    const extra = { style: { width: 120 }, className: 'x', 'aria-label': '다른 이름' }
-    return <IconButton {...args} {...extra} />
+    const extra = { style: { width: 120 }, className: 'x', 'aria-label': '다른 이름', 'aria-labelledby': 'other' }
+    return <><IconButton {...args} {...extra} /><span id="other">다른 이름</span></>
   },
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: '더 보기' })

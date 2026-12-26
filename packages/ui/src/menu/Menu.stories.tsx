@@ -99,12 +99,27 @@ export const Escape: Story = {
   },
 }
 
-/** 한글 자판은 낱자를 키마다 따로 보낸다. */
+/** 한글 자판은 낱자를 키마다 따로 보낸다. 이름에 값을 끼워 넣은 항목도 똑같이 찾는다. */
 export const Typing: Story = {
   tags: ['no-screenshot'],
+  args: {
+    children: (
+      <>
+        <MenuItem onSelect={onSelect}>이름 바꾸기</MenuItem>
+        <MenuItem onSelect={onSelect}>{'김서연'}에게 보내기</MenuItem>
+        <MenuItem onSelect={onSelect}>{3}명 모두 삭제</MenuItem>
+      </>
+    ),
+  },
   play: async ({ canvas }) => {
     await openWithKeyboard(canvas, /이름 바꾸기/)
-    await userEvent.keyboard('ㅅㅏㄱ')
+    await userEvent.keyboard('ㄱㅣㅁ')
+    await focused(() => item(/보내기/))
+    await userEvent.keyboard('{Home}')
+    await focused(() => item(/이름 바꾸기/))
+    // 앞에 친 글자와 이어지지 않을 만큼 기다린다.
+    await new Promise(resolve => setTimeout(resolve, 600))
+    await userEvent.keyboard('3ㅁㅕ')
     await focused(() => item(/삭제/))
     await expect(onSelect).not.toHaveBeenCalled()
   },

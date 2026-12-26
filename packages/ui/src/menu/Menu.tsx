@@ -1,5 +1,5 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu'
-import type { ReactElement, ReactNode } from 'react'
+import { Children, type ReactElement, type ReactNode } from 'react'
 import { Icon, type IconName } from '../icon/Icon'
 import { POPUP, ROW } from '../internal/popup'
 import { typedKeys } from '../internal/typed-keys'
@@ -46,9 +46,11 @@ export function Menu({ trigger, children, align = 'start' }: MenuProps): ReactEl
 }
 
 export function MenuItem({ children, onSelect, icon, shortcut, tone = 'default', disabled }: MenuItemProps): ReactElement {
+  // {name}에게 보내기는 글자 둘로 온다.
+  const texts = Children.toArray(children)
   return (
     <BaseMenu.Item
-      label={typeof children === 'string' ? typedKeys(children) : undefined}
+      label={texts.every(text => typeof text !== 'object') ? typedKeys(texts.join('')) : undefined}
       disabled={disabled}
       onClick={() => onSelect()}
       className={`${ROW} ${TONES[tone]}`}
