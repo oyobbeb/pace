@@ -19,7 +19,7 @@
     "storybook": "pnpm --filter @pace/tokens build && storybook dev --port 6006",
     "test": "pnpm --filter @pace/tokens build && vitest run",
     "build": "pnpm --filter @pace/tokens build && storybook build --quiet --disable-telemetry",
-    "test:behavior": "pnpm build && playwright test glass-off",
+    "test:behavior": "pnpm build && playwright test glass-off docs",
     "typecheck": "tsc"
   },
   "dependencies": {

@@ -28,7 +28,9 @@ export default {
     if (!tags.includes('foundation')) assertDoc(title, parameters.pace)
   },
   // afterEach는 등록한 것과 거꾸로 돌아, a11y 애드온의 axe보다 이것이 먼저다.
-  afterEach: async () => {
+  afterEach: async ({ viewMode }) => {
+    // 문서 페이지에는 Storybook이 그린 글자도 있다. 스토리는 하나씩 열 때 모두 검사한다.
+    if (viewMode === 'docs') return
     // Storybook도 움직임을 끝내 주지만 시작하기 전의 투명한 모습은 모른다. axe는 투명한 것을 말없이 건너뛴다.
     await motionEnded()
     expectNoNestedGlass()
