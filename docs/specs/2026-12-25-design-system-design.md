@@ -194,7 +194,7 @@ The wall is painted on a root element that does not scroll. There is an 8px gap 
 - Use glass only through the `glass-thin`, `glass-regular` and `glass-pane` classes. Tailwind's `backdrop-blur-*` is blocked.
 - Do not put glass inside glass. Do not make repeated elements such as list rows, cards or table cells out of glass either. At most three surfaces blur at the same time, or four when a submenu is open.
 - A highlighted row on glass makes its dim text and borders one step stronger. A row under the mouse and a row reached with the arrow keys (`data-highlighted`) must change in exactly the same way.
-- Use only one layer of fill. Stacked fills break contrast. Buttons inside a fill capsule paint their states with the opaque `bg.hover`, `bg.active` and `bg.selected`. The selection thumb of the tabs uses `bg.raised` with the plate shadow. A count badge on a state row is text only, with no background.
+- Use only one layer of fill. Stacked fills break contrast. Buttons inside a fill capsule paint their states with the opaque `bg.hover`, `bg.active` and `bg.selected`. The selection thumb of the tabs uses `bg.raised` with the plate shadow and a `border.default` edge. In dark, `bg.raised` is a little darker than the track, and without the edge the thumb looks pressed in. A count badge on a state row is text only, with no background.
 - A text field on glass is an opaque `bg.raised` with a `border.strong` border. The floating chat composer is itself the input, so its outer line is `border.strong` at 1px.
 - Do not use `text.tertiary` or blue text on thin glass. If a header needs a text field, make that header regular glass.
 - A dangerous item, such as "삭제" (Delete) in a menu, gets an opaque `status.danger.subtle` on hover instead of a translucent fill. C's contrast check already guarantees `status.danger.text` on top of it. [proposed]
@@ -273,7 +273,7 @@ Stack was on the list during research and has been removed. The app can use Tail
 | Menu and popover / dialog / content plate | Radius 12 / 20 / 12 |
 | Inner padding | Menu 4, popover 12, dialog 24, command palette 8, tab track 2 (thumb 28) |
 | Inner radius | Outer radius minus the padding. If that is less than 4, use 4 |
-| Toast, floating bar, chat composer | Height 44 (a minimum for the composer), inner padding 6 |
+| Toast, floating bar, chat composer | Height 44 (a minimum for the composer), inner padding 6. The toast has radius 22, which is a capsule on one line and does not cut into several |
 | List row / menu row / header | 40 / 32 / 56 |
 | Focus ring | 2px, 2px outer offset |
 | UI text / chat / document | 14/20, 16/26, 17/30 |
@@ -344,6 +344,8 @@ The MVP only syncs variables. [decided]
 | 2. Checks | Button and Menu, all the checks in section 9 | One violation is put in on purpose for each row of the table in section 9, and all are caught |
 | 3. Components | The other 18 | All have a story, a keyboard table and screenshots. Once a person has checked accessibility, the component moves to `ready` |
 | 4. Figma | The plugin | One color changed in a real Figma file arrives as a PR, and importing again changes no values |
+
+Stages 0 to 2 are done. The components of stage 3 were built on 2026-12-26 and wait for the [accessibility review](../accessibility-review.md).
 
 There is a reason for choosing Button and Menu in stage 2. Button is used the most. Menu goes through glass, portals, arrow keys, color overrides in state rows and a dangerous item all at once. If these two pass, few new problems should come up in the other 18.
 

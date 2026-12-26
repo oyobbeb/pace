@@ -137,7 +137,7 @@ A Hangul name shows its last two syllables, or only the last one when it has two
 
 **Files:** `src/checkbox/`, `src/switch/`
 
-**Produces:** both take `{ label: string, labelHidden?: boolean, checked?, defaultChecked?, onCheckedChange?: (checked: boolean) => void, disabled?, name? }`. Checkbox also takes `indeterminate?: boolean`. Without `labelHidden`, the label is drawn to the right and can be pressed
+**Produces:** both take `{ label: string, labelHidden?: boolean, checked?, defaultChecked?, onCheckedChange?: (checked: boolean) => void, disabled?, name?, required? }`, and pass `ref`, `id`, `onBlur` and `aria-describedby` on to the element that takes the focus. Checkbox also takes `indeterminate?: boolean` and `value?: string`. Without `labelHidden`, the label is drawn to the right and can be pressed
 
 - [ ] **Step 1: Write the stories.** Space toggles. Pressing the label toggles. `indeterminate` gives `aria-checked="mixed"`. A disabled one does not change. With `labelHidden`, `getByRole('checkbox', { name: '모두 선택' })` still finds it. The element with the role is at least 24×24px, even though the box looks smaller.
 - [ ] **Step 2: Build.** Unchecked is `bg-raised` with `border-strong`. Checked is `bg-checked` with `text-on-checked`. The knob of the switch is painted with `bg-current` and has a transparent border, so on and off differ by position in forced colors too.
@@ -147,7 +147,7 @@ A Hangul name shows its last two syllables, or only the last one when it has two
 
 **Files:** `src/select/`
 
-**Produces:** `Select<Value extends string>({ items: { value: Value, label: string, icon?: IconName, disabled?: boolean }[], value?, defaultValue?, onValueChange?: (value: Value) => void, placeholder?: string, size?, disabled?, name?, 'aria-label'?: string })`
+**Produces:** `Select<Value extends string>({ items: { value: Value, label: string, icon?: IconName, disabled?: boolean }[], value?, defaultValue?, onValueChange?: (value: Value) => void, placeholder?: string, size?, onBlur?: () => void })`. The rest of a button's props go to the element that takes the focus. `required` is `aria-required` only
 
 - [ ] **Step 1: Write the stories.** Enter, Space and ↓ open the list, and the current value is highlighted. The arrow keys, Home and End move. Typing `ㅂ`, `ㅏ`, `ㄱ` one key at a time jumps to `박지훈`, because a Hangul keyboard sends one letter per key where nothing can be typed into. Enter picks and closes, Esc closes without changing anything, and both return the focus. Inside a `Field`, `getByRole('combobox', { name: '담당자' })` finds it.
 - [ ] **Step 2: Write the size stories.** A 300-letter option leaves the box as wide as its container, and the arrow stays inside. 60 options scroll inside the window. The list is at least as wide as the box.
@@ -174,7 +174,7 @@ A Hangul name shows its last two syllables, or only the last one when it has two
 
 **Files:** `src/toast/`
 
-**Produces:** `ToastProvider({ children })` around the app, and `useToast(): { show(toast: { message: string, tone?: 'neutral' | 'success' | 'danger', action?: { label: string, onSelect: () => void } }): void }`
+**Produces:** `ToastProvider({ children })` around the app, and `useToast(): { show(toast: { message: string, tone?: 'neutral' | 'success' | 'danger', action?: { label: string, onSelect: () => void } }): () => void }`. `show` returns a function that closes that toast
 
 - [ ] **Step 1: Write the stories.** A toast is announced to screen readers, and a `danger` one interrupts. F6 moves the focus to it and back. The action runs once and closes it. The third toast hides the oldest one.
 - [ ] **Step 2: Write the timing test** with fake timers: gone after 5s, after 10s with an action, never for `danger`. The clock stops while the pointer or the focus is on it.
@@ -186,7 +186,7 @@ A Hangul name shows its last two syllables, or only the last one when it has two
 
 **Files:** `src/tabs/`
 
-**Produces:** `Tabs({ value?, defaultValue?, onValueChange?: (value: string) => void, children })`, `TabList({ label: string, children })`, `Tab({ value: string, children, disabled? })`, `TabPanel({ value: string, children })`
+**Produces:** `Tabs<Value extends string>({ value?, defaultValue?, onValueChange?: (value: Value) => void, children })`, `TabList({ label: string, children })`, `Tab({ value: string, children, disabled? })`, `TabPanel({ value: string, children })`
 
 - [ ] **Step 1: Write the stories.** ←, →, Home and End move and switch at once, and → on the last tab goes to the first. Tab goes from the list into the panel. A disabled tab is never chosen. A list wider than its container scrolls sideways and keeps the chosen tab in view.
 - [ ] **Step 2: Write the glass story.** The list on `glass-thin`: the focus ring is `--glass-focus-ring-thin`. This is the first component that draws that color.
@@ -209,5 +209,8 @@ A Hangul name shows its last two syllables, or only the last one when it has two
 | A search box, a command palette, a date picker, Combobox | The app shell design, which owns them |
 | `loading` on Button, a confirm dialog with `role="alertdialog"` | The first screen that needs one |
 | A shared delay for neighboring tooltips | The first toolbar |
+| `error` and `description` on Checkbox and Switch. `Field` refuses to wrap them, because it would replace their name | The first consent box or settings page |
+| `open` and `side` on Menu | The first menu that opens from something other than its button |
+| Keeping the focus on a Button that becomes disabled during a save | Together with `loading` |
 | A border color check in `expectRowInk` | A bordered control is first drawn inside a row on glass |
 | Finding a line missing from the `Makefile` in `check-violations` | It has never happened |

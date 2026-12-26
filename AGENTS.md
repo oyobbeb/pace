@@ -8,7 +8,7 @@
 - `make check-violations`: feeds in a violation fixture for each rule (`packages/ui/fixtures/`) and confirms that the check catches it for the right reason. When you add a rule, add a violation fixture too
 - `pnpm --filter @pace/ui exec playwright install --only-shell chromium webkit`: the browsers that the checks above use. Install them once at the start and again after a Playwright version bump
 - `pnpm --filter @pace/ui test`: runs the stories in light and dark, in Chromium and WebKit
-- `pnpm --filter @pace/ui test:behavior`: builds Storybook and checks in both browsers that glass turns off when it should
+- `pnpm --filter @pace/ui test:behavior`: builds Storybook and checks in both browsers what a story cannot: glass turning off, forced colors, a real mouse, timers, composed Hangul, and that the docs pages show no errors
 - `pnpm --filter @pace/ui storybook`: serves the stories at http://localhost:6006. It does not open a window
 - `make screenshots-check`: compares every story in light and dark with its baseline image. Needs Docker. If Docker is off, do not start it yourself. Tell the user
 - `make screenshots`: retakes the baseline images. Look at the changed images and put them in the same commit. Do not commit images taken directly on a Mac, because the text renders differently
@@ -26,16 +26,22 @@
 - Component props have no `className` or `style`
 - Apps import only from `@pace/ui/name`. Do not import by file path from `packages/ui`
 - Contrast is 4.5:1 for text and 3:1 for icons, control borders and focus rings. Anything you can press is at least 24×24px
-- Controls that are recognized only by their border (TextField, Checkbox, Select) use `border-strong`. A secondary button is recognized by its text, so `border-default` (about 1.7:1) is fine
+- Controls that are recognized only by their border (TextField, Checkbox, Select) use `border-strong`, and `border-invalid` when they are wrong. `border-danger` is too weak for a control. A secondary button is recognized by its text, so `border-default` (about 1.7:1) is fine
 - Text that contains Hangul is at least 12px. Font weights are 400, 500 and 600 only. Line breaking is `keep-all`
+- Tell states apart by shape, because forced colors remove backgrounds and shadows. A disabled input has a dashed border, and a surface without a border gets `border border-transparent`
+- For motion and contrast settings use `reduce-motion:` and `more-contrast:`. Tailwind's own `motion-reduce:` and `contrast-more:` do not know what the desktop shell reports
+- Where a list finds items by typing, pass Base UI `label={typedKeys(name)}`. A Hangul keyboard sends one letter per key there
+- Call `onValueChange` only when a person really changed the value. Base UI also calls it for the same value, and when it picks a fallback by itself
+- A form control that Base UI draws keeps its value with `useFormValue`, or a form reset changes what is sent but not what is shown. `required` is `aria-required` only. The app decides what is wrong and says it with the `error` of `Field`
 - The oldest supported browsers are Safari 16.4, Chrome 111 and Firefox 128. The desktop app needs macOS 13.3 or later
 - Do not change the screen code or dependency versions in `apps/web`. The app shell design will rebuild it
 
 ## Adding a component
 
-1. Write the story first. Put the documentation in `parameters.pace` and the keyboard flow in `play`. Use `packages/ui/src/menu/` as the model
-2. Build the component, add it to `exports` in `packages/ui/package.json` and to the list in `src/exports.test-d.ts`, then run `make check-ui`
-3. Take the baseline images with `make screenshots` and commit them together
+1. Write the story first. Put the documentation in `parameters.pace` and the keyboard flow in `play`. Use `packages/ui/src/menu/` as the model. If the folder and the file have different names (`text-field/TextField`), set `title` in the story
+2. Build the component, add it to `exports` in `packages/ui/package.json` and to the list in `src/exports.test-d.ts`, then run `make check-ui`. Shared looks are in `src/internal/`: `POPUP` and `ROW`, `CONTROL`, the button look, the category colors
+3. Add it to `src/foundations/Overview.stories.tsx` and to `docs/accessibility-review.md`. If it is glass, add it to `surfaces` in `tests/glass-off.spec.ts`
+4. Take the baseline images with `make screenshots` and commit them together
 
 ## Retiring a component
 
@@ -61,10 +67,11 @@ A person checks these before a component moves to `ready`.
 
 - Use GitButler (`but`). Push and open pull requests only when asked
 - Write commit messages in English: `type(scope): summary`, with a body that explains in detail what changed and why
-- Write docs in English. The product UI and its sample text stay Korean. Korean code comments may stay until the file is next touched
+- Write docs in English. The product UI and its sample text stay Korean. Code comments, test names and the Storybook docs in `parameters.pace` are Korean, as in the rest of the code
 - Do not commit `packages/tokens/generated/`, `.superpowers/`, `research_notes/` or `reports/`
 
 ## Where to read
 
 - Design: `docs/specs/2026-12-25-design-system-design.md`
+- What a person still has to check, and the known gaps: `docs/accessibility-review.md`
 - Glass: where it is used and why is in section 7 of the same document. The values and rules are in `effect.*.json` and `rules.json` in `packages/tokens/src/`

@@ -15,7 +15,7 @@ PACE is a self-hosted collaboration tool for teams. It is meant to connect conve
 | Handoff demo | Turn a message into a task, check the assignee's time off against the due date, reassign it. Changes are stored in PostgreSQL | One sample user in one sample workspace. No way to complete or delete a task, or to edit a document |
 | macOS app | A native window around the same UI, connected to the local demo server | Signing for distribution, connecting to any other server |
 | Server | The database schema, its constraint tests, and the single write path every change goes through | Sign-in, permissions, GraphQL, live sync, the background worker |
-| Design system | Design tokens, automated checks, `Button` and `Menu` | 18 more components, the Figma plugin, and an app that uses it. The demo UI is an older prototype with its own styles |
+| Design system | Design tokens, automated checks and 20 components | The accessibility review by a person, the Figma plugin, and an app that uses it. The demo UI is an older prototype with its own styles |
 
 ## Quick start
 
@@ -170,7 +170,17 @@ The dependency direction is tokens ← UI ← apps, and lint enforces it. The [d
 
 **Tokens.** The source is JSON in the DTCG (Design Tokens Community Group) format, in `packages/tokens/src/`, with light and dark files for color and effects. `build.mjs` turns it into CSS variables, glass classes and a Tailwind theme that removes Tailwind's default colors, text sizes, radii and shadows. The output in `packages/tokens/generated/` is not committed. `pnpm install` creates it. After you edit a source file, rebuild with `pnpm --filter @pace/tokens build`.
 
-**Components.** `packages/ui` builds on Base UI for behavior and Tailwind for styling. Each component has its own import path, such as `@pace/ui/button`, and is used as TypeScript source with no build step. Components take no `className` or `style`, so apps cannot repaint them. `Button` and `Menu` exist so far, both marked `experimental`.
+**Components.** `packages/ui` builds on Base UI for behavior and Tailwind for styling. Each component has its own import path, such as `@pace/ui/button`, and is used as TypeScript source with no build step. Components take no `className` or `style`, so apps cannot repaint them. There are 20:
+
+| For | Components |
+|---|---|
+| Pressing | Button, IconButton, Menu |
+| Typing and choosing | Field, TextField, Textarea, Select, Checkbox, Switch |
+| Opening something | Popover, Dialog, Toast, Tooltip |
+| Moving between views | Tabs |
+| Showing | Avatar, Badge, Icon, Kbd, Spinner, Skeleton |
+
+All are marked `experimental` until a person has gone through the [accessibility review](docs/accessibility-review.md). The story `Foundations/Overview` shows them on one page.
 
 **Storybook.** A component's story file is its documentation, its test and its screenshot. It must say what the component is for, when not to use it and which keys work, or the tests fail.
 
@@ -204,7 +214,7 @@ Then run `make check`. All browsers run headless, so no window opens.
 |---|---|---|---|
 | `make check` | `check-server`, `check-ui` and `check-violations` together | yes | as separate jobs |
 | `make check-server` | Go formatting, `go vet` and Go tests against a real database: retries, locking and sequence order, the demo API | yes | yes |
-| `make check-ui` | Token tests and contrast, lint, raw values, types, all stories in Chromium and WebKit in light and dark (accessibility, keyboard, text size), and glass turning solid | no | yes |
+| `make check-ui` | Token tests and contrast, lint, raw values, types, all stories in Chromium and WebKit in light and dark (accessibility, keyboard, text size), glass turning solid, and what needs a real mouse or a clock | no | yes |
 | `make check-violations` | Breaks each design system rule on purpose and confirms that the right check catches it | no | yes |
 | `make screenshots-check` | Compares every story with its baseline image | yes | yes |
 | `make migrate` | The 17 constraint tests, after applying migrations | yes | yes |
@@ -232,12 +242,13 @@ Then run `make check`. All browsers run headless, so no window opens.
 7. Revoking access
 8. Recovery: lost connections, expired worker leases, stale sync cursors
 
-**Design system.** Next are the remaining 18 components and a Figma plugin that syncs color and size tokens both ways. After that comes a new app shell, which replaces the prototype in `apps/web`.
+**Design system.** The 20 components are built. Next are their accessibility review, and a Figma plugin that syncs color and size tokens both ways. After that comes a new app shell, which replaces the prototype in `apps/web`.
 
 ## Read more
 
 - [Design system design](docs/specs/2026-12-25-design-system-design.md): goals, token structure, glass, component rules, checks and open questions
-- [Implementation plan](docs/plans/2026-12-25-design-system-foundation.md) for the tokens, the checks, `Button` and `Menu`
+- Implementation plans: [the tokens, the checks, `Button` and `Menu`](docs/plans/2026-12-25-design-system-foundation.md), and [the other 18 components](docs/plans/2026-12-26-design-system-components.md)
+- [Accessibility review](docs/accessibility-review.md): what a person still has to check in each component, and the known gaps
 - [AGENTS.md](AGENTS.md): working rules for people and coding agents, including how to add or retire a component
 
 ## License
