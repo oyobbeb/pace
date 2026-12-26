@@ -37,3 +37,22 @@ jobs:
       - run: pnpm --filter @pace/ui exec playwright install --with-deps --only-shell chromium webkit
       - run: make check-ui
       - run: make check-violations
+
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # 브라우저는 컨테이너 안에 있다. 러너에는 받지 않는다.
+      - run: make screenshots-check
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshots
+          path: packages/ui/test-results/
