@@ -4,10 +4,15 @@
   "type": "module",
   "exports": {
     "./styles.css": "./src/styles.css",
+    "./avatar": "./src/avatar/Avatar.tsx",
+    "./badge": "./src/badge/Badge.tsx",
     "./button": "./src/button/Button.tsx",
     "./icon": "./src/icon/Icon.tsx",
     "./icon-button": "./src/icon-button/IconButton.tsx",
+    "./kbd": "./src/kbd/Kbd.tsx",
     "./menu": "./src/menu/Menu.tsx",
+    "./skeleton": "./src/skeleton/Skeleton.tsx",
+    "./spinner": "./src/spinner/Spinner.tsx",
     "./tooltip": "./src/tooltip/Tooltip.tsx"
   },
   "scripts": {

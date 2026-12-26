@@ -2,10 +2,15 @@ import type { JSXElementConstructor } from 'react'
 
 /** package.json의 exports에 있는 컴포넌트 모두. exports.test.mjs가 빠진 것이 없는지 본다. */
 type Modules = {
+  './avatar': typeof import('./avatar/Avatar')
+  './badge': typeof import('./badge/Badge')
   './button': typeof import('./button/Button')
   './icon': typeof import('./icon/Icon')
   './icon-button': typeof import('./icon-button/IconButton')
+  './kbd': typeof import('./kbd/Kbd')
   './menu': typeof import('./menu/Menu')
+  './skeleton': typeof import('./skeleton/Skeleton')
+  './spinner': typeof import('./spinner/Spinner')
   './tooltip': typeof import('./tooltip/Tooltip')
 }
 

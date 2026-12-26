@@ -105,6 +105,15 @@ test('강제 색이면 툴팁에 보이는 테두리가 있다', async ({ page, 
   await expectVisibleEdge(page.locator('.rounded-tooltip'), 'border')
 })
 
+test('강제 색이면 배지와 Skeleton에도 보이는 테두리가 있다', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', webkitKeepsColors)
+  for (const [story, element] of [['badge--variants', '.bg-success-subtle'], ['skeleton--shapes', '.bg-active']] as const) {
+    await openStory(page, story, 'light')
+    await forceColors(page)
+    await expectVisibleEdge(page.locator(element).first(), 'border')
+  }
+})
+
 test('강제 색이면 마우스로 고른 행에도 보이는 표시가 있다', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', webkitKeepsColors)
   await openStory(page, 'menu--escape', 'light')

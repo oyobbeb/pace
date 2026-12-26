@@ -104,12 +104,13 @@ The spec does not mention these, but users are likely to run into them. The task
 |---|---|---|
 | `김서연` | `서` | `서연` |
 | `이준` | `준` | `준` |
+| `남궁민수` | `민` | `민수` |
 | `John Smith` | `J` | `JS` |
 | `민` | `민` | `민` |
 | `🙂 Kim` | `🙂` | `🙂K` |
 | blank | the `user` icon | the `user` icon |
 
-A Hangul name loses its first syllable, unless it has only one. The rest of the rule follows from the table. Count by grapheme with `Intl.Segmenter`. Every supported browser has it.
+A Hangul name shows its last two syllables, or only the last one when it has two. The rest of the rule follows from the table. Count by grapheme with `Intl.Segmenter`. Every supported browser has it.
 
 - [ ] **Step 2: Build Avatar.** The color is one of the eight category colors, picked from the name, so the same person always gets the same one. A broken image falls back to the initials. Text inside is at least 12px.
 - [ ] **Step 3: Build the other four.** Badge uses the opaque `*-subtle` backgrounds, so it is also safe on glass. Kbd uses `text-micro`, the only place besides numbers where 11px is allowed. Under `reduce-motion:`, Spinner fades instead of turning and Skeleton stands still.
