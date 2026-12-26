@@ -1,4 +1,6 @@
+import { Menu } from '@base-ui/react/menu'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useEffect, useState } from 'react'
 import { expect, fn, userEvent } from 'storybook/test'
 import { expectRowInk } from '../.storybook/assertions'
 import type { PaceDoc } from '../.storybook/doc'
@@ -41,6 +43,21 @@ export const SmallTargets: Story = {
 export const FaintInDark: Story = {
   parameters: documented,
   render: () => <p className="bg-checked text-on-accent">저장</p>,
+}
+
+function Appearing() {
+  const [starting, setStarting] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setStarting(false), 100)
+    return () => clearTimeout(timer)
+  }, [])
+  return <p className="appear" data-starting-style={starting ? '' : undefined} style={{ color: 'var(--text-disabled)' }}>저장</p>
+}
+
+/** 아직 투명할 때 재면 axe가 이 글자를 건너뛴다. */
+export const FaintOnceVisible: Story = {
+  parameters: documented,
+  render: () => <Appearing />,
 }
 
 export const SmallHangul: Story = {
@@ -100,9 +117,28 @@ export const PaneInThin: Story = {
   render: () => nested('glass-thin', 'glass-pane'),
 }
 
+/** 떠 있는 것은 스토리 밖, 문서의 끝에 붙는다. */
+export const NestedInPortal: Story = {
+  parameters: documented,
+  render: () => (
+    <Menu.Root open>
+      <Menu.Portal>
+        <Menu.Positioner>
+          <Menu.Popup className="glass-regular"><div className="glass-thin">저장</div></Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  ),
+}
+
 export const GlassWithoutEdge: Story = {
   parameters: documented,
   render: () => <div className="glass-regular" style={{ outlineStyle: 'none' }}>저장</div>,
+}
+
+export const GlassWithZeroEdge: Story = {
+  parameters: documented,
+  render: () => <div className="glass-regular" style={{ outlineWidth: 0 }}>저장</div>,
 }
 
 export const Undocumented: Story = {

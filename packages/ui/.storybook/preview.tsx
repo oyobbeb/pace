@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react-vite'
 import { configure } from 'storybook/test'
-import { expectGlassEdges, expectNoNestedGlass, expectReadableType } from './assertions'
+import { expectGlassEdges, expectNoNestedGlass, expectReadableType, motionEnded } from './assertions'
 import { assertDoc } from './doc'
 import { DocContainer, DocPage } from './DocPage'
 import './preview.css'
@@ -27,7 +27,10 @@ export default {
   beforeEach: ({ title, tags, parameters }) => {
     if (!tags.includes('foundation')) assertDoc(title, parameters.pace)
   },
-  afterEach: () => {
+  // afterEach는 등록한 것과 거꾸로 돌아, a11y 애드온의 axe보다 이것이 먼저다.
+  afterEach: async () => {
+    // Storybook도 움직임을 끝내 주지만 시작하기 전의 투명한 모습은 모른다. axe는 투명한 것을 말없이 건너뛴다.
+    await motionEnded()
     expectNoNestedGlass()
     expectGlassEdges()
     expectReadableType()

@@ -3,11 +3,12 @@ import { dirname, join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { built, openStory } from './open-story'
 
-type Entry = { id: string; type: 'story' | 'docs' }
+type Entry = { id: string; type: 'story' | 'docs'; tags?: string[] }
 
 const { entries } = JSON.parse(readFileSync(join(built, 'index.json'), 'utf8')) as { entries: Record<string, Entry> }
 const shots = Object.values(entries)
-  .filter(({ type }) => type === 'story')
+  // 다른 스토리와 똑같은 그림으로 끝나는 스토리에는 no-screenshot 태그를 단다.
+  .filter(({ type, tags }) => type === 'story' && !tags?.includes('no-screenshot'))
   .flatMap(({ id }) => (['light', 'dark'] as const).map(theme => ({ id, theme, file: `${id}-${theme}.png` })))
 
 for (const { id, theme, file } of shots) {

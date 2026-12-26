@@ -5,6 +5,23 @@
 
 @source ".";
 
+/* 데스크톱 앱에서는 셸이 macOS 설정을 속성으로 알려 준다. */
+@custom-variant reduce-motion {
+  @media (prefers-reduced-motion: reduce) { @slot; }
+  :where(:root[data-os-motion="reduce"]) & { @slot; }
+}
+
+/* 떠 있는 유리가 나타나고 사라지는 움직임. 유리 자신에 단다. 조상이 반투명해지면 유리에 뒤가 비치지 않는다. */
+@utility appear {
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms, scale 120ms;
+  &[data-starting-style], &[data-ending-style] {
+    opacity: 0;
+    scale: 0.98;
+    @variant reduce-motion { scale: none; }
+  }
+}
+
 @font-face {
   font-family: "Pretendard Variable";
   src: url("./fonts/PretendardVariable.woff2") format("woff2");

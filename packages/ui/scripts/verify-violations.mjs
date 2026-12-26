@@ -209,18 +209,23 @@ async function expectLintErrors(rule, violations) {
   }
 }
 
-/** 컴포넌트 둘을 더한 @pace/ui를 만든다. 하나는 props가 열려 있고 스토리가 없다. 하나는 props를 검사하는 목록에 없다. */
+/** 어긴 컴포넌트를 더한 @pace/ui를 만든다. 앞의 둘은 스토리가 없고, 뒤의 둘은 props를 검사하는 목록에 없거나 주석으로만 있다. */
 async function copyUi() {
   const cwd = join(temp, 'ui')
   for (const name of ['src', '.storybook', 'tsconfig.json', 'package.json']) cpSync(join(ui, name), join(cwd, name), { recursive: true })
   symlinkSync(join(ui, 'node_modules'), join(cwd, 'node_modules'))
-  cpSync(join(sources, 'open-props.tsx'), join(cwd, 'src/badge/Badge.tsx'))
+  const added = ['open-props', 'object-export']
+  for (const name of added) cpSync(join(sources, `${name}.tsx`), join(cwd, `src/${name}/${name}.tsx`))
   editJson(join(cwd, 'package.json'), ({ exports }) => {
-    exports['./badge'] = './src/badge/Badge.tsx'
-    exports['./unlisted'] = exports['./button']
+    for (const name of added) exports[`./${name}`] = `./src/${name}/${name}.tsx`
+    exports['./unlisted'] = exports['./commented-out'] = exports['./button']
   })
   const list = join(cwd, 'src/exports.test-d.ts')
-  writeFileSync(list, readFileSync(list, 'utf8').replace(/^(?=  '\.\/button': )/m, "  './badge': typeof import('./badge/Badge')\n"))
+  const lines = [
+    ...added.map(name => `  './${name}': typeof import('./${name}/${name}')\n`),
+    "  // './commented-out': typeof import('./button/Button')\n",
+  ]
+  writeFileSync(list, readFileSync(list, 'utf8').replace(/^(?=  '\.\/button': )/m, lines.join('')))
   return cwd
 }
 
@@ -264,7 +269,10 @@ const lintRun = runLint()
 const uiCopy = copyUi()
 const rows = [
   ['스토리 오류', expectStoryFails('throws', '의도한 오류')],
-  ['접근성', expectStoryFails('nameless-button', '(button-name)')],
+  ['접근성', Promise.all([
+    expectStoryFails('nameless-button', '(button-name)'),
+    expectStoryFails('faint-once-visible', '(color-contrast)'),
+  ])],
   ['누르는 크기', expectStoryFails('small-targets', '(target-size)')],
   ['다크에서만 흐린 글자', expectStoryFails('faint-in-dark', '(color-contrast)', { theme: 'dark' })],
   ['작은 한글', expectStoryFails('small-hangul', '12px보다 작은 한글: 11px "저장"')],
@@ -276,7 +284,9 @@ const rows = [
     expectStoryFails('regular-in-pane', '겹친 유리: "glass-pane" 안에 "glass-regular"'),
     expectStoryFails('pane-in-thin', '겹친 유리: "glass-thin" 안에 "glass-pane"'),
   ])],
+  ['포털 안의 겹친 유리', expectStoryFails('nested-in-portal', '겹친 유리: "glass-regular" 안에 "glass-thin"')],
   ['유리의 테두리', expectStoryFails('glass-without-edge', '테두리가 없는 유리: "glass-regular"')],
+  ['너비가 0인 유리 테두리', expectStoryFails('glass-with-zero-edge', '테두리가 없는 유리: "glass-regular"')],
   ['스토리 문서', expectStoryFails('undocumented', '빈 항목: summary')],
   ['모습', expectScreenshotsDiffer()],
   ['원시 값', expectRawValues()],
@@ -290,8 +300,11 @@ const rows = [
     'packages/ui/src/boundary.tsx': restricted('pace-web/src/App', '../../apps/web/src/App'),
     'packages/tokens/boundary.tsx': restricted('pace-web/src/App', '../../apps/web/src/App', '@pace/ui/button', '../ui/src/button/Button'),
   })],
-  ['열린 props', expectUiFails(bin('tsc'), [], ['./badge Badge: className', './badge Badge: style'])],
-  ['검사에서 빠진 컴포넌트', expectUiFails(process.execPath, ['--test', 'src/exports.test.mjs'], ['./badge: 스토리가 없다', './unlisted: exports.test-d.ts에 없다'])],
+  ['열린 props', expectUiFails(bin('tsc'), [], ['./open-props OpenProps: className', './open-props OpenProps: style'])],
+  ['객체로 묶은 컴포넌트', expectUiFails(bin('tsc'), [], ['./object-export InObject: 객체', './object-export OnFunction: 객체'])],
+  ['검사에서 빠진 컴포넌트', expectUiFails(process.execPath, ['--test', 'src/exports.test.mjs'], [
+    './open-props: 스토리가 없다', './unlisted: exports.test-d.ts에 없다', './commented-out: exports.test-d.ts에 없다',
+  ])],
   ['글자 대비', expectFaintText()],
   ['유리 위의 분류 색', expectCategoryOffGlass()],
 ]

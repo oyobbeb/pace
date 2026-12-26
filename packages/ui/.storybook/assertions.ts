@@ -1,4 +1,4 @@
-import { expect } from 'storybook/test'
+import { expect, waitFor } from 'storybook/test'
 
 /** 토큰의 색을 getComputedStyle이 돌려주는 꼴로 읽는다. */
 export function tokenColor(variable: `--${string}`) {
@@ -16,6 +16,18 @@ export async function expectRowInk(row: Element): Promise<void> {
   for (const element of faint) {
     await expect(getComputedStyle(element).color, '고른 행의 .text-tertiary는 --text-secondary 색이어야 한다').toBe(tokenColor('--text-secondary'))
   }
+}
+
+/**
+ * 나타나거나 사라지는 움직임이 끝나기를 기다린다. 그 전에는 크기와 대비를 틀리게 잰다.
+ * 끝이 없는 움직임(Spinner, Skeleton)은 기다리지 않는다.
+ */
+export async function motionEnded(): Promise<void> {
+  // Base UI는 투명한 첫 모습을 한 프레임 그린 다음에야 움직임을 시작한다.
+  await waitFor(() => expect(document.querySelector('[data-starting-style]')).toBeNull())
+  const ending = document.getAnimations().filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity)
+  // 도중에 사라진 것은 finished가 실패로 끝난다.
+  await Promise.allSettled(ending.map(({ finished }) => finished))
 }
 
 const glass = ':is(.glass-thin, .glass-regular, .glass-pane)'

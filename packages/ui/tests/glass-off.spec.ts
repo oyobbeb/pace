@@ -64,6 +64,24 @@ for (const theme of themes) {
   })
 }
 
+const motions: [name: string, reduce: (page: Page) => Promise<unknown>, moving: string[]][] = [
+  ['기본은 메뉴가 커지면서 나타난다', async () => {}, ['opacity', 'scale']],
+  ['동작 줄이기면 메뉴의 투명도만 바뀐다', page => page.emulateMedia({ reducedMotion: 'reduce' }), ['opacity']],
+  ['macOS 셸이 동작 줄이기를 알리면 메뉴의 투명도만 바뀐다', page => page.evaluate(() => (document.documentElement.dataset.osMotion = 'reduce')), ['opacity']],
+]
+
+for (const [name, reduce, moving] of motions) {
+  test(name, async ({ page }) => {
+    const popup = await openMenu(page, 'light')
+    await reduce(page)
+    const started = await popup.evaluate(menu => {
+      menu.setAttribute('data-ending-style', '')
+      return menu.getAnimations().map(animation => (animation as CSSTransition).transitionProperty)
+    })
+    expect(started.sort()).toEqual(moving)
+  })
+}
+
 test('강제 색이면 메뉴에 보이는 테두리가 있다', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', webkitKeepsColors)
   const popup = await openMenu(page, 'light')

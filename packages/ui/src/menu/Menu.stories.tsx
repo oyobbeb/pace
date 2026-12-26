@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from 'storybook/test'
-import { expectRowInk, tokenColor } from '../../.storybook/assertions'
+import { expectRowInk, motionEnded, tokenColor } from '../../.storybook/assertions'
 import type { PaceDoc } from '../../.storybook/doc'
 import { Button } from '../button/Button'
 import { Menu, MenuItem, MenuSeparator } from './Menu'
@@ -29,10 +28,10 @@ const meta = {
     trigger: <Button>더 보기</Button>,
     children: (
       <>
-        <MenuItem icon={Pencil} shortcut="F2" onSelect={onSelect}>이름 바꾸기</MenuItem>
-        <MenuItem icon={Copy} shortcut="⌘D" onSelect={onSelect}>복제</MenuItem>
+        <MenuItem icon="pencil" shortcut="F2" onSelect={onSelect}>이름 바꾸기</MenuItem>
+        <MenuItem icon="copy" shortcut="⌘D" onSelect={onSelect}>복제</MenuItem>
         <MenuSeparator />
-        <MenuItem icon={Trash2} shortcut="⌫" tone="danger" onSelect={onSelect}>삭제</MenuItem>
+        <MenuItem icon="trash-2" shortcut="⌫" tone="danger" onSelect={onSelect}>삭제</MenuItem>
       </>
     ),
   },
@@ -52,6 +51,7 @@ async function openWithKeyboard(canvas: Canvas, first: string | RegExp) {
   canvas.getByRole('button', { name: '더 보기' }).focus()
   await userEvent.keyboard('{Enter}')
   await focused(() => item(first))
+  await motionEnded()
 }
 
 async function expectClosed(canvas: Canvas) {
@@ -78,7 +78,10 @@ export const Pointer: Story = {
     await userEvent.click(canvas.getByRole('button', { name: '더 보기' }))
     // 마우스로 열면 초점이 popup에 온다. 그때 보이는 윤곽선은 브라우저 기본 링(auto)이 아니라 유리의 것이어야 한다.
     await focused(() => screen.getByRole('menu'))
-    await expect(getComputedStyle(screen.getByRole('menu')).outlineStyle).toBe('solid')
+    const { outlineStyle, transitionProperty } = getComputedStyle(screen.getByRole('menu'))
+    await expect(outlineStyle).toBe('solid')
+    // 유리의 blur까지 움직이면 프레임마다 뒤를 다시 흐려야 한다.
+    await expect(transitionProperty).toBe('opacity, scale')
     // WebKit에서 Base UI는 움직인 거리가 0인 이벤트를 무시한다. userEvent.hover가 만드는 이벤트가 그렇다.
     await fireEvent.mouseMove(item(/복제/), { movementY: 1 })
     await waitFor(() => expect(item(/복제/)).toHaveAttribute('data-highlighted'))
@@ -111,9 +114,9 @@ export const DisabledItem: Story = {
   args: {
     children: (
       <>
-        <MenuItem icon={Pencil} shortcut="F2" onSelect={onSelect}>이름 바꾸기</MenuItem>
-        <MenuItem icon={Copy} shortcut="⌘D" disabled onSelect={onSelect}>복제</MenuItem>
-        <MenuItem icon={Trash2} shortcut="⌫" tone="danger" disabled onSelect={onSelect}>삭제</MenuItem>
+        <MenuItem icon="pencil" shortcut="F2" onSelect={onSelect}>이름 바꾸기</MenuItem>
+        <MenuItem icon="copy" shortcut="⌘D" disabled onSelect={onSelect}>복제</MenuItem>
+        <MenuItem icon="trash-2" shortcut="⌫" tone="danger" disabled onSelect={onSelect}>삭제</MenuItem>
       </>
     ),
   },
@@ -150,8 +153,8 @@ export const LongLabel: Story = {
   args: {
     children: (
       <>
-        <MenuItem icon={Pencil} shortcut="F2" onSelect={onSelect}>이름 바꾸기</MenuItem>
-        <MenuItem icon={Copy} shortcut="⌘D" onSelect={onSelect}>
+        <MenuItem icon="pencil" shortcut="F2" onSelect={onSelect}>이름 바꾸기</MenuItem>
+        <MenuItem icon="copy" shortcut="⌘D" onSelect={onSelect}>
           <span className="block" style={{ width: 160 }}>지난 분기에 만든 휴가 신청서를 모두 새 양식으로 옮겨서 복제</span>
         </MenuItem>
         <MenuItem shortcut="⌘L" onSelect={onSelect}>{LONG_URL}</MenuItem>
@@ -211,6 +214,7 @@ export const GlassOverContent: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: '더 보기' }))
     await focused(() => screen.getByRole('menu'))
+    await motionEnded()
     const popup = screen.getByRole('menu').getBoundingClientRect()
     const content = canvas.getByRole('list', { hidden: true }).getBoundingClientRect()
     await expect(popup.top).toBeLessThan(content.top)

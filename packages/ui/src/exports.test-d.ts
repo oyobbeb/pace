@@ -3,6 +3,7 @@ import type { JSXElementConstructor } from 'react'
 /** package.json의 exports에 있는 컴포넌트 모두. exports.test.mjs가 빠진 것이 없는지 본다. */
 type Modules = {
   './button': typeof import('./button/Button')
+  './icon': typeof import('./icon/Icon')
   './menu': typeof import('./menu/Menu')
 }
 
@@ -16,6 +17,15 @@ type Accepting<Prop extends string> = {
   }[keyof Modules[Path]]
 }[keyof Modules]
 
+/** 그냥 함수가 아닌 것의 이름. Tabs.List처럼 객체에 담거나 함수에 매달면 위의 검사가 그 안을 보지 못한다. */
+type Compound = {
+  [Path in keyof Modules]: {
+    [Name in keyof Modules[Path]]: [keyof Modules[Path][Name]] extends [never] ? never : `${Path} ${Name & string}: 객체`
+  }[keyof Modules[Path]]
+}
+
 // 타입 검사가 여기서 멈추면, 오류에 나온 컴포넌트의 props에서 그 이름을 뺀다.
 void (null as unknown as Accepting<'className'> satisfies never)
 void (null as unknown as Accepting<'style'> satisfies never)
+// 여기서 멈추면, 오류에 나온 것을 풀어 TabList처럼 저마다 이름을 붙여 내놓는다.
+void (null as unknown as Compound[keyof Modules] satisfies never)
