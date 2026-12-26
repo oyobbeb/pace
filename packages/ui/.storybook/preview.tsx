@@ -1,8 +1,12 @@
 import type { Preview } from '@storybook/react-vite'
+import { configure } from 'storybook/test'
 import { expectGlassEdges, expectNoNestedGlass, expectReadableType } from './assertions'
 import { assertDoc } from './doc'
 import { DocContainer, DocPage } from './DocPage'
 import './preview.css'
+
+// 기본값은 1초다. Base UI는 화면 프레임을 기다렸다가 닫힌 메뉴를 지우는데, CI의 WebKit에서는 그 프레임이 1초 넘게 밀리기도 한다.
+configure({ asyncUtilTimeout: 5000 })
 
 export default {
   tags: ['autodocs'],
