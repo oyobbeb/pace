@@ -51,6 +51,9 @@ const TAILWIND = {
   ],
 }
 
+/** 그림자만 따로 쓰는 클래스. 값이 아니라 변수에 이어야 대비 증가에서 안쪽 빛이 빠진다. */
+const SHADOWS = ['plate', 'dialog']
+
 export class TokenError extends Error {
   name = 'TokenError'
 }
@@ -358,6 +361,7 @@ function tailwindCss({ colors, sizes, texts, glassRules }) {
       ...connect('color', colors.light.filter(token => !token.name.startsWith('base.'))),
       ...connect('size', sizes),
       ...connect('text', texts),
+      ...SHADOWS.map(name => `--shadow-${name}: var(--glass-${name}-shadow)`),
     ]),
   ].join('\n') + '\n'
 }

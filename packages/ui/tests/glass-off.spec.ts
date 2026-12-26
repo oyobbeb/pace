@@ -98,6 +98,13 @@ test('강제 색이면 테두리가 투명한 버튼에도 보이는 테두리�
   }
 })
 
+test('강제 색이면 툴팁에 보이는 테두리가 있다', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', webkitKeepsColors)
+  await openStory(page, 'tooltip--pointer', 'light')
+  await forceColors(page)
+  await expectVisibleEdge(page.locator('.rounded-tooltip'), 'border')
+})
+
 test('강제 색이면 마우스로 고른 행에도 보이는 표시가 있다', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', webkitKeepsColors)
   await openStory(page, 'menu--escape', 'light')

@@ -134,7 +134,7 @@ async function expectScreenshotsDiffer() {
   const compare = async (name, { storybook = built, baselines = name, args = [] } = {}) => {
     const result = await run(
       bin('playwright'),
-      ['test', 'screenshots', '-g', stories.join('|'), '--reporter=json', '--output', join(temp, 'results', name), ...args],
+      ['test', 'screenshots', '-g', ` (${stories.join('|')}) `, '--reporter=json', '--output', join(temp, 'results', name), ...args],
       { cwd: ui, env: { PACE_STORYBOOK_DIR: storybook, PACE_SCREENSHOTS_DIR: join(temp, baselines) } },
     )
     const specsIn = ({ specs = [], suites = [] }) => [...specs, ...suites.flatMap(specsIn)]

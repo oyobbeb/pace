@@ -88,6 +88,8 @@ test('토큰 종류마다 정한 Tailwind 이름으로 잇는다', () => {
     '--spacing-header: 56px;',
     '--container-document-measure-wide: 832px;',
     '--radius-menu-item: 8px;',
+    '--shadow-plate: var(--glass-plate-shadow);',
+    '--shadow-dialog: var(--glass-dialog-shadow);',
   ]) assert.ok(css.includes(`  ${line}\n`), line)
 })
 test('셸 모드의 창 바탕은 유리를 끄는 규칙보다 약하다', () => {

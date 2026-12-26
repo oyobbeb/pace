@@ -11,7 +11,7 @@
   :where(:root[data-os-motion="reduce"]) & { @slot; }
 }
 
-/* 떠 있는 유리가 나타나고 사라지는 움직임. 유리 자신에 단다. 조상이 반투명해지면 유리에 뒤가 비치지 않는다. */
+/* 떠 있는 것이 나타나고 사라지는 움직임. 떠 있는 요소 자신에 단다. 조상이 반투명해지면 유리에 뒤가 비치지 않는다. */
 @utility appear {
   transform-origin: var(--transform-origin);
   transition: opacity 120ms, scale 120ms;

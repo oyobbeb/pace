@@ -4,7 +4,9 @@ import type { JSXElementConstructor } from 'react'
 type Modules = {
   './button': typeof import('./button/Button')
   './icon': typeof import('./icon/Icon')
+  './icon-button': typeof import('./icon-button/IconButton')
   './menu': typeof import('./menu/Menu')
+  './tooltip': typeof import('./tooltip/Tooltip')
 }
 
 type KeysOf<Props> = Props extends unknown ? keyof Props : never
