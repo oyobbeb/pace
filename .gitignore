@@ -29,3 +29,5 @@ desktop/dist/
 
 # 에이전트 작업 기록
 .superpowers/
+reports/
+research_notes/

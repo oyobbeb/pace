@@ -4,7 +4,7 @@
 하나의 워크스페이스 위에서 연결되는 셀프호스트 협업 제품.
 
 > 내부 작업 코드네임이다. 공개 제품명은 아직 정하지 않았다.
-> 라이선스도 아직 적용하지 않았다 ([ADR-0003](../architecture-visualization/docs/adr/0003-permissive-open-source-distribution.md) 은 Apache-2.0 을 제안 중이며 `Proposed` 상태다).
+> 라이선스는 [Apache-2.0](LICENSE)이다. 함께 담은 글꼴 Pretendard는 [SIL OFL 1.1](apps/web/public/licenses/Pretendard.txt)을 따른다.
 
 로컬 데모에서 대화의 메시지를 일감으로 만들고, 담당자의 휴가와 마감일을 확인해 인계할 수 있다.
 일감을 열면 원문과 연결 문서를 다시 볼 수 있다. 시연용 팀과 실제 변경 사항은 PostgreSQL에 저장된다.
