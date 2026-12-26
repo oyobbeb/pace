@@ -13,7 +13,7 @@ const BACKGROUNDS = [
   'bg-success-hover', 'bg-warning-hover', 'bg-danger-hover', 'bg-info-hover',
 ]
 const BORDERS = [
-  'border-subtle', 'border-default', 'border-strong',
+  'border-subtle', 'border-default', 'border-strong', 'border-invalid',
   'border-success', 'border-warning', 'border-danger', 'border-info',
 ]
 const TEXTS = ['text-primary', 'text-secondary', 'text-tertiary', 'text-accent']

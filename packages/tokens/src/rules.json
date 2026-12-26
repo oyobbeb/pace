@@ -182,6 +182,10 @@
     ["border.strong", "bg.hover", 3],
     ["border.strong", "bg.active", 3],
     ["border.strong", "bg.selected", 3],
+    ["border.invalid", "bg.canvas", 3],
+    ["border.invalid", "bg.panel", 3],
+    ["border.invalid", "bg.sidebar", 3],
+    ["border.invalid", "bg.raised", 3],
     ["control.checked", "bg.canvas", 3],
     ["control.checked", "bg.panel", 3],
     ["control.checked", "bg.sidebar", 3],
@@ -262,6 +266,7 @@
           "ui": [
             "focus.ring",
             "border.strong",
+            "border.invalid",
             "control.checked"
           ]
         },
@@ -278,7 +283,8 @@
           "ui": [
             "focus.ring",
             "control.checked",
-            "glass.ink.borderOnFill"
+            "glass.ink.borderOnFill",
+            "border.invalid"
           ]
         },
         "stateOverrides": {
@@ -314,6 +320,7 @@
           "ui": [
             "focus.ring",
             "border.strong",
+            "border.invalid",
             "control.checked"
           ]
         },
@@ -330,7 +337,8 @@
           "ui": [
             "focus.ring",
             "control.checked",
-            "glass.ink.borderOnFill"
+            "glass.ink.borderOnFill",
+            "border.invalid"
           ]
         },
         "stateOverrides": {
@@ -361,7 +369,8 @@
           ],
           "ui": [
             "focus.ring",
-            "border.strong"
+            "border.strong",
+            "border.invalid"
           ]
         },
         "states": {
@@ -375,7 +384,8 @@
           ],
           "ui": [
             "focus.ring",
-            "glass.ink.borderOnFill"
+            "glass.ink.borderOnFill",
+            "border.invalid"
           ]
         },
         "stateOverrides": {

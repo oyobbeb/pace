@@ -7,19 +7,22 @@
     "./avatar": "./src/avatar/Avatar.tsx",
     "./badge": "./src/badge/Badge.tsx",
     "./button": "./src/button/Button.tsx",
+    "./field": "./src/field/Field.tsx",
     "./icon": "./src/icon/Icon.tsx",
     "./icon-button": "./src/icon-button/IconButton.tsx",
     "./kbd": "./src/kbd/Kbd.tsx",
     "./menu": "./src/menu/Menu.tsx",
     "./skeleton": "./src/skeleton/Skeleton.tsx",
     "./spinner": "./src/spinner/Spinner.tsx",
+    "./text-field": "./src/text-field/TextField.tsx",
+    "./textarea": "./src/textarea/Textarea.tsx",
     "./tooltip": "./src/tooltip/Tooltip.tsx"
   },
   "scripts": {
     "storybook": "pnpm --filter @pace/tokens build && storybook dev --port 6006",
     "test": "pnpm --filter @pace/tokens build && vitest run",
     "build": "pnpm --filter @pace/tokens build && storybook build --quiet --disable-telemetry",
-    "test:behavior": "pnpm build && playwright test glass-off docs",
+    "test:behavior": "pnpm build && playwright test glass-off docs composition",
     "typecheck": "tsc"
   },
   "dependencies": {

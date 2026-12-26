@@ -5,12 +5,15 @@ type Modules = {
   './avatar': typeof import('./avatar/Avatar')
   './badge': typeof import('./badge/Badge')
   './button': typeof import('./button/Button')
+  './field': typeof import('./field/Field')
   './icon': typeof import('./icon/Icon')
   './icon-button': typeof import('./icon-button/IconButton')
   './kbd': typeof import('./kbd/Kbd')
   './menu': typeof import('./menu/Menu')
   './skeleton': typeof import('./skeleton/Skeleton')
   './spinner': typeof import('./spinner/Spinner')
+  './text-field': typeof import('./text-field/TextField')
+  './textarea': typeof import('./textarea/Textarea')
   './tooltip': typeof import('./tooltip/Tooltip')
 }
 

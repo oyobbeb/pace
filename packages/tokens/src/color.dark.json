@@ -45,6 +45,10 @@
     "strong": {
       "$type": "color",
       "$value": "{base.neutral.9}"
+    },
+    "invalid": {
+      "$type": "color",
+      "$value": "{base.danger.11}"
     }
   },
   "text": {
