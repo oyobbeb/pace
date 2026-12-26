@@ -1,14 +1,12 @@
 # Design system foundation (stages 0 to 2) implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Generate CSS from the token sources, and finish Button and Menu with CI already catching rule violations.
 
 **Architecture:** The root pnpm workspace holds `packages/tokens` (DTCG JSON → CSS) and `packages/ui` (React components on top of Base UI). Components use only the CSS variables that the tokens produce. One story serves as the documentation, the test and the screenshot target. The current `web/` is only moved to `apps/web/`.
 
 **Tech Stack:** Node 24+, pnpm 11.4.0, TypeScript 7.1.2, React 19.3.1, Base UI 1.10.0, lucide-react 1.96.0, Tailwind 4.3.5, Vite 8.4.6, Storybook 11.1.0, Vitest 5.1.2, Playwright 1.66.1, oxlint 1.99.0, Python 3 standard library
 
-**Spec:** `docs/superpowers/specs/2026-12-25-design-system-design.md`
+**Spec:** `docs/specs/2026-12-25-design-system-design.md`
 
 ## Scope of this plan
 

@@ -89,7 +89,7 @@ packages/
 
 desktop/                Swift app, icon and DMG packaging
 scripts/                check-raw-values.mjs blocks raw colors, arbitrary values and hand-written backdrop-filter
-docs/superpowers/       design doc and implementation plan
+docs/                   design doc (specs/) and implementation plans (plans/)
 ```
 
 `apps/` and `packages/` form one pnpm workspace. A Rust collaboration engine may be added later under `crates/`, with its `Cargo.toml` inside that folder.
@@ -166,7 +166,7 @@ The constraint tests ([`server/db/constraints_test.sh`](server/db/constraints_te
 
 ## Design system
 
-The dependency direction is tokens ← UI ← apps, and lint enforces it. The [design doc](docs/superpowers/specs/2026-12-25-design-system-design.md) explains the decisions. [AGENTS.md](AGENTS.md) has the short list of rules.
+The dependency direction is tokens ← UI ← apps, and lint enforces it. The [design doc](docs/specs/2026-12-25-design-system-design.md) explains the decisions. [AGENTS.md](AGENTS.md) has the short list of rules.
 
 **Tokens.** The source is JSON in the DTCG (Design Tokens Community Group) format, in `packages/tokens/src/`, with light and dark files for color and effects. `build.mjs` turns it into CSS variables, glass classes and a Tailwind theme that removes Tailwind's default colors, text sizes, radii and shadows. The output in `packages/tokens/generated/` is not committed. `pnpm install` creates it. After you edit a source file, rebuild with `pnpm --filter @pace/tokens build`.
 
@@ -236,8 +236,8 @@ Then run `make check`. All browsers run headless, so no window opens.
 
 ## Read more
 
-- [Design system design](docs/superpowers/specs/2026-12-25-design-system-design.md): goals, token structure, glass, component rules, checks and open questions
-- [Implementation plan](docs/superpowers/plans/2026-12-25-design-system-foundation.md) for the tokens, the checks, `Button` and `Menu`
+- [Design system design](docs/specs/2026-12-25-design-system-design.md): goals, token structure, glass, component rules, checks and open questions
+- [Implementation plan](docs/plans/2026-12-25-design-system-foundation.md) for the tokens, the checks, `Button` and `Menu`
 - [AGENTS.md](AGENTS.md): working rules for people and coding agents, including how to add or retire a component
 
 ## License

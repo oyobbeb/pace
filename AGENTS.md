@@ -66,5 +66,5 @@ A person checks these before a component moves to `ready`.
 
 ## Where to read
 
-- Design: `docs/superpowers/specs/2026-12-25-design-system-design.md`
+- Design: `docs/specs/2026-12-25-design-system-design.md`
 - Glass: where it is used and why is in section 7 of the same document. The values and rules are in `effect.*.json` and `rules.json` in `packages/tokens/src/`

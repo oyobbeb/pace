@@ -4,7 +4,7 @@
 
 **Architecture:** Every component is a flat, named function in `packages/ui/src/<name>/`, built on Base UI and painted only with token classes. Floating surfaces share one popup style and one entrance motion. Nothing new is installed.
 
-**Spec:** `docs/superpowers/specs/2026-12-25-design-system-design.md`, sections 7 to 9 and stage 3 in section 11
+**Spec:** `docs/specs/2026-12-25-design-system-design.md`, sections 7 to 9 and stage 3 in section 11
 
 **Before this:** `2026-12-25-design-system-foundation.md`. Its last section lists what it handed over. This plan settles the items under "The other components" and "Checks", except the ones listed at the end.
 
