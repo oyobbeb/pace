@@ -1,10 +1,12 @@
-import { Check, ChevronDown, CircleAlert, CircleCheck, Copy, Ellipsis, Minus, Pencil, Trash2, User, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Copy, Ellipsis, Minus, Pencil, Trash2, User, X } from 'lucide-react'
 import type { ReactElement } from 'react'
 
 // 앱이 쓸 수 있는 아이콘 모두. 이름은 lucide의 것을 그대로 쓴다.
 const ICONS = {
   check: Check,
   'chevron-down': ChevronDown,
+  'chevron-left': ChevronLeft,
+  'chevron-right': ChevronRight,
   'circle-alert': CircleAlert,
   'circle-check': CircleCheck,
   copy: Copy,

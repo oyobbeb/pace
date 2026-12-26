@@ -11,6 +11,12 @@
   :where(:root[data-os-motion="reduce"]) & { @slot; }
 }
 
+/* 대비 증가. 데스크톱 앱에서는 이것도 셸이 속성으로 알려 준다. */
+@custom-variant more-contrast {
+  @media (prefers-contrast: more) { @slot; }
+  :where(:root[data-os-contrast="more"]) & { @slot; }
+}
+
 /* 떠 있는 것이 나타나고 사라지는 움직임. 떠 있는 요소 자신에 단다. 조상이 반투명해지면 유리에 뒤가 비치지 않는다. */
 @utility appear {
   transform-origin: var(--transform-origin);
@@ -27,6 +33,12 @@
 @utility dialog-body {
   flex: 0 1 content;
   height: 6rem;
+}
+
+/* 스크롤은 되지만 막대는 그리지 않는다. Safari는 18.2부터 scrollbar-width를 안다. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
 @font-face {

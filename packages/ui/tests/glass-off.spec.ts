@@ -161,6 +161,30 @@ test('강제 색이면 비활성인 입력란과 Select, 항목은 테두리가 
   await expect(page.getByRole('option', { name: '끝남' })).toHaveCSS('border-width', '0px')
 })
 
+for (const [name, turnOn, skipInWebkit] of [
+  ['강제 색', forceColors, webkitKeepsColors],
+  ['대비 증가', raiseContrast],
+  ['macOS 셸의 대비 증가', page => page.evaluate(() => (document.documentElement.dataset.osContrast = 'more'))],
+] as [string, (page: Page) => Promise<unknown>, string?][]) {
+  test(`${name}: 고른 탭에만 실선 테두리가 있고, 초점 링은 그 밖에 떨어져 있다`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit' && skipInWebkit !== undefined, skipInWebkit)
+    // 달력을 골랐고, 초점은 비활성인 보드에 있다.
+    await openStory(page, 'tabs--disabled-tab', 'light')
+    await turnOn(page)
+    const tab = (name: string) => page.getByRole('tab', { name })
+    await expectVisibleEdge(tab('달력'), 'border')
+    await expect(tab('달력')).toHaveCSS('outline-style', 'none')
+    await expect(tab('목록')).toHaveCSS('border-width', '0px')
+    await expect(tab('보드')).toHaveCSS('border', /^(0px|1px dashed)/)
+    await expectVisibleEdge(tab('보드'), 'outline', '2px')
+    await page.keyboard.press('ArrowRight')
+    await expect(tab('달력')).toBeFocused()
+    await expectVisibleEdge(tab('달력'), 'border')
+    await expectVisibleEdge(tab('달력'), 'outline', '2px')
+    await expect(tab('달력')).toHaveCSS('outline-offset', '2px')
+  })
+}
+
 test('강제 색이면 마우스로 고른 행에도 보이는 표시가 있다', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', webkitKeepsColors)
   await openStory(page, 'menu--escape', 'light')

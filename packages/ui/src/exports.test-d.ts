@@ -17,6 +17,7 @@ type Modules = {
   './skeleton': typeof import('./skeleton/Skeleton')
   './spinner': typeof import('./spinner/Spinner')
   './switch': typeof import('./switch/Switch')
+  './tabs': typeof import('./tabs/Tabs')
   './text-field': typeof import('./text-field/TextField')
   './textarea': typeof import('./textarea/Textarea')
   './toast': typeof import('./toast/Toast')

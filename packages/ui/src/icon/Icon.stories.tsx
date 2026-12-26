@@ -23,6 +23,8 @@ type Story = StoryObj<typeof meta>
 const MEANINGS: Record<IconName, string> = {
   check: '골랐음',
   'chevron-down': '펼치기',
+  'chevron-left': '왼쪽으로',
+  'chevron-right': '오른쪽으로',
   'circle-alert': '오류',
   'circle-check': '성공',
   copy: '복제',

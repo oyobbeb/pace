@@ -19,6 +19,7 @@
     "./skeleton": "./src/skeleton/Skeleton.tsx",
     "./spinner": "./src/spinner/Spinner.tsx",
     "./switch": "./src/switch/Switch.tsx",
+    "./tabs": "./src/tabs/Tabs.tsx",
     "./text-field": "./src/text-field/TextField.tsx",
     "./textarea": "./src/textarea/Textarea.tsx",
     "./toast": "./src/toast/Toast.tsx",
@@ -28,7 +29,7 @@
     "storybook": "pnpm --filter @pace/tokens build && storybook dev --port 6006",
     "test": "pnpm --filter @pace/tokens build && vitest run",
     "build": "pnpm --filter @pace/tokens build && storybook build --quiet --disable-telemetry",
-    "test:behavior": "pnpm build && playwright test glass-off docs composition select dialog toast",
+    "test:behavior": "pnpm build && playwright test glass-off docs composition select dialog toast tabs",
     "typecheck": "tsc"
   },
   "dependencies": {
