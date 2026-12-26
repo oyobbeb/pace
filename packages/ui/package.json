@@ -7,6 +7,7 @@
     "./avatar": "./src/avatar/Avatar.tsx",
     "./badge": "./src/badge/Badge.tsx",
     "./button": "./src/button/Button.tsx",
+    "./checkbox": "./src/checkbox/Checkbox.tsx",
     "./field": "./src/field/Field.tsx",
     "./icon": "./src/icon/Icon.tsx",
     "./icon-button": "./src/icon-button/IconButton.tsx",
@@ -14,6 +15,7 @@
     "./menu": "./src/menu/Menu.tsx",
     "./skeleton": "./src/skeleton/Skeleton.tsx",
     "./spinner": "./src/spinner/Spinner.tsx",
+    "./switch": "./src/switch/Switch.tsx",
     "./text-field": "./src/text-field/TextField.tsx",
     "./textarea": "./src/textarea/Textarea.tsx",
     "./tooltip": "./src/tooltip/Tooltip.tsx"

@@ -28,8 +28,8 @@ async function openMenu(page: Page, theme: 'light' | 'dark') {
   return page.locator('.glass-regular')
 }
 
-async function expectVisibleEdge(element: Locator, property: 'outline' | 'border', width = '1px') {
-  await expect(element).toHaveCSS(property, new RegExp(`^${width} solid rgb\\(`))
+async function expectVisibleEdge(element: Locator, property: 'outline' | 'border', width = '1px', line = 'solid') {
+  await expect(element).toHaveCSS(property, new RegExp(`^${width} ${line} rgb\\(`))
   const canvas = await element.page().locator('body').evaluate(body => getComputedStyle(body).backgroundColor)
   await expect(element).not.toHaveCSS(`${property}-color`, canvas)
 }
@@ -82,6 +82,22 @@ for (const [name, reduce, moving] of motions) {
   })
 }
 
+test('스위치의 손잡이는 동작 줄이기면 움직이지 않고 바로 옮겨 간다', async ({ page }) => {
+  await openStory(page, 'switch--states', 'light')
+  const press = () => page.getByRole('switch', { name: '꺼짐', exact: true }).evaluate(async (control: HTMLElement) => {
+    control.click()
+    await new Promise(requestAnimationFrame)
+    return control.getAnimations({ subtree: true }).map(animation => (animation as CSSTransition).transitionProperty)
+  })
+  expect(await press()).toEqual(['translate'])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await press()).toEqual([])
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  expect(await press()).toEqual(['translate'])
+  await page.evaluate(() => (document.documentElement.dataset.osMotion = 'reduce'))
+  expect(await press()).toEqual([])
+})
+
 test('강제 색이면 메뉴에 보이는 테두리가 있다', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', webkitKeepsColors)
   const popup = await openMenu(page, 'light')
@@ -113,6 +129,20 @@ test('강제 색이면 배지와 Skeleton에도 보이는 테두리가 있다', 
     await expectVisibleEdge(page.locator(element).first(), 'border')
   }
 })
+
+for (const [role, story, states] of [['checkbox', 'checkbox--states', 6], ['switch', 'switch--states', 4]] as const) {
+  test(`강제 색이면 ${role}의 상태가 저마다 다른 모양이다`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', webkitKeepsColors)
+    await openStory(page, story, 'light')
+    await forceColors(page)
+    const looks = new Set<string>()
+    for (const control of await page.getByRole(role).all()) {
+      await expectVisibleEdge(control.locator('> span'), 'border', '1px', '(solid|dashed)')
+      looks.add((await control.screenshot()).toString('base64'))
+    }
+    expect(looks.size).toBe(states)
+  })
+}
 
 test('강제 색이면 마우스로 고른 행에도 보이는 표시가 있다', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', webkitKeepsColors)
